@@ -4,6 +4,7 @@
   "private": true,
   "description": "PrecificaPro 2026 - SaaS de Precificacao e Margem Liquida (Vercel + Supabase + Mercado Pago)",
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1"
+    "@supabase/supabase-js": "^2.49.1",
+    "@vercel/analytics": "^2.0.1"
   }
 }
