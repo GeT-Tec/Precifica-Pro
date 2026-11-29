@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PrecificaPro 2026 — Calculadora de Margem Líquida para Marketplaces</title>
+  <title>PrecificaMkt — Calculadora de Margem Líquida para Marketplaces</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -40,18 +40,34 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    @keyframes pmSpin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
 
-  <!-- Auth Overlay (Login Google + Cadastro Nome/Telefone/Email/Senha) -->
+  <!-- Initial Session Loading Overlay (CSS inline puro — zero flash branco / zero flash da calculadora) -->
+  <div id="initialLoadingOverlay" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#f8fafc;padding:16px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;">
+    <div style="width:100%;max-width:360px;background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,0.06);">
+      <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;">
+        <span style="width:38px;height:38px;border-radius:11px;background:#4f46e5;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;">PM</span>
+        <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">PrecificaMkt</span>
+      </div>
+      <div id="initialLoaderSpinner" style="width:38px;height:38px;margin:0 auto 14px;border-radius:9999px;border:4px solid #e0e7ff;border-top-color:#4f46e5;animation:pmSpin 0.8s linear infinite;"></div>
+      <div id="initialLoaderTitle" style="font-size:14px;font-weight:700;color:#0f172a;">Verificando sua sessão no PrecificaMkt...</div>
+      <div id="initialLoaderSub" style="margin-top:4px;font-size:12px;color:#64748b;">Preparando seu ambiente com segurança.</div>
+    </div>
+  </div>
+
+  <!-- Auth Overlay (Login Google + Cadastro Nome/Telefone/CPF/LGPD/Email/Senha) -->
   <div id="authGateOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl my-auto">
       <div class="mb-5 text-center">
         <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
           <i data-lucide="calculator" class="h-6 w-6"></i>
         </div>
-        <h2 class="text-lg font-extrabold text-slate-900">PrecificaPro 2026</h2>
+        <h2 class="text-lg font-extrabold text-slate-900">PrecificaMkt</h2>
         <p class="mt-1 text-xs text-slate-500">Entre com sua conta Google ou crie seu cadastro para acessar o painel.</p>
       </div>
 
@@ -75,11 +91,17 @@
         <div id="signupExtraFields" class="hidden space-y-3">
           <div>
             <label for="authFullName" class="mb-1 block text-xs font-semibold text-slate-700">Nome completo</label>
-            <input id="authFullName" type="text" placeholder="Seu nome" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+            <input id="authFullName" type="text" placeholder="Seu nome completo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
           </div>
-          <div>
-            <label for="authPhone" class="mb-1 block text-xs font-semibold text-slate-700">Telefone / WhatsApp</label>
-            <input id="authPhone" type="tel" placeholder="(27) 99999-9999" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label for="authPhone" class="mb-1 block text-xs font-semibold text-slate-700">Telefone / WhatsApp</label>
+              <input id="authPhone" type="tel" maxlength="15" placeholder="(27) 99999-9999" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="authCpf" class="mb-1 block text-xs font-semibold text-slate-700">CPF</label>
+              <input id="authCpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-indigo-500 focus:outline-none" />
+            </div>
           </div>
         </div>
         <div>
@@ -90,6 +112,12 @@
           <label for="authPassword" class="mb-1 block text-xs font-semibold text-slate-700">Senha</label>
           <input id="authPassword" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
         </div>
+        <div id="signupTermsWrapper" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 leading-relaxed">
+            <input id="authTermsCheckbox" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Li e concordo com os <button id="btnOpenTermsFromSignup" type="button" class="font-bold text-indigo-600 underline hover:text-indigo-800">Termos de Uso e Política de Privacidade (LGPD)</button> do PrecificaMkt.</span>
+          </label>
+        </div>
         <p id="authErrorMsg" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
         <button id="btnAuthSubmit" type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition shadow-sm">
           Entrar na minha conta
@@ -98,22 +126,90 @@
     </div>
   </div>
 
+  <!-- Complete Profile Overlay (1o acesso Google / Cadastro Incompleto antes da degustacao de 5 min) -->
+  <div id="completeProfileOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl my-auto">
+      <div class="mb-4 text-center">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+          <i data-lucide="user-check" class="h-6 w-6"></i>
+        </div>
+        <h2 class="text-lg font-extrabold text-slate-900">Complete seu cadastro</h2>
+        <p id="completeProfileSubtitle" class="mt-1 text-xs text-slate-500">Informe seus dados para liberar seus 5 minutos gratuitos de degustação no PrecificaMkt.</p>
+      </div>
+      <form id="completeProfileForm" class="space-y-3">
+        <div>
+          <label for="completeFullName" class="mb-1 block text-xs font-semibold text-slate-700">Nome completo</label>
+          <input id="completeFullName" type="text" required placeholder="Seu nome completo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="completePhone" class="mb-1 block text-xs font-semibold text-slate-700">Telefone / WhatsApp</label>
+          <input id="completePhone" type="tel" required maxlength="15" placeholder="(27) 99999-9999" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="completeCpf" class="mb-1 block text-xs font-semibold text-slate-700">CPF</label>
+          <input id="completeCpf" type="text" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-indigo-500 focus:outline-none" />
+          <p class="mt-1 text-[11px] text-slate-400">Utilizado para segurança da conta, cobrança e futuras integrações com marketplaces.</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 leading-relaxed">
+            <input id="completeTermsCheckbox" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Li e concordo com os <button id="btnOpenTermsFromComplete" type="button" class="font-bold text-indigo-600 underline hover:text-indigo-800">Termos de Uso e Política de Privacidade (LGPD)</button> do PrecificaMkt.</span>
+          </label>
+        </div>
+        <p id="completeProfileError" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
+        <button id="btnCompleteProfileSubmit" type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition shadow-sm">
+          Concluir e iniciar degustação (5 min)
+        </button>
+        <button id="btnCompleteLogout" type="button" class="w-full py-1.5 text-xs font-medium text-slate-400 hover:text-slate-700 transition">
+          Sair da conta
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Termos de Uso e Politica de Privacidade (LGPD) -->
+  <div id="termsModalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Termos de Uso e Privacidade (LGPD)</h3>
+          <p class="text-[11px] text-slate-500">PrecificaMkt • Versão 1.0</p>
+        </div>
+        <button id="btnCloseTermsTop" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition" aria-label="Fechar">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="overflow-y-auto px-5 py-4 text-xs text-slate-600 space-y-3 leading-relaxed">
+        <p><strong>1. Finalidade dos Dados (LGPD — Lei nº 13.709/2018):</strong> Ao criar sua conta no <strong>PrecificaMkt</strong>, você autoriza o tratamento de seus dados cadastrais (Nome completo, E-mail, Telefone/WhatsApp e CPF) exclusivamente para autenticação, controle de acesso, prevenção a fraudes, gestão de assinatura recorrente (Mercado Pago), comunicações operacionais e futuras integrações autorizadas com marketplaces (como Mercado Livre).</p>
+        <p><strong>2. Segurança e Sigilo:</strong> Seus dados são armazenados em infraestrutura em nuvem segura com controle de acesso restrito por usuário (Row Level Security). Não comercializamos nem compartilhamos seus dados pessoais com terceiros para fins alheios à operação da plataforma.</p>
+        <p><strong>3. Degustação Gratuita (5 minutos):</strong> Cada conta/CPF tem direito a uma única degustação gratuita de 5 minutos após o cadastro completo. Caso a assinatura não seja ativada ao término da degustação, os produtos simulados durante o teste são removidos automaticamente, preservando seu registro cadastral para eventual ativação futura.</p>
+        <p><strong>4. Responsabilidade sobre Precificação:</strong> As simulações, margens e tabelas de taxas apresentadas no PrecificaMkt têm caráter de apoio à decisão gerencial e dependem dos custos, alíquotas e regras informados pelo usuário. É responsabilidade do vendedor conferir as tarifas oficiais vigentes em cada marketplace antes de publicar seus anúncios.</p>
+        <p><strong>5. Direitos do Titular:</strong> Você pode solicitar a confirmação de tratamento, correção de dados ou exclusão da sua conta a qualquer momento pelos canais de suporte do PrecificaMkt, ressalvadas as obrigações legais de guarda.</p>
+      </div>
+      <div class="border-t border-slate-200 px-5 py-3 flex justify-end">
+        <button id="btnCloseTermsBottom" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition">
+          Entendi e fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Paywall Overlay (Assinatura Mercado Pago) -->
-  <div id="paywallOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl text-center">
+  <div id="paywallOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl text-center my-auto">
       <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
         <i data-lucide="crown" class="h-6 w-6"></i>
       </div>
-      <h2 class="text-lg font-extrabold text-slate-900">Ative sua assinatura PrecificaPro</h2>
-      <p id="paywallUserInfo" class="mt-1 text-xs text-slate-500">Sua conta está registrada, mas ainda não possui assinatura ativa.</p>
+      <h2 id="paywallTitle" class="text-lg font-extrabold text-slate-900">Ative sua assinatura PrecificaMkt</h2>
+      <p id="paywallUserInfo" class="mt-1.5 text-xs text-slate-600 leading-relaxed">Sua conta está registrada, mas ainda não possui assinatura ativa.</p>
       <div class="my-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-left text-xs text-slate-700 space-y-1.5">
         <div class="flex items-center justify-between border-b border-indigo-100 pb-2 mb-2">
           <span class="font-bold text-slate-900">Plano Pro Mensal</span>
           <span id="paywallPriceDisplay" class="text-base font-extrabold text-indigo-700">R$ 29,90/mês</span>
         </div>
-        <div>✓ Taxas 2026 atualizadas (ML, Shopee, TikTok Shop e Shein)</div>
+        <div>✓ Taxas vigentes atualizadas (ML, Shopee, TikTok Shop e Shein)</div>
         <div>✓ Margens líquidas de 10% a 30% + Alerta de Degrau</div>
-        <div>✓ Modo coringa editável + Base de produtos salvos na nuvem</div>
+        <div>✓ Produtos salvos na nuvem + futuros treinamentos e tutoriais</div>
       </div>
       <p id="paywallErrorMsg" class="hidden mb-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
       <div class="space-y-2">
@@ -144,12 +240,21 @@
           <i data-lucide="calculator" class="h-5 w-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">PrecificaPro 2026</h1>
+          <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">PrecificaMkt</h1>
           <p class="truncate text-xs text-slate-500">Margem líquida 10% a 30% • ML, Shopee, TikTok Shop e Shein</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <div id="trialCountdownBadge" class="hidden items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-800 tabular-nums" title="Tempo restante da sua degustação gratuita">
+          <i data-lucide="timer" class="h-3.5 w-3.5 text-amber-600"></i>
+          <span class="hidden md:inline">Degustação</span>
+          <span id="trialCountdownText">05:00</span>
+        </div>
+        <a id="btnHeaderAdmin" href="/admin" class="hidden items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition" title="Painel Administrativo">
+          <i data-lucide="shield" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Admin</span>
+        </a>
         <button id="btnCopySummary" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition">
           <i data-lucide="copy" class="h-3.5 w-3.5"></i>
           <span class="hidden sm:inline">Copiar Resumo</span>
@@ -257,10 +362,10 @@
           <div class="mb-3 flex items-center justify-between gap-2">
             <h2 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-800">
               <i data-lucide="sliders-horizontal" class="h-4 w-4 text-indigo-600"></i>
-              Regras das Plataformas (2026)
+              Regras das Plataformas
             </h2>
             <button id="btnResetRates" type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 transition">
-              Padrão 2026
+              Padrão vigente
             </button>
           </div>
 
@@ -422,7 +527,7 @@
             </button>
             <button id="tabRates" type="button" role="tab" class="tab-btn-inactive inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition">
               <i data-lucide="info" class="h-3.5 w-3.5"></i>
-              Taxas 2026
+              Tabela de Taxas
             </button>
           </div>
 
@@ -537,15 +642,15 @@
           </div>
         </div>
 
-        <!-- VIEW 3: Reference Table 2026 -->
+        <!-- VIEW 3: Reference Table -->
         <div id="viewRates" class="hidden space-y-4">
           <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 class="text-sm font-bold text-slate-900">Resumo das Taxas Oficiais de Referência (Brasil 2026)</h3>
+            <h3 class="text-sm font-bold text-slate-900">Resumo das Taxas Oficiais de Referência (Brasil)</h3>
             <p class="mt-1 text-xs text-slate-500">Todas as fórmulas do aplicativo utilizam a fórmula exata de margem líquida sobre o preço de venda: <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-800">Preço = (Custo + Taxa Fixa) ÷ (1 − Comissão% − Imposto% − Margem%)</code>.</p>
 
             <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">Mercado Livre (2026)</h4>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">Mercado Livre (regras vigentes)</h4>
                 <ul class="mt-2 space-y-1.5 text-xs text-slate-700">
                   <li><strong>Anúncio Clássico:</strong> 10% a 14% conforme categoria (sem parcelamento sem juros).</li>
                   <li><strong>Anúncio Premium:</strong> 15% a 19% conforme categoria (parcelamento em até 12x sem juros).</li>
@@ -576,7 +681,7 @@
               </div>
 
               <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-900">Shein Marketplace (2026)</h4>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-900">Shein Marketplace (regras vigentes)</h4>
                 <ul class="mt-2 space-y-1.5 text-xs text-slate-700">
                   <li><strong>Outras Categorias (desde Março/2026):</strong> 18% sobre o preço final do produto.</li>
                   <li><strong>Vestuário Feminino (desde Outubro/2025):</strong> 20% sobre o preço final do produto.</li>
@@ -647,6 +752,15 @@
       function fmtPct(val) {
         if (val === null || val === undefined || !Number.isFinite(val)) return '—';
         return val.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       function showToast(msg) {
@@ -1485,11 +1599,11 @@
 
         container.innerHTML = state.savedProducts.map(item => `
           <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
-            <button type="button" data-load-id="${item.id}" class="load-saved-btn min-w-0 flex-1 text-left">
-              <div class="truncate font-bold text-slate-800">${item.productName || 'Produto sem nome'}</div>
+            <button type="button" data-load-id="${escapeHtml(item.id)}" class="load-saved-btn min-w-0 flex-1 text-left">
+              <div class="truncate font-bold text-slate-800">${escapeHtml(item.productName || 'Produto sem nome')}</div>
               <div class="text-[10px] text-slate-500 tabular-nums">Custo ${fmtBRL(item.cost)}${item.includeFreight ? ' + Frete ' + fmtBRL(item.freight) : ' • Sem frete'}</div>
             </button>
-            <button type="button" data-del-id="${item.id}" class="del-saved-btn rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition" aria-label="Remover">
+            <button type="button" data-del-id="${escapeHtml(item.id)}" class="del-saved-btn rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition" aria-label="Remover">
               <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
             </button>
           </div>
@@ -1545,7 +1659,7 @@
         const results = computeAllResults();
         const name = state.productName.trim() || 'Produto';
         const lines = [
-          `📊 Precificação 2026 — ${name}`,
+          `📊 Precificação PrecificaMkt — ${name}`,
           `Custo: ${fmtBRL(state.cost)} | Embalagem: ${fmtBRL(state.packaging)} | Frete: ${state.includeFreight ? fmtBRL(state.freight) : 'Não incluso'} | Imposto: ${state.taxPct}%`,
           ''
         ];
@@ -1581,11 +1695,17 @@
         document.body.removeChild(ta);
       }
 
+      function sanitizeCsvField(val) {
+        const s = String(val == null ? '' : val);
+        const safe = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+        return safe.replace(/"/g, '""');
+      }
+
       function exportCsv() {
         const results = computeAllResults();
         const rows = [['Produto', 'Plataforma', 'Custo Base', 'Frete Incluso', 'Margem Alvo (%)', 'Preco Sugerido (R$)', 'Comissao (%)', 'Taxa Fixa (R$)', 'Total Taxas (R$)', 'Imposto (R$)', 'Lucro Liquido (R$)']];
         const base = getBaseCost();
-        const name = (state.productName.trim() || 'Produto').replace(/"/g, '""');
+        const name = sanitizeCsvField(state.productName.trim() || 'Produto');
 
         PLATFORMS.forEach(p => {
           MARGINS.forEach(m => {
@@ -1697,7 +1817,7 @@
           };
           syncControlsFromState();
           renderAll();
-          showToast('Taxas restauradas para o padrão 2026.');
+          showToast('Taxas restauradas para o padrão vigente.');
         });
 
         document.getElementById('mlRateSlider').addEventListener('input', e => {
@@ -1890,212 +2010,619 @@
         await sbClient.from('saved_products').delete().eq('id', id).eq('user_id', currentUser.id);
       }
 
-      function setOverlayState(view) {
+      const TERMS_VERSION = '1.0';
+      let trialTimerInterval = null;
+      let isCheckingGate = false;
+      let trialCleanupExecuted = false;
+      let serverClockOffsetMs = 0;
+
+      function syncServerClock(serverIso) {
+        if (!serverIso) return;
+        const ms = Date.parse(serverIso);
+        if (Number.isFinite(ms)) {
+          serverClockOffsetMs = ms - Date.now();
+        }
+      }
+
+      function getServerNowMs() {
+        return Date.now() + serverClockOffsetMs;
+      }
+
+      function showInitFailClosed(titleText, subText) {
+        const loader = document.getElementById('initialLoadingOverlay');
+        const spinner = document.getElementById('initialLoaderSpinner');
+        const titleEl = document.getElementById('initialLoaderTitle');
+        const subEl = document.getElementById('initialLoaderSub');
+        if (spinner) spinner.style.display = 'none';
+        if (titleEl) titleEl.textContent = titleText || 'Não foi possível validar sua sessão.';
+        if (subEl) subEl.textContent = subText || 'Verifique sua conexão e recarregue a página para continuar.';
+        if (loader) loader.style.display = 'flex';
+      }
+
+      function digitsOnly(val) {
+        return String(val || '').replace(/\D/g, '');
+      }
+
+      function formatCpfMask(val) {
+        const d = digitsOnly(val).slice(0, 11);
+        if (d.length <= 3) return d;
+        if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`;
+        if (d.length <= 9) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`;
+        return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9, 11)}`;
+      }
+
+      function formatPhoneMask(val) {
+        const d = digitsOnly(val).slice(0, 11);
+        if (d.length <= 2) return d ? `(${d}` : '';
+        if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+        if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+        return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7, 11)}`;
+      }
+
+      function isValidCpf(raw) {
+        const cpf = digitsOnly(raw);
+        if (cpf.length !== 11) return false;
+        if (/^(\d)\1{10}$/.test(cpf)) return false;
+
+        let sum = 0;
+        for (let i = 0; i < 9; i++) sum += parseInt(cpf.charAt(i), 10) * (10 - i);
+        let d1 = 11 - (sum % 11);
+        if (d1 >= 10) d1 = 0;
+        if (d1 !== parseInt(cpf.charAt(9), 10)) return false;
+
+        sum = 0;
+        for (let i = 0; i < 10; i++) sum += parseInt(cpf.charAt(i), 10) * (11 - i);
+        let d2 = 11 - (sum % 11);
+        if (d2 >= 10) d2 = 0;
+        return d2 === parseInt(cpf.charAt(10), 10);
+      }
+
+      function hideInitialLoader() {
+        const loader = document.getElementById('initialLoadingOverlay');
+        if (loader) loader.style.display = 'none';
+      }
+
+      function stopTrialCountdown() {
+        if (trialTimerInterval) {
+          clearInterval(trialTimerInterval);
+          trialTimerInterval = null;
+        }
+        const badge = document.getElementById('trialCountdownBadge');
+        if (badge) {
+          badge.classList.add('hidden');
+          badge.classList.remove('inline-flex');
+        }
+      }
+
+      function updateAdminHeaderButton(profile) {
+        const adminBtn = document.getElementById('btnHeaderAdmin');
+        if (!adminBtn) return;
+        const isAdmin = Boolean(profile && (profile.role === 'admin' || profile.is_master === true));
+        if (isAdmin) {
+          adminBtn.classList.remove('hidden');
+          adminBtn.classList.add('inline-flex');
+        } else {
+          adminBtn.classList.add('hidden');
+          adminBtn.classList.remove('inline-flex');
+        }
+      }
+
+      function setOverlayState(view, options = {}) {
         const authEl = document.getElementById('authGateOverlay');
+        const completeEl = document.getElementById('completeProfileOverlay');
         const payEl = document.getElementById('paywallOverlay');
         const logoutBtn = document.getElementById('btnHeaderLogout');
-        authEl.classList.add('hidden'); authEl.classList.remove('flex');
-        payEl.classList.add('hidden'); payEl.classList.remove('flex');
+
+        [authEl, completeEl, payEl].forEach(el => {
+          if (el) {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+          }
+        });
+
         if (view === 'auth') {
           authEl.classList.remove('hidden'); authEl.classList.add('flex');
           logoutBtn.classList.add('hidden'); logoutBtn.classList.remove('inline-flex');
+          updateAdminHeaderButton(null);
+          stopTrialCountdown();
+        } else if (view === 'complete_profile') {
+          completeEl.classList.remove('hidden'); completeEl.classList.add('flex');
+          logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
+          stopTrialCountdown();
         } else if (view === 'paywall') {
+          const titleEl = document.getElementById('paywallTitle');
+          const infoEl = document.getElementById('paywallUserInfo');
+          if (options.trialExpired) {
+            titleEl.textContent = 'Sua degustação de 5 minutos chegou ao fim!';
+            infoEl.textContent =
+              'Ficamos muito felizes que você chegou até aqui e conheceu o PrecificaMkt na prática! Ative sua assinatura agora para manter acesso contínuo à plataforma, preservar seus produtos salvos na nuvem e receber todos os futuros treinamentos e tutoriais de precificação para marketplaces.';
+          } else {
+            titleEl.textContent = 'Ative sua assinatura PrecificaMkt';
+            const prof = options.profile || currentProfile;
+            infoEl.textContent = prof
+              ? `Conta: ${prof.email} • Status atual: ${prof.subscription_status}`
+              : 'Sua conta está registrada, mas ainda não possui assinatura ativa.';
+          }
           payEl.classList.remove('hidden'); payEl.classList.add('flex');
           logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
+          stopTrialCountdown();
         } else {
           logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
         }
+        hideInitialLoader();
         if (typeof lucide !== 'undefined') lucide.createIcons();
       }
 
-      async function checkUserProfileAndGate() {
-        if (!sbClient) return;
-        const { data: sessionData } = await sbClient.auth.getSession();
-        const session = sessionData && sessionData.session;
-        if (!session || !session.user) {
-          currentUser = null;
-          currentProfile = null;
-          setOverlayState('auth');
-          return;
+      async function handleTrialExpiration(profile) {
+        stopTrialCountdown();
+        if (sbClient && !trialCleanupExecuted) {
+          trialCleanupExecuted = true;
+          try {
+            await sbClient.rpc('cleanup_expired_trial_products');
+          } catch (e) {
+            console.warn('cleanup_expired_trial_products warning:', e);
+          }
         }
-        currentUser = session.user;
-        const { data: profile, error } = await sbClient
+        state.savedProducts = [];
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        renderSavedList();
+        setOverlayState('paywall', { trialExpired: true, profile });
+      }
+
+      function startTrialCountdown(expiresAtIso, profile) {
+        stopTrialCountdown();
+        if (!expiresAtIso) return;
+        const expiresMs = new Date(expiresAtIso).getTime();
+        const badge = document.getElementById('trialCountdownBadge');
+        const textEl = document.getElementById('trialCountdownText');
+        if (!badge || !textEl) return;
+
+        function tick() {
+          const remainingMs = expiresMs - getServerNowMs();
+          if (remainingMs <= 0) {
+            textEl.textContent = '00:00';
+            handleTrialExpiration(profile);
+            return;
+          }
+          const totalSec = Math.ceil(remainingMs / 1000);
+          const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+          const secs = String(totalSec % 60).padStart(2, '0');
+          textEl.textContent = `${mins}:${secs}`;
+
+          badge.classList.remove('hidden');
+          badge.classList.add('inline-flex');
+
+          if (totalSec <= 60) {
+            badge.classList.remove('border-amber-200', 'bg-amber-50', 'text-amber-800');
+            badge.classList.add('border-rose-200', 'bg-rose-50', 'text-rose-700');
+          } else {
+            badge.classList.remove('border-rose-200', 'bg-rose-50', 'text-rose-700');
+            badge.classList.add('border-amber-200', 'bg-amber-50', 'text-amber-800');
+          }
+        }
+
+        tick();
+        trialTimerInterval = setInterval(tick, 1000);
+      }
+
+      async function fetchCurrentProfile(userId) {
+        const { data, error } = await sbClient
           .from('user_profiles')
           .select('*')
-          .eq('id', currentUser.id)
+          .eq('id', userId)
           .single();
+        if (error) return null;
+        return data;
+      }
 
-        if (error || !profile) {
-          setOverlayState('paywall');
-          return;
-        }
-        currentProfile = profile;
-        const isActive = profile.subscription_status === 'active' || profile.role === 'admin';
-        if (!isActive) {
-          document.getElementById('paywallUserInfo').textContent =
-            `Conta: ${profile.email} • Status atual: ${profile.subscription_status}`;
-          setOverlayState('paywall');
-        } else {
-          setOverlayState('app');
-          await syncSavedFromSupabase();
+      async function checkUserProfileAndGate() {
+        if (!sbClient || isCheckingGate) return;
+        isCheckingGate = true;
+        try {
+          const { data: sessionData } = await sbClient.auth.getSession();
+          const session = sessionData && sessionData.session;
+          if (!session || !session.user) {
+            currentUser = null;
+            currentProfile = null;
+            trialCleanupExecuted = false;
+            setOverlayState('auth');
+            return;
+          }
+          currentUser = session.user;
+          let profile = await fetchCurrentProfile(currentUser.id);
+          if (!profile) {
+            setOverlayState('paywall', { trialExpired: false });
+            return;
+          }
+          currentProfile = profile;
+          updateAdminHeaderButton(profile);
+
+          const isAdmin = profile.role === 'admin' || profile.is_master === true;
+          if (isAdmin) {
+            stopTrialCountdown();
+            setOverlayState('app');
+            await syncSavedFromSupabase();
+            return;
+          }
+
+          // Exige cadastro completo (Telefone + CPF + LGPD) antes da degustacao de 5 min
+          const isProfileComplete = Boolean(
+            profile.cpf &&
+            /^\d{11}$/.test(profile.cpf) &&
+            profile.phone &&
+            profile.phone.trim().length >= 8 &&
+            profile.terms_accepted_at
+          );
+
+          if (!isProfileComplete) {
+            document.getElementById('completeFullName').value = profile.full_name || '';
+            document.getElementById('completePhone').value = formatPhoneMask(profile.phone || '');
+            document.getElementById('completeCpf').value = formatCpfMask(profile.cpf || '');
+            document.getElementById('completeTermsCheckbox').checked = Boolean(profile.terms_accepted_at);
+            document.getElementById('completeProfileError').classList.add('hidden');
+            setOverlayState('complete_profile');
+            return;
+          }
+
+          const now = getServerNowMs();
+          const expiresMs = profile.expires_at ? new Date(profile.expires_at).getTime() : null;
+          const notExpired = expiresMs === null || expiresMs > now;
+          const hasPaidAccess = profile.subscription_status === 'active' && notExpired;
+          const hasCourtesyAccess = profile.access_exempt === true && notExpired;
+          const hasActiveTrial = profile.plan_type === 'trial' && expiresMs !== null && expiresMs > now;
+
+          if (hasPaidAccess || hasCourtesyAccess) {
+            stopTrialCountdown();
+            setOverlayState('app');
+            await syncSavedFromSupabase();
+            return;
+          }
+
+          if (hasActiveTrial) {
+            trialCleanupExecuted = false;
+            setOverlayState('app');
+            startTrialCountdown(profile.expires_at, profile);
+            await syncSavedFromSupabase();
+            return;
+          }
+
+          // Cadastro completo e ainda nao utilizou os 5 minutos gratuitos: iniciar agora via RPC
+          if (!profile.trial_started_at) {
+            const { data: trialRes, error: trialErr } = await sbClient.rpc('start_five_min_trial');
+            if (!trialErr && trialRes && trialRes.started && trialRes.expires_at) {
+              syncServerClock(trialRes.server_now || trialRes.trial_started_at);
+              profile = (await fetchCurrentProfile(currentUser.id)) || {
+                ...profile,
+                plan_type: 'trial',
+                trial_started_at: trialRes.trial_started_at,
+                expires_at: trialRes.expires_at
+              };
+              currentProfile = profile;
+              trialCleanupExecuted = false;
+              setOverlayState('app');
+              startTrialCountdown(profile.expires_at, profile);
+              showToast('Degustação gratuita de 5 minutos iniciada! Aproveite o PrecificaMkt.');
+              await syncSavedFromSupabase();
+              return;
+            }
+          }
+
+          // Trial ja utilizado e expirado: limpa produtos de teste no banco e exibe paywall acolhedor
+          if (profile.plan_type === 'trial' && expiresMs !== null && expiresMs <= now) {
+            await handleTrialExpiration(profile);
+            return;
+          }
+
+          setOverlayState('paywall', { trialExpired: false, profile });
+        } finally {
+          isCheckingGate = false;
+          hideInitialLoader();
         }
       }
 
       async function initSaasLayer() {
-        // Hook cloud persistence into existing Save/Delete actions seamlessly
-        const origSaveBtn = document.getElementById('btnSaveProduct');
-        origSaveBtn.addEventListener('click', () => {
-          if (sbClient && currentUser && state.savedProducts[0]) {
-            saveProductToCloud(state.savedProducts[0]);
-          }
-        });
-        document.getElementById('savedListContainer').addEventListener('click', e => {
-          const delBtn = e.target.closest('.del-saved-btn');
-          if (delBtn && sbClient && currentUser) {
-            deleteProductFromCloud(delBtn.dataset.delId);
-          }
-        });
-
-        let cfg = null;
         try {
-          const resp = await fetch('/api/config');
-          if (resp.ok) cfg = await resp.json();
-        } catch (e) {
-          return; // Preview local sem servidor Vercel
-        }
-        if (!cfg || !cfg.supabaseUrl || !cfg.supabaseAnonKey || typeof window.supabase === 'undefined') {
-          return;
-        }
-
-        if (cfg.planAmount) {
-          document.getElementById('paywallPriceDisplay').textContent = fmtBRL(cfg.planAmount) + '/mês';
-        }
-
-        sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-          auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
-        });
-
-        // Auth UI bindings
-        const tabLogin = document.getElementById('authTabLogin');
-        const tabSignup = document.getElementById('authTabSignup');
-        const extraFields = document.getElementById('signupExtraFields');
-        const submitBtn = document.getElementById('btnAuthSubmit');
-        const errBox = document.getElementById('authErrorMsg');
-
-        function switchAuthTab(mode) {
-          authMode = mode;
-          errBox.classList.add('hidden');
-          if (mode === 'login') {
-            tabLogin.className = 'rounded-lg bg-white py-1.5 text-slate-900 shadow-sm transition';
-            tabSignup.className = 'rounded-lg py-1.5 text-slate-500 hover:text-slate-800 transition';
-            extraFields.classList.add('hidden');
-            submitBtn.textContent = 'Entrar na minha conta';
-          } else {
-            tabSignup.className = 'rounded-lg bg-white py-1.5 text-slate-900 shadow-sm transition';
-            tabLogin.className = 'rounded-lg py-1.5 text-slate-500 hover:text-slate-800 transition';
-            extraFields.classList.remove('hidden');
-            submitBtn.textContent = 'Criar conta gratuita';
-          }
-        }
-        tabLogin.addEventListener('click', () => switchAuthTab('login'));
-        tabSignup.addEventListener('click', () => switchAuthTab('signup'));
-
-        document.getElementById('btnGoogleAuth').addEventListener('click', async () => {
-          errBox.classList.add('hidden');
-          const { error } = await sbClient.auth.signInWithOAuth({
-            provider: 'google',
-            options: { redirectTo: `${window.location.origin}/confirm` }
+          // Hook cloud persistence into existing Save/Delete actions seamlessly
+          const origSaveBtn = document.getElementById('btnSaveProduct');
+          origSaveBtn.addEventListener('click', () => {
+            if (sbClient && currentUser && state.savedProducts[0]) {
+              saveProductToCloud(state.savedProducts[0]);
+            }
           });
-          if (error) {
-            errBox.textContent = error.message;
-            errBox.classList.remove('hidden');
+          document.getElementById('savedListContainer').addEventListener('click', e => {
+            const delBtn = e.target.closest('.del-saved-btn');
+            if (delBtn && sbClient && currentUser) {
+              deleteProductFromCloud(delBtn.dataset.delId);
+            }
+          });
+
+          // Mascaras de CPF e Telefone
+          ['authCpf', 'completeCpf'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', () => { el.value = formatCpfMask(el.value); });
+          });
+          ['authPhone', 'completePhone'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', () => { el.value = formatPhoneMask(el.value); });
+          });
+
+          // Modal de Termos LGPD
+          const termsModal = document.getElementById('termsModalOverlay');
+          function openTermsModal() {
+            termsModal.classList.remove('hidden');
+            termsModal.classList.add('flex');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
           }
-        });
+          function closeTermsModal() {
+            termsModal.classList.add('hidden');
+            termsModal.classList.remove('flex');
+          }
+          document.getElementById('btnOpenTermsFromSignup').addEventListener('click', openTermsModal);
+          document.getElementById('btnOpenTermsFromComplete').addEventListener('click', openTermsModal);
+          document.getElementById('btnCloseTermsTop').addEventListener('click', closeTermsModal);
+          document.getElementById('btnCloseTermsBottom').addEventListener('click', closeTermsModal);
+          termsModal.addEventListener('click', e => { if (e.target === termsModal) closeTermsModal(); });
 
-        document.getElementById('authForm').addEventListener('submit', async e => {
-          e.preventDefault();
-          errBox.classList.add('hidden');
-          const email = document.getElementById('authEmail').value.trim();
-          const password = document.getElementById('authPassword').value;
-          submitBtn.disabled = true;
-
+          const isLocalFile = window.location.protocol === 'file:';
+          let cfg = null;
           try {
-            if (authMode === 'signup') {
-              const fullName = document.getElementById('authFullName').value.trim();
-              const phone = document.getElementById('authPhone').value.trim();
-              if (!fullName || !phone) {
-                errBox.textContent = 'Preencha nome completo e telefone para cadastrar.';
-                errBox.classList.remove('hidden');
-                return;
-              }
-              const { error } = await sbClient.auth.signUp({
-                email,
-                password,
-                options: { data: { full_name: fullName, phone: phone } }
-              });
-              if (error) throw error;
-              showToast('Conta criada! Verifique seu acesso.');
-              await checkUserProfileAndGate();
+            const resp = await fetch('/api/config', { cache: 'no-store' });
+            if (resp.ok) cfg = await resp.json();
+          } catch (e) {
+            if (isLocalFile) {
+              hideInitialLoader();
+              return;
+            }
+            showInitFailClosed('Não foi possível conectar ao servidor de autenticação.', 'Recarregue a página para validar seu acesso com segurança.');
+            return;
+          }
+          if (!cfg || !cfg.supabaseUrl || !cfg.supabaseAnonKey || typeof window.supabase === 'undefined') {
+            if (isLocalFile) {
+              hideInitialLoader();
+              return;
+            }
+            showInitFailClosed('Serviço de autenticação indisponível no momento.', 'Verifique a configuração ou recarregue a página.');
+            return;
+          }
+
+          syncServerClock(cfg.serverNow);
+
+          if (cfg.planAmount) {
+            document.getElementById('paywallPriceDisplay').textContent = fmtBRL(cfg.planAmount) + '/mês';
+          }
+
+          sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+            auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
+          });
+
+          // Auth UI bindings
+          const tabLogin = document.getElementById('authTabLogin');
+          const tabSignup = document.getElementById('authTabSignup');
+          const extraFields = document.getElementById('signupExtraFields');
+          const termsWrapper = document.getElementById('signupTermsWrapper');
+          const submitBtn = document.getElementById('btnAuthSubmit');
+          const errBox = document.getElementById('authErrorMsg');
+
+          function switchAuthTab(mode) {
+            authMode = mode;
+            errBox.classList.add('hidden');
+            if (mode === 'login') {
+              tabLogin.className = 'rounded-lg bg-white py-1.5 text-slate-900 shadow-sm transition';
+              tabSignup.className = 'rounded-lg py-1.5 text-slate-500 hover:text-slate-800 transition';
+              extraFields.classList.add('hidden');
+              termsWrapper.classList.add('hidden');
+              submitBtn.textContent = 'Entrar na minha conta';
             } else {
-              const { error } = await sbClient.auth.signInWithPassword({ email, password });
-              if (error) throw error;
-              await checkUserProfileAndGate();
+              tabSignup.className = 'rounded-lg bg-white py-1.5 text-slate-900 shadow-sm transition';
+              tabLogin.className = 'rounded-lg py-1.5 text-slate-500 hover:text-slate-800 transition';
+              extraFields.classList.remove('hidden');
+              termsWrapper.classList.remove('hidden');
+              submitBtn.textContent = 'Criar conta e degustar 5 min';
             }
-          } catch (err) {
-            errBox.textContent = err.message || 'Erro ao autenticar.';
-            errBox.classList.remove('hidden');
-          } finally {
-            submitBtn.disabled = false;
           }
-        });
+          tabLogin.addEventListener('click', () => switchAuthTab('login'));
+          tabSignup.addEventListener('click', () => switchAuthTab('signup'));
 
-        document.getElementById('btnStartSubscription').addEventListener('click', async () => {
-          const pErr = document.getElementById('paywallErrorMsg');
-          pErr.classList.add('hidden');
-          const { data: sData } = await sbClient.auth.getSession();
-          const token = sData && sData.session && sData.session.access_token;
-          if (!token) return setOverlayState('auth');
-
-          const btn = document.getElementById('btnStartSubscription');
-          btn.disabled = true;
-          btn.textContent = 'Gerando checkout Mercado Pago...';
-          try {
-            const resp = await fetch('/api/create-subscription', {
-              method: 'POST',
-              headers: { Authorization: `Bearer ${token}` }
+          document.getElementById('btnGoogleAuth').addEventListener('click', async () => {
+            errBox.classList.add('hidden');
+            const { error } = await sbClient.auth.signInWithOAuth({
+              provider: 'google',
+              options: { redirectTo: `${window.location.origin}/confirm` }
             });
-            const json = await resp.json();
-            if (!resp.ok || !json.init_point) {
-              throw new Error(json.error || 'Falha ao iniciar assinatura.');
+            if (error) {
+              errBox.textContent = error.message;
+              errBox.classList.remove('hidden');
             }
-            window.location.href = json.init_point;
-          } catch (err) {
-            pErr.textContent = err.message;
-            pErr.classList.remove('hidden');
-            btn.disabled = false;
-            btn.textContent = 'Assinar agora via Mercado Pago';
+          });
+
+          document.getElementById('authForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            errBox.classList.add('hidden');
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            submitBtn.disabled = true;
+
+            try {
+              if (authMode === 'signup') {
+                const fullName = document.getElementById('authFullName').value.trim();
+                const phone = document.getElementById('authPhone').value.trim();
+                const cpfDigits = digitsOnly(document.getElementById('authCpf').value);
+                const termsAccepted = document.getElementById('authTermsCheckbox').checked;
+
+                if (!fullName || digitsOnly(phone).length < 10) {
+                  errBox.textContent = 'Preencha seu nome completo e um telefone/WhatsApp válido com DDD.';
+                  errBox.classList.remove('hidden');
+                  return;
+                }
+                if (!isValidCpf(cpfDigits)) {
+                  errBox.textContent = 'Informe um CPF válido (11 dígitos, sem sequências repetidas).';
+                  errBox.classList.remove('hidden');
+                  return;
+                }
+                if (!termsAccepted) {
+                  errBox.textContent = 'Você precisa aceitar os Termos de Uso e Política de Privacidade (LGPD) para continuar.';
+                  errBox.classList.remove('hidden');
+                  return;
+                }
+
+                const { error } = await sbClient.auth.signUp({
+                  email,
+                  password,
+                  options: {
+                    data: {
+                      full_name: fullName,
+                      phone: phone,
+                      cpf: cpfDigits,
+                      terms_accepted: true,
+                      terms_version: TERMS_VERSION
+                    }
+                  }
+                });
+                if (error) {
+                  const msg = String(error.message || '').toLowerCase();
+                  if (msg.includes('database error') || msg.includes('duplicate') || msg.includes('cpf')) {
+                    throw new Error('Não foi possível concluir o cadastro. Verifique se este CPF ou e-mail já está em uso.');
+                  }
+                  throw error;
+                }
+                showToast('Conta criada! Preparando seus 5 minutos gratuitos...');
+                await checkUserProfileAndGate();
+              } else {
+                const { error } = await sbClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                await checkUserProfileAndGate();
+              }
+            } catch (err) {
+              errBox.textContent = err.message || 'Erro ao autenticar.';
+              errBox.classList.remove('hidden');
+            } finally {
+              submitBtn.disabled = false;
+            }
+          });
+
+          // Complete Profile Form (pos-Google / cadastro incompleto)
+          document.getElementById('completeProfileForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const cErr = document.getElementById('completeProfileError');
+            const cBtn = document.getElementById('btnCompleteProfileSubmit');
+            cErr.classList.add('hidden');
+
+            const fullName = document.getElementById('completeFullName').value.trim();
+            const phone = document.getElementById('completePhone').value.trim();
+            const cpfDigits = digitsOnly(document.getElementById('completeCpf').value);
+            const termsOk = document.getElementById('completeTermsCheckbox').checked;
+
+            if (!fullName || digitsOnly(phone).length < 10) {
+              cErr.textContent = 'Preencha seu nome completo e um telefone/WhatsApp válido com DDD.';
+              cErr.classList.remove('hidden');
+              return;
+            }
+            if (!isValidCpf(cpfDigits)) {
+              cErr.textContent = 'Informe um CPF válido (11 dígitos, sem sequências repetidas).';
+              cErr.classList.remove('hidden');
+              return;
+            }
+            if (!termsOk) {
+              cErr.textContent = 'Aceite os Termos de Uso e Política de Privacidade (LGPD) para continuar.';
+              cErr.classList.remove('hidden');
+              return;
+            }
+
+            cBtn.disabled = true;
+            cBtn.textContent = 'Salvando dados...';
+            try {
+              const payload = {
+                full_name: fullName,
+                phone: phone,
+                terms_version: TERMS_VERSION
+              };
+              if (!currentProfile || !currentProfile.cpf) payload.cpf = cpfDigits;
+              if (!currentProfile || !currentProfile.terms_accepted_at) payload.terms_accepted_at = new Date().toISOString();
+
+              const { error } = await sbClient
+                .from('user_profiles')
+                .update(payload)
+                .eq('id', currentUser.id);
+
+              if (error) {
+                if (error.code === '23505' || String(error.message || '').includes('idx_user_profiles_cpf_unique')) {
+                  throw new Error('Este CPF já está cadastrado em outra conta PrecificaMkt.');
+                }
+                throw error;
+              }
+              await checkUserProfileAndGate();
+            } catch (err) {
+              cErr.textContent = err.message || 'Erro ao salvar cadastro.';
+              cErr.classList.remove('hidden');
+            } finally {
+              cBtn.disabled = false;
+              cBtn.textContent = 'Concluir e iniciar degustação (5 min)';
+            }
+          });
+
+          document.getElementById('btnStartSubscription').addEventListener('click', async () => {
+            const pErr = document.getElementById('paywallErrorMsg');
+            pErr.classList.add('hidden');
+            const { data: sData } = await sbClient.auth.getSession();
+            const token = sData && sData.session && sData.session.access_token;
+            if (!token) return setOverlayState('auth');
+
+            const btn = document.getElementById('btnStartSubscription');
+            btn.disabled = true;
+            btn.textContent = 'Gerando checkout Mercado Pago...';
+            try {
+              const resp = await fetch('/api/create-subscription', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              const json = await resp.json();
+              if (!resp.ok || !json.init_point) {
+                throw new Error(json.error || 'Falha ao iniciar assinatura.');
+              }
+              window.location.href = json.init_point;
+            } catch (err) {
+              pErr.textContent = err.message;
+              pErr.classList.remove('hidden');
+              btn.disabled = false;
+              btn.textContent = 'Assinar agora via Mercado Pago';
+            }
+          });
+
+          document.getElementById('btnRecheckSub').addEventListener('click', async () => {
+            await checkUserProfileAndGate();
+            showToast('Status da assinatura verificado.');
+          });
+
+          async function doLogout() {
+            stopTrialCountdown();
+            await sbClient.auth.signOut();
+            currentUser = null;
+            currentProfile = null;
+            trialCleanupExecuted = false;
+            state.savedProducts = [];
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            renderSavedList();
+            setOverlayState('auth');
           }
-        });
+          document.getElementById('btnHeaderLogout').addEventListener('click', doLogout);
+          document.getElementById('btnPaywallLogout').addEventListener('click', doLogout);
+          document.getElementById('btnCompleteLogout').addEventListener('click', doLogout);
 
-        document.getElementById('btnRecheckSub').addEventListener('click', async () => {
+          sbClient.auth.onAuthStateChange((event) => {
+            if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
+              checkUserProfileAndGate();
+            }
+          });
+
           await checkUserProfileAndGate();
-          showToast('Status da assinatura verificado.');
-        });
-
-        async function doLogout() {
-          await sbClient.auth.signOut();
-          currentUser = null;
-          currentProfile = null;
-          setOverlayState('auth');
+        } catch (err) {
+          console.error('initSaasLayer error:', err);
+          if (window.location.protocol === 'file:') {
+            hideInitialLoader();
+          } else {
+            showInitFailClosed('Erro ao validar sua sessão.', 'Recarregue a página para tentar novamente.');
+          }
         }
-        document.getElementById('btnHeaderLogout').addEventListener('click', doLogout);
-        document.getElementById('btnPaywallLogout').addEventListener('click', doLogout);
-
-        sbClient.auth.onAuthStateChange(() => {
-          checkUserProfileAndGate();
-        });
-
-        await checkUserProfileAndGate();
       }
 
       initSaasLayer();

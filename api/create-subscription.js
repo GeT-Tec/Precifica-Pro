@@ -1,6 +1,9 @@
 const { createClient } = require('@supabase/supabase-js');
+const { resolvePlan } = require('./_plans');
 
 module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -9,16 +12,27 @@ module.exports = async function handler(req, res) {
   const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
   const mpAccessToken = process.env.MP_ACCESS_TOKEN;
   const appUrl = (process.env.APP_URL || '').replace(/\/$/, '');
-  const planAmount = Number(process.env.MP_PLAN_AMOUNT || '29.90');
-  const planReason = process.env.MP_PLAN_REASON || 'Assinatura PrecificaPro Pro (Mensal)';
 
-  if (!supabaseUrl || !supabaseAnonKey || !mpAccessToken || !appUrl) {
-    return res.status(500).json({ error: 'Variaveis de ambiente nao configuradas no servidor.' });
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return res.status(500).json({ error: 'Variaveis de ambiente do Supabase nao configuradas no servidor.' });
+  }
+
+  let body = {};
+  try {
+    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  } catch (err) {
+    return res.status(400).json({ error: 'Corpo da requisicao invalido.' });
+  }
+
+  const requestedPlanKey = body && body.plan ? String(body.plan) : 'monthly';
+  const plan = resolvePlan(requestedPlanKey);
+  if (!plan) {
+    return res.status(400).json({ error: 'Plano selecionado invalido.' });
   }
 
   try {
     const authHeader = req.headers.authorization || '';
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
     if (!token) {
       return res.status(401).json({ error: 'Token de autenticacao ausente.' });
     }
@@ -29,15 +43,19 @@ module.exports = async function handler(req, res) {
       return res.status(401).json({ error: 'Sessao invalida ou expirada.' });
     }
 
+    if (!mpAccessToken || !appUrl) {
+      return res.status(500).json({ error: 'Variaveis de ambiente de pagamento nao configuradas no servidor.' });
+    }
+
     const user = userData.user;
     const payload = {
-      reason: planReason,
-      external_reference: user.id,
+      reason: plan.reason,
+      external_reference: `${user.id}:${plan.key}`,
       payer_email: user.email,
       auto_recurring: {
-        frequency: 1,
-        frequency_type: 'months',
-        transaction_amount: planAmount,
+        frequency: plan.frequency,
+        frequency_type: plan.frequencyType,
+        transaction_amount: plan.amount,
         currency_id: 'BRL'
       },
       back_url: `${appUrl}/?checkout=return`,
@@ -64,7 +82,8 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       init_point: mpJson.init_point,
-      preapproval_id: mpJson.id
+      preapproval_id: mpJson.id,
+      plan: plan.key
     });
   } catch (err) {
     console.error('create-subscription error:', err);

@@ -1,0 +1,78 @@
+name: DevSecOps Pre-Deploy CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  security-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies and audit
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+
+      - name: Syntax check serverless APIs
+        run: |
+          node --check api/_plans.js
+          node --check api/config.js
+          node --check api/create-subscription.js
+          node --check api/webhook-mercadopago.js
+
+      - name: Validate security invariants and vercel.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const assert = require("assert");
+
+            const vc = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
+            assert(Array.isArray(vc.headers) && vc.headers.length >= 4, "vercel.json missing headers");
+            const allHeaders = vc.headers.flatMap(r => r.headers.map(h => h.key.toLowerCase()));
+            for (const reqHeader of ["x-content-type-options", "x-frame-options", "referrer-policy", "permissions-policy", "cache-control", "x-robots-tag"]) {
+              assert(allHeaders.includes(reqHeader), "Missing header: " + reqHeader);
+            }
+
+            const wh = fs.readFileSync("api/webhook-mercadopago.js", "utf8");
+            assert(!wh.includes("if (!secret) return true"), "Webhook must be fail-closed");
+            assert(wh.includes("timingSafeEqual"), "Webhook must use timingSafeEqual");
+
+            const cfg = fs.readFileSync("api/config.js", "utf8");
+            for (const forbidden of ["SERVICE_ROLE", "MP_ACCESS_TOKEN", "MP_WEBHOOK_SECRET"]) {
+              assert(!cfg.includes(forbidden), "config.js must never reference " + forbidden);
+            }
+
+            const idx = fs.readFileSync("public/index.html", "utf8");
+            assert(idx.includes("escapeHtml(item.productName"), "renderSavedList must escape productName");
+            console.log("Static security invariants OK");
+          '
+
+      - name: Ensure no env files are tracked
+        run: |
+          TRACKED_ENVS=$(git ls-files | grep -E '(^|/)\.env' | grep -v '^\.env\.example$' || true)
+          if [ -n "$TRACKED_ENVS" ]; then
+            echo "Tracked .env files detected:"
+            echo "$TRACKED_ENVS"
+            exit 1
+          fi
+
+      - name: Secret scan with Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

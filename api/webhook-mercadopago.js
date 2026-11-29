@@ -1,24 +1,41 @@
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
+const { resolvePlan } = require('./_plans');
 
-function verifyMercadoPagoSignature(req, dataId, secret) {
-  if (!secret) return true; // Configure MP_WEBHOOK_SECRET em producao!
-  const xSignature = req.headers['x-signature'];
-  const xRequestId = req.headers['x-request-id'];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_REPLAY_SKEW_SEC = 300;
+
+function verifyMercadoPagoSignature(req, dataId, secret, nowMs = Date.now()) {
+  if (!secret) return false; // Fail-closed: MP_WEBHOOK_SECRET obrigatorio
+
+  const xSignature = req.headers && req.headers['x-signature'];
+  const xRequestId = req.headers && req.headers['x-request-id'];
   if (!xSignature || !xRequestId || !dataId) return false;
 
   const parts = {};
   String(xSignature).split(',').forEach(part => {
-    const [k, v] = part.split('=').map(s => s && s.trim());
+    const eqIdx = part.indexOf('=');
+    if (eqIdx === -1) return;
+    const k = part.slice(0, eqIdx).trim();
+    const v = part.slice(eqIdx + 1).trim();
     if (k && v) parts[k] = v;
   });
 
-  if (!parts.ts || !parts.v1) return false;
-  const manifest = `id:${dataId};request-id:${xRequestId};ts:${parts.ts};`;
+  if (!parts.ts || !parts.v1 || !/^\d{10,13}$/.test(parts.ts)) return false;
+
+  const tsRaw = Number(parts.ts);
+  const tsSec = tsRaw > 1e12 ? Math.floor(tsRaw / 1000) : tsRaw;
+  const nowSec = Math.floor(nowMs / 1000);
+  if (!Number.isFinite(tsSec) || Math.abs(nowSec - tsSec) > MAX_REPLAY_SKEW_SEC) {
+    return false;
+  }
+
+  const normalizedId = String(dataId).trim().toLowerCase();
+  const manifest = `id:${normalizedId};request-id:${String(xRequestId).trim()};ts:${parts.ts};`;
   const computed = crypto.createHmac('sha256', secret).update(manifest).digest('hex');
 
   const a = Buffer.from(computed, 'utf8');
-  const b = Buffer.from(parts.v1, 'utf8');
+  const b = Buffer.from(String(parts.v1).toLowerCase(), 'utf8');
   if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
 }
@@ -36,7 +53,38 @@ function mapMpStatus(mpStatus) {
   }
 }
 
-module.exports = async function handler(req, res) {
+function parseExternalReference(extRef) {
+  if (!extRef || typeof extRef !== 'string') return { userId: null, planKey: null };
+  const [rawUid, rawPlan] = extRef.split(':');
+  const userId = rawUid && UUID_RE.test(rawUid.trim()) ? rawUid.trim() : null;
+  const planKey = rawPlan ? rawPlan.trim().toLowerCase() : null;
+  return { userId, planKey };
+}
+
+function inferPlanFromPreapproval(planKeyHint, preapproval) {
+  const fromHint = planKeyHint ? resolvePlan(planKeyHint) : null;
+  if (fromHint) return fromHint;
+
+  const freq = Number(preapproval && preapproval.auto_recurring && preapproval.auto_recurring.frequency);
+  if (freq === 3) return resolvePlan('quarterly');
+  if (freq === 12) return resolvePlan('annual');
+  return resolvePlan('monthly');
+}
+
+function computeExpiresAt(preapproval, plan) {
+  const nextPayRaw = preapproval && preapproval.next_payment_date;
+  if (nextPayRaw) {
+    const nextPayMs = Date.parse(nextPayRaw);
+    if (!Number.isNaN(nextPayMs) && nextPayMs > Date.now()) {
+      return new Date(nextPayMs + 2 * 86400e3).toISOString();
+    }
+  }
+  return new Date(Date.now() + plan.durationDays * 86400e3).toISOString();
+}
+
+async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -44,19 +92,25 @@ module.exports = async function handler(req, res) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const mpAccessToken = process.env.MP_ACCESS_TOKEN;
-  const mpWebhookSecret = process.env.MP_WEBHOOK_SECRET || '';
+  const mpWebhookSecret = process.env.MP_WEBHOOK_SECRET;
 
-  if (!supabaseUrl || !serviceRoleKey || !mpAccessToken) {
-    return res.status(500).json({ error: 'Variaveis de ambiente ausentes.' });
+  if (!supabaseUrl || !serviceRoleKey || !mpAccessToken || !mpWebhookSecret) {
+    return res.status(500).json({ error: 'Variaveis de ambiente obrigatorias ausentes.' });
+  }
+
+  let body = {};
+  try {
+    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  } catch (err) {
+    return res.status(400).json({ error: 'Payload JSON invalido.' });
   }
 
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    const topic = body.type || body.topic || req.query.type || req.query.topic || '';
-    const dataId = (body.data && body.data.id) || req.query['data.id'] || req.query.id || '';
+    const topic = body.type || body.topic || (req.query && (req.query.type || req.query.topic)) || '';
+    const dataId = (body.data && body.data.id) || (req.query && (req.query['data.id'] || req.query.id)) || '';
 
-    if (mpWebhookSecret && !verifyMercadoPagoSignature(req, dataId, mpWebhookSecret)) {
-      return res.status(401).json({ error: 'Assinatura HMAC invalida.' });
+    if (!verifyMercadoPagoSignature(req, dataId, mpWebhookSecret)) {
+      return res.status(401).json({ error: 'Assinatura HMAC invalida ou expirada.' });
     }
 
     // Processa eventos de assinatura (subscription_preapproval)
@@ -75,11 +129,32 @@ module.exports = async function handler(req, res) {
     }
 
     const preapproval = await mpResp.json();
-    const userId = preapproval.external_reference;
-    const mappedStatus = mapMpStatus(preapproval.status);
-
+    const { userId, planKey } = parseExternalReference(preapproval.external_reference);
     if (!userId) {
-      return res.status(200).json({ ok: true, note: 'Sem external_reference.' });
+      return res.status(200).json({ ok: true });
+    }
+
+    const mappedStatus = mapMpStatus(preapproval.status);
+    const plan = inferPlanFromPreapproval(planKey, preapproval);
+    const nowIso = new Date().toISOString();
+
+    const updatePayload = {
+      subscription_status: mappedStatus,
+      mp_preapproval_id: String(preapproval.id || dataId),
+      subscription_updated_at: nowIso
+    };
+
+    if (mappedStatus === 'active') {
+      const paidAmount = Number(preapproval.auto_recurring && preapproval.auto_recurring.transaction_amount);
+      if (Number.isFinite(paidAmount) && paidAmount < plan.amount - 0.01) {
+        console.error('Divergencia de valor na assinatura MP:', { paidAmount, expected: plan.amount, plan: plan.key });
+        return res.status(200).json({ ok: true });
+      }
+      updatePayload.plan_type = plan.key;
+      updatePayload.expires_at = computeExpiresAt(preapproval, plan);
+      updatePayload.access_exempt = false;
+    } else if (mappedStatus === 'canceled') {
+      updatePayload.plan_type = 'none';
     }
 
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
@@ -88,11 +163,7 @@ module.exports = async function handler(req, res) {
 
     const { error: updateErr } = await supabaseAdmin
       .from('user_profiles')
-      .update({
-        subscription_status: mappedStatus,
-        mp_preapproval_id: String(preapproval.id || dataId),
-        subscription_updated_at: new Date().toISOString()
-      })
+      .update(updatePayload)
       .eq('id', userId);
 
     if (updateErr) {
@@ -100,9 +171,13 @@ module.exports = async function handler(req, res) {
       return res.status(500).json({ error: 'Erro ao atualizar perfil no banco.' });
     }
 
-    return res.status(200).json({ ok: true, userId, subscription_status: mappedStatus });
+    return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('webhook-mercadopago error:', err);
     return res.status(500).json({ error: 'Erro interno no webhook.' });
   }
-};
+}
+
+handler.verifyMercadoPagoSignature = verifyMercadoPagoSignature;
+handler.parseExternalReference = parseExternalReference;
+module.exports = handler;

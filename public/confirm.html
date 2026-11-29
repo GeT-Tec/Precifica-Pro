@@ -3,40 +3,190 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Confirmando acesso — PrecificaPro 2026</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Confirmando acesso — PrecificaMkt</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #4f46e5;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 14px;
+      border-radius: 9999px;
+      border: 4px solid #e0e7ff;
+      border-top-color: #4f46e5;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    #statusMsg {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.45;
+    }
+    .steps {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s ease;
+    }
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .step-item.active { color: #312e81; font-weight: 600; }
+    .step-item.active .step-dot { background: #4f46e5; }
+    .step-item.done { color: #059669; font-weight: 600; }
+    .step-item.done .step-dot { background: #10b981; }
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans">
-  <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-    <div class="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600"></div>
-    <h1 class="text-base font-bold text-slate-900">Finalizando seu login...</h1>
-    <p id="statusMsg" class="mt-1 text-xs text-slate-500">Validando credenciais com segurança.</p>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">PM</span>
+        <span class="brand-name">PrecificaMkt</span>
+      </div>
+      <div class="spinner" aria-hidden="true"></div>
+      <h1 id="statusTitle">Finalizando seu login...</h1>
+      <p id="statusMsg">Conectando com segurança...</p>
+      <div class="steps" aria-live="polite">
+        <div id="step1" class="step-item active"><span class="step-dot"></span><span>Conectando com segurança...</span></div>
+        <div id="step2" class="step-item"><span class="step-dot"></span><span>Validando seu cadastro no banco...</span></div>
+        <div id="step3" class="step-item"><span class="step-dot"></span><span>Redirecionando para o painel...</span></div>
+      </div>
+    </div>
   </div>
   <script>
     (async function () {
       const msg = document.getElementById('statusMsg');
+      const s1 = document.getElementById('step1');
+      const s2 = document.getElementById('step2');
+      const s3 = document.getElementById('step3');
+
+      function setStep(num, text) {
+        msg.textContent = text;
+        [s1, s2, s3].forEach((el, idx) => {
+          const i = idx + 1;
+          el.classList.remove('active', 'done');
+          if (i < num) el.classList.add('done');
+          else if (i === num) el.classList.add('active');
+        });
+      }
+
       try {
+        setStep(1, 'Conectando com segurança...');
         const cfg = await fetch('/api/config').then(r => r.json());
         if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
           msg.textContent = 'Configuração do Supabase pendente nas variáveis de ambiente.';
           return;
         }
+        if (typeof window.supabase === 'undefined') {
+          throw new Error('SDK Supabase indisponível.');
+        }
+
         const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-          auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
+          auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: true }
         });
 
         const params = new URLSearchParams(window.location.search);
+        const oauthError = params.get('error') || params.get('error_description');
+        if (oauthError) {
+          throw new Error(oauthError);
+        }
+
         const code = params.get('code');
         if (code) {
-          await client.auth.exchangeCodeForSession(code);
+          const { error } = await client.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+          try {
+            window.history.replaceState({}, '', '/confirm');
+          } catch (e) {}
         } else {
           await client.auth.getSession();
         }
+
+        setStep(2, 'Validando seu cadastro no banco...');
+        const { data: sessionData } = await client.auth.getSession();
+        const user = sessionData && sessionData.session && sessionData.session.user;
+        if (user) {
+          await client.from('user_profiles').select('id, role').eq('id', user.id).maybeSingle();
+        }
+
+        setStep(3, 'Redirecionando para o painel...');
         window.location.replace('/');
       } catch (e) {
         msg.textContent = 'Não foi possível concluir o login. Redirecionando...';
-        setTimeout(() => window.location.replace('/'), 1800);
+        setTimeout(() => window.location.replace('/'), 1600);
       }
     })();
   </script>

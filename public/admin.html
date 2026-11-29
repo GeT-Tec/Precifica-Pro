@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Painel Admin — PrecificaMkt</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes pmSpin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Loader Fail-Closed (CSS inline puro — visivel ate a guarda aprovar) -->
+  <div id="adminLoadingOverlay" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#f8fafc;padding:16px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;">
+    <div style="width:100%;max-width:380px;background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,0.06);">
+      <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;">
+        <span style="width:38px;height:38px;border-radius:11px;background:#4f46e5;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;">PM</span>
+        <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">PrecificaMkt</span>
+      </div>
+      <div id="adminLoaderSpinner" style="width:38px;height:38px;margin:0 auto 14px;border-radius:9999px;border:4px solid #e0e7ff;border-top-color:#4f46e5;animation:pmSpin 0.8s linear infinite;"></div>
+      <div id="adminLoaderMsg" style="font-size:14px;font-weight:700;color:#0f172a;">Verificando permissões de administrador...</div>
+      <div id="adminLoaderSub" style="margin-top:4px;font-size:12px;color:#64748b;">Validando credenciais com segurança.</div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="adminToast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg transition-all">
+    <i id="adminToastIcon" data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400 shrink-0"></i>
+    <span id="adminToastText">Ação concluída</span>
+  </div>
+
+  <!-- Conteudo Principal do Painel (oculto ate passar na guarda) -->
+  <div id="adminApp" style="display:none;" class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+            <i data-lucide="shield-check" class="h-5 w-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">PrecificaMkt • Painel Admin</h1>
+              <span id="headerMasterBadge" class="hidden inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                <i data-lucide="crown" class="h-3 w-3 text-amber-600"></i>
+                Admin Master
+              </span>
+            </div>
+            <p id="headerAdminEmail" class="truncate text-xs text-slate-500">Carregando...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="/" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+            <span>Voltar à calculadora</span>
+          </a>
+          <button id="btnAdminLogout" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition" title="Sair">
+            <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+            <span class="hidden sm:inline">Sair</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+      <!-- Abas Modulares -->
+      <nav id="tabsNav" class="mb-6 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3" role="tablist"></nav>
+
+      <!-- Conteudo da Aba Ativa -->
+      <section id="tabContent"></section>
+    </main>
+  </div>
+
+  <script>
+    (async function () {
+      const loaderEl = document.getElementById('adminLoadingOverlay');
+      const loaderSpinner = document.getElementById('adminLoaderSpinner');
+      const loaderMsg = document.getElementById('adminLoaderMsg');
+      const loaderSub = document.getElementById('adminLoaderSub');
+      const appEl = document.getElementById('adminApp');
+
+      let sb = null;
+      let currentUid = null;
+      let currentAdminProfile = null;
+      let allUsers = [];
+      let searchTerm = '';
+      let statusFilter = 'all';
+      const revealedCpfs = new Set();
+      let activeTabId = 'users';
+      let toastTimer = null;
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, isError = false) {
+        const toast = document.getElementById('adminToast');
+        const textEl = document.getElementById('adminToastText');
+        const iconEl = document.getElementById('adminToastIcon');
+        textEl.textContent = msg;
+        if (isError) {
+          iconEl.setAttribute('data-lucide', 'alert-circle');
+          iconEl.className = 'h-4 w-4 text-rose-400 shrink-0';
+        } else {
+          iconEl.setAttribute('data-lucide', 'check-circle-2');
+          iconEl.className = 'h-4 w-4 text-emerald-400 shrink-0';
+        }
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 4000);
+      }
+
+      function deriveStatus(p) {
+        const now = Date.now();
+        const exp = p.expires_at ? Date.parse(p.expires_at) : null;
+        if (p.is_master) return 'master';
+        if (p.role === 'admin') return 'admin';
+        if (p.access_exempt && (exp === null || exp > now)) return 'courtesy';
+        if (p.subscription_status === 'active' && (exp === null || exp > now)) return 'active';
+        if (p.plan_type === 'trial' && exp && exp > now) return 'trial';
+        if (exp && exp <= now) return 'expired';
+        return 'pending';
+      }
+
+      const STATUS_META = {
+        master:   { label: 'Admin Master', classes: 'border-amber-300 bg-amber-50 text-amber-800' },
+        admin:    { label: 'Admin',        classes: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
+        active:   { label: 'Ativo',        classes: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
+        courtesy: { label: 'Cortesia',     classes: 'border-violet-200 bg-violet-50 text-violet-700' },
+        trial:    { label: 'Degustação',   classes: 'border-amber-200 bg-amber-50/70 text-amber-700' },
+        pending:  { label: 'Pendente',     classes: 'border-slate-200 bg-slate-100 text-slate-600' },
+        expired:  { label: 'Expirado',     classes: 'border-rose-200 bg-rose-50 text-rose-700' }
+      };
+
+      const PLAN_LABELS = {
+        none: 'Sem plano',
+        trial: 'Degustação 5 min',
+        monthly: 'Mensal',
+        quarterly: 'Trimestral',
+        annual: 'Anual',
+        courtesy: 'Cortesia'
+      };
+
+      function formatRelativeTime(iso) {
+        if (!iso) return '—';
+        const diffMs = Date.now() - Date.parse(iso);
+        if (Number.isNaN(diffMs)) return '—';
+        const mins = Math.max(0, Math.floor(diffMs / 60000));
+        if (mins < 1) return 'agora mesmo';
+        if (mins < 60) return `há ${mins} min`;
+        const hours = Math.floor(mins / 60);
+        if (hours < 24) return `há ${hours} h`;
+        const days = Math.floor(hours / 24);
+        if (days === 1) return 'há 1 dia';
+        return `há ${days} dias`;
+      }
+
+      function formatFullDate(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString('pt-BR');
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+
+      function formatDuration(ms) {
+        const totalMin = Math.max(1, Math.floor(ms / 60000));
+        const days = Math.floor(totalMin / 1440);
+        const hours = Math.floor((totalMin % 1440) / 60);
+        const mins = totalMin % 60;
+        if (days > 0) return `${days}d ${hours}h`;
+        if (hours > 0) return `${hours}h ${mins}m`;
+        return `${mins}m`;
+      }
+
+      function formatExpiration(p, derivedStatus) {
+        if (!p.expires_at) {
+          if (['courtesy', 'active', 'admin', 'master'].includes(derivedStatus)) {
+            return '<span class="font-semibold text-emerald-700">Vitalício</span>';
+          }
+          return '<span class="text-slate-400">—</span>';
+        }
+        const expMs = Date.parse(p.expires_at);
+        const diff = expMs - Date.now();
+        if (diff > 0) {
+          return `<span class="font-semibold text-slate-700 tabular-nums" title="${escapeHtml(formatFullDate(p.expires_at))}">${formatDuration(diff)}</span>`;
+        }
+        return `<span class="font-medium text-rose-600 tabular-nums" title="${escapeHtml(formatFullDate(p.expires_at))}">Expirado há ${formatDuration(-diff)}</span>`;
+      }
+
+      function formatCpfCell(cpf, userId) {
+        if (!cpf || !/^\d{11}$/.test(cpf)) {
+          return '<span class="text-slate-400">—</span>';
+        }
+        const isRevealed = revealedCpfs.has(userId);
+        const display = isRevealed
+          ? `${cpf.slice(0, 3)}.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-${cpf.slice(9, 11)}`
+          : `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**`;
+        const iconName = isRevealed ? 'eye-off' : 'eye';
+        const titleText = isRevealed ? 'Ocultar CPF' : 'Exibir CPF completo';
+        return `
+          <div class="inline-flex items-center gap-1.5 tabular-nums text-xs text-slate-700">
+            <span>${escapeHtml(display)}</span>
+            <button type="button" data-toggle-cpf="${escapeHtml(userId)}" class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 transition" title="${titleText}">
+              <i data-lucide="${iconName}" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+        `;
+      }
+
+      function buildActionSelect(p) {
+        if (p.is_master) {
+          return `
+            <span class="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 whitespace-nowrap">
+              <i data-lucide="lock" class="h-3 w-3"></i>
+              Admin Master — protegido
+            </span>
+          `;
+        }
+
+        const isSelf = p.id === currentUid;
+        let roleGroupHtml = '';
+        if (!isSelf) {
+          if (p.role === 'customer') {
+            roleGroupHtml = `
+              <optgroup label="Papel">
+                <option value="promote_admin">Promover a Admin</option>
+              </optgroup>
+            `;
+          } else if (p.role === 'admin') {
+            roleGroupHtml = `
+              <optgroup label="Papel">
+                <option value="demote_user">Rebaixar para Usuário</option>
+              </optgroup>
+            `;
+          }
+        }
+
+        return `
+          <select data-user-action="${escapeHtml(p.id)}" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 focus:border-indigo-500 focus:outline-none">
+            <option value="">Ações…</option>
+            <optgroup label="Cortesia">
+              <option value="courtesy_24h">Cortesia 24h</option>
+              <option value="courtesy_48h">Cortesia 48h</option>
+              <option value="courtesy_life">Cortesia Vitalícia</option>
+            </optgroup>
+            <optgroup label="Plano">
+              <option value="plan_monthly">Plano Mensal (30d)</option>
+              <option value="plan_quarterly">Plano Trimestral (90d)</option>
+              <option value="plan_annual">Plano Anual (365d)</option>
+            </optgroup>
+            <optgroup label="Acesso">
+              <option value="revoke_access">Revogar acesso</option>
+            </optgroup>
+            ${roleGroupHtml}
+          </select>
+        `;
+      }
+
+      async function handleUserAction(userId, action) {
+        const target = allUsers.find(u => u.id === userId);
+        if (!target) return;
+
+        const label = target.full_name ? `${target.full_name} (${target.email})` : target.email;
+        const now = Date.now();
+        let confirmMsg = '';
+        let payload = null;
+
+        switch (action) {
+          case 'courtesy_24h':
+            confirmMsg = `Conceder Cortesia de 24 horas para ${label}?`;
+            payload = { access_exempt: true, plan_type: 'courtesy', expires_at: new Date(now + 24 * 3600e3).toISOString() };
+            break;
+          case 'courtesy_48h':
+            confirmMsg = `Conceder Cortesia de 48 horas para ${label}?`;
+            payload = { access_exempt: true, plan_type: 'courtesy', expires_at: new Date(now + 48 * 3600e3).toISOString() };
+            break;
+          case 'courtesy_life':
+            confirmMsg = `Conceder Cortesia Vitalícia (sem expiração) para ${label}?`;
+            payload = { access_exempt: true, plan_type: 'courtesy', expires_at: null };
+            break;
+          case 'plan_monthly':
+            confirmMsg = `Ativar Plano Mensal (30 dias) para ${label}?`;
+            payload = { subscription_status: 'active', plan_type: 'monthly', expires_at: new Date(now + 30 * 24 * 3600e3).toISOString(), access_exempt: false };
+            break;
+          case 'plan_quarterly':
+            confirmMsg = `Ativar Plano Trimestral (90 dias) para ${label}?`;
+            payload = { subscription_status: 'active', plan_type: 'quarterly', expires_at: new Date(now + 90 * 24 * 3600e3).toISOString(), access_exempt: false };
+            break;
+          case 'plan_annual':
+            confirmMsg = `Ativar Plano Anual (365 dias) para ${label}?`;
+            payload = { subscription_status: 'active', plan_type: 'annual', expires_at: new Date(now + 365 * 24 * 3600e3).toISOString(), access_exempt: false };
+            break;
+          case 'revoke_access':
+            confirmMsg = `Revogar acesso de ${label}? O status voltará para Pendente sem reiniciar a degustação de 5 min.`;
+            payload = { access_exempt: false, subscription_status: 'pending', plan_type: 'none', expires_at: null };
+            break;
+          case 'promote_admin':
+            confirmMsg = `Promover ${label} a Administrador? Ele terá acesso ao Painel Admin.`;
+            payload = { role: 'admin' };
+            break;
+          case 'demote_user':
+            confirmMsg = `Rebaixar ${label} de Administrador para Usuário comum?`;
+            payload = { role: 'customer' };
+            break;
+          default:
+            return;
+        }
+
+        if (!window.confirm(confirmMsg)) return;
+
+        const { error } = await sb
+          .from('user_profiles')
+          .update(payload)
+          .eq('id', userId);
+
+        if (error) {
+          showToast(error.message || 'Erro ao atualizar usuário.', true);
+          return;
+        }
+
+        showToast('Usuário atualizado com sucesso.');
+        await loadUsers();
+      }
+
+      function renderSummaryCards(users) {
+        const counts = { total: users.length, active: 0, courtesy: 0, trial: 0, pendingExpired: 0, admins: 0 };
+        users.forEach(u => {
+          const st = deriveStatus(u);
+          if (st === 'active') counts.active += 1;
+          else if (st === 'courtesy') counts.courtesy += 1;
+          else if (st === 'trial') counts.trial += 1;
+          else if (st === 'pending' || st === 'expired') counts.pendingExpired += 1;
+          else if (st === 'admin' || st === 'master') counts.admins += 1;
+        });
+
+        const cards = [
+          { title: 'Total cadastrados', value: counts.total, icon: 'users', color: 'text-slate-800', bg: 'bg-slate-100 text-slate-700' },
+          { title: 'Ativos', value: counts.active, icon: 'check-circle-2', color: 'text-emerald-700', bg: 'bg-emerald-100 text-emerald-700' },
+          { title: 'Cortesias', value: counts.courtesy, icon: 'gift', color: 'text-violet-700', bg: 'bg-violet-100 text-violet-700' },
+          { title: 'Em degustação', value: counts.trial, icon: 'timer', color: 'text-amber-700', bg: 'bg-amber-100 text-amber-700' },
+          { title: 'Pendentes / Expirados', value: counts.pendingExpired, icon: 'clock', color: 'text-rose-700', bg: 'bg-rose-100 text-rose-700' },
+          { title: 'Admins', value: counts.admins, icon: 'shield', color: 'text-indigo-700', bg: 'bg-indigo-100 text-indigo-700' }
+        ];
+
+        return `
+          <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            ${cards.map(c => `
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-slate-500">${c.title}</span>
+                  <span class="flex h-7 w-7 items-center justify-center rounded-lg ${c.bg}">
+                    <i data-lucide="${c.icon}" class="h-3.5 w-3.5"></i>
+                  </span>
+                </div>
+                <div class="mt-2 text-2xl font-extrabold tabular-nums ${c.color}">${c.value}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function getFilteredUsers() {
+        const q = searchTerm.trim().toLowerCase();
+        const qDigits = q.replace(/\D/g, '');
+        return allUsers.filter(u => {
+          const st = deriveStatus(u);
+          if (statusFilter === 'active' && st !== 'active') return false;
+          if (statusFilter === 'courtesy' && st !== 'courtesy') return false;
+          if (statusFilter === 'trial' && st !== 'trial') return false;
+          if (statusFilter === 'pending' && st !== 'pending') return false;
+          if (statusFilter === 'expired' && st !== 'expired') return false;
+          if (statusFilter === 'admins' && st !== 'admin' && st !== 'master') return false;
+
+          if (!q) return true;
+          const nameMatch = (u.full_name || '').toLowerCase().includes(q);
+          const emailMatch = (u.email || '').toLowerCase().includes(q);
+          const phoneMatch = (u.phone || '').toLowerCase().includes(q);
+          const cpfMatch = qDigits ? (u.cpf || '').includes(qDigits) : false;
+          return nameMatch || emailMatch || phoneMatch || cpfMatch;
+        });
+      }
+
+      function renderTableRows(filtered) {
+        if (!filtered.length) {
+          return `
+            <tr>
+              <td colspan="8" class="px-4 py-10 text-center text-xs text-slate-500">
+                Nenhum usuário encontrado com os filtros aplicados.
+              </td>
+            </tr>
+          `;
+        }
+
+        return filtered.map(p => {
+          const st = deriveStatus(p);
+          const meta = STATUS_META[st] || STATUS_META.pending;
+          const planLabel = PLAN_LABELS[p.plan_type] || escapeHtml(p.plan_type || 'Sem plano');
+          const lgpdHtml = p.terms_accepted_at
+            ? `<span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700" title="Aceito em ${escapeHtml(formatFullDate(p.terms_accepted_at))}">✓ ${escapeHtml(formatShortDate(p.terms_accepted_at))} (${escapeHtml('v' + (p.terms_version || '1.0'))})</span>`
+            : '<span class="inline-flex rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Pendente</span>';
+
+          return `
+            <tr class="hover:bg-slate-50/70 transition">
+              <td class="px-4 py-3 align-top">
+                <div class="text-xs font-bold text-slate-900">${escapeHtml(p.full_name || 'Sem nome')}</div>
+                <div class="text-xs text-slate-600">${escapeHtml(p.email)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(p.phone || 'Sem telefone')}</div>
+              </td>
+              <td class="px-4 py-3 align-top whitespace-nowrap text-xs text-slate-600" title="${escapeHtml(formatFullDate(p.created_at))}">
+                ${escapeHtml(formatRelativeTime(p.created_at))}
+              </td>
+              <td class="px-4 py-3 align-top whitespace-nowrap">
+                <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${meta.classes}">${meta.label}</span>
+              </td>
+              <td class="px-4 py-3 align-top whitespace-nowrap text-xs font-medium text-slate-700">
+                ${planLabel}
+              </td>
+              <td class="px-4 py-3 align-top whitespace-nowrap">
+                ${formatCpfCell(p.cpf, p.id)}
+              </td>
+              <td class="px-4 py-3 align-top whitespace-nowrap">
+                ${lgpdHtml}
+              </td>
+              <td class="px-4 py-3 align-top whitespace-nowrap text-xs">
+                ${formatExpiration(p, st)}
+              </td>
+              <td class="px-4 py-3 align-top text-right">
+                ${buildActionSelect(p)}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderUsersTab(container) {
+        const filtered = getFilteredUsers();
+        container.innerHTML = `
+          ${renderSummaryCards(allUsers)}
+
+          <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+                <div class="relative flex-1 max-w-md">
+                  <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                  <input id="adminSearchInput" type="text" value="${escapeHtml(searchTerm)}" placeholder="Buscar por nome, e-mail, telefone ou CPF..." class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-xs focus:border-indigo-500 focus:outline-none" />
+                </div>
+                <select id="adminStatusFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+                  <option value="all" ${statusFilter === 'all' ? 'selected' : ''}>Todos os status</option>
+                  <option value="active" ${statusFilter === 'active' ? 'selected' : ''}>Ativos</option>
+                  <option value="courtesy" ${statusFilter === 'courtesy' ? 'selected' : ''}>Cortesia</option>
+                  <option value="trial" ${statusFilter === 'trial' ? 'selected' : ''}>Degustação</option>
+                  <option value="pending" ${statusFilter === 'pending' ? 'selected' : ''}>Pendentes</option>
+                  <option value="expired" ${statusFilter === 'expired' ? 'selected' : ''}>Expirados</option>
+                  <option value="admins" ${statusFilter === 'admins' ? 'selected' : ''}>Admins</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="adminFilteredCount" class="text-xs text-slate-500 tabular-nums">${filtered.length} de ${allUsers.length} usuários</span>
+                <button id="btnRefreshUsers" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition shadow-sm">
+                  <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+                  <span>Atualizar</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="px-4 py-3">Usuário</th>
+                    <th class="px-4 py-3">Cadastro</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Plano</th>
+                    <th class="px-4 py-3">CPF</th>
+                    <th class="px-4 py-3">LGPD</th>
+                    <th class="px-4 py-3">Expira em</th>
+                    <th class="px-4 py-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-slate-100">
+                  ${renderTableRows(filtered)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        const searchEl = document.getElementById('adminSearchInput');
+        const filterEl = document.getElementById('adminStatusFilter');
+        const tbodyEl = document.getElementById('usersTableBody');
+        const countEl = document.getElementById('adminFilteredCount');
+
+        function refreshRowsOnly() {
+          const list = getFilteredUsers();
+          tbodyEl.innerHTML = renderTableRows(list);
+          countEl.textContent = `${list.length} de ${allUsers.length} usuários`;
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        searchEl.addEventListener('input', e => {
+          searchTerm = e.target.value;
+          refreshRowsOnly();
+        });
+
+        filterEl.addEventListener('change', e => {
+          statusFilter = e.target.value;
+          refreshRowsOnly();
+        });
+
+        document.getElementById('btnRefreshUsers').addEventListener('click', async () => {
+          await loadUsers();
+          showToast('Lista de usuários atualizada.');
+        });
+
+        tbodyEl.addEventListener('click', e => {
+          const cpfBtn = e.target.closest('[data-toggle-cpf]');
+          if (!cpfBtn) return;
+          const uid = cpfBtn.getAttribute('data-toggle-cpf');
+          if (revealedCpfs.has(uid)) revealedCpfs.delete(uid);
+          else revealedCpfs.add(uid);
+          refreshRowsOnly();
+        });
+
+        tbodyEl.addEventListener('change', async e => {
+          const sel = e.target.closest('[data-user-action]');
+          if (!sel || !sel.value) return;
+          const uid = sel.getAttribute('data-user-action');
+          const action = sel.value;
+          sel.value = '';
+          await handleUserAction(uid, action);
+        });
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      const TABS = [
+        { id: 'users', label: 'Usuários', icon: 'users', render: renderUsersTab }
+      ];
+
+      function renderTabs() {
+        const navEl = document.getElementById('tabsNav');
+        const contentEl = document.getElementById('tabContent');
+
+        navEl.innerHTML = TABS.map(tab => {
+          const isActive = tab.id === activeTabId;
+          const cls = isActive
+            ? 'bg-slate-900 text-white shadow-sm'
+            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900';
+          return `
+            <button type="button" role="tab" data-tab-id="${tab.id}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${cls}">
+              <i data-lucide="${tab.icon}" class="h-3.5 w-3.5"></i>
+              <span>${escapeHtml(tab.label)}</span>
+            </button>
+          `;
+        }).join('');
+
+        const current = TABS.find(t => t.id === activeTabId) || TABS[0];
+        if (current && typeof current.render === 'function') {
+          current.render(contentEl);
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      document.getElementById('tabsNav').addEventListener('click', e => {
+        const btn = e.target.closest('[data-tab-id]');
+        if (!btn) return;
+        activeTabId = btn.getAttribute('data-tab-id');
+        renderTabs();
+      });
+
+      async function loadUsers() {
+        const { data, error } = await sb
+          .from('user_profiles')
+          .select('id,email,full_name,phone,cpf,role,is_master,subscription_status,plan_type,expires_at,trial_started_at,access_exempt,terms_accepted_at,terms_version,created_at')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          showToast(error.message || 'Erro ao carregar usuários.', true);
+          return;
+        }
+        allUsers = Array.isArray(data) ? data : [];
+        renderTabs();
+      }
+
+      // Guarda fail-closed
+      try {
+        const cfg = await fetch('/api/config').then(r => r.json());
+        if (!cfg || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+          loaderSpinner.style.display = 'none';
+          loaderMsg.textContent = 'Configuração do Supabase pendente nas variáveis de ambiente.';
+          loaderSub.textContent = 'Verifique SUPABASE_URL e SUPABASE_ANON_KEY antes de acessar o painel.';
+          return;
+        }
+        if (typeof window.supabase === 'undefined') {
+          window.location.replace('/');
+          return;
+        }
+
+        sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+          auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
+        });
+
+        const { data: sessionData, error: sessionErr } = await sb.auth.getSession();
+        const session = sessionData && sessionData.session;
+        if (sessionErr || !session || !session.user) {
+          window.location.replace('/');
+          return;
+        }
+
+        const { data: userData, error: userErr } = await sb.auth.getUser();
+        if (userErr || !userData || !userData.user) {
+          window.location.replace('/');
+          return;
+        }
+
+        currentUid = userData.user.id;
+        const { data: profile, error: profErr } = await sb
+          .from('user_profiles')
+          .select('*')
+          .eq('id', currentUid)
+          .single();
+
+        if (profErr || !profile || !(profile.role === 'admin' || profile.is_master === true)) {
+          window.location.replace('/');
+          return;
+        }
+
+        currentAdminProfile = profile;
+        document.getElementById('headerAdminEmail').textContent = profile.email || userData.user.email || '';
+        if (profile.is_master) {
+          document.getElementById('headerMasterBadge').classList.remove('hidden');
+        }
+
+        document.getElementById('btnAdminLogout').addEventListener('click', async () => {
+          await sb.auth.signOut();
+          window.location.replace('/');
+        });
+
+        loaderEl.style.display = 'none';
+        appEl.style.display = 'flex';
+        await loadUsers();
+      } catch (err) {
+        console.error('Admin guard error:', err);
+        window.location.replace('/');
+      }
+    })();
+  </script>
+</body>
+</html>
