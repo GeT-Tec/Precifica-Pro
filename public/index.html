@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrecificaPro 2026 — Calculadora de Margem Líquida para Marketplaces</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-btn-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+    }
+    .tab-btn-inactive {
+      background-color: transparent;
+      color: #475569;
+    }
+    .tab-btn-inactive:hover {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+    .toggle-track {
+      transition: background-color 0.2s ease;
+    }
+    .toggle-thumb {
+      transition: transform 0.2s ease;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Auth Overlay (Login Google + Cadastro Nome/Telefone/Email/Senha) -->
+  <div id="authGateOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div class="mb-5 text-center">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="calculator" class="h-6 w-6"></i>
+        </div>
+        <h2 class="text-lg font-extrabold text-slate-900">PrecificaPro 2026</h2>
+        <p class="mt-1 text-xs text-slate-500">Entre com sua conta Google ou crie seu cadastro para acessar o painel.</p>
+      </div>
+
+      <button id="btnGoogleAuth" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 active:scale-[0.99] transition shadow-sm">
+        <svg class="h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+        Continuar com Google
+      </button>
+
+      <div class="my-4 flex items-center gap-3 text-[11px] text-slate-400">
+        <span class="h-px flex-1 bg-slate-200"></span>
+        <span>ou use seu e-mail</span>
+        <span class="h-px flex-1 bg-slate-200"></span>
+      </div>
+
+      <div class="mb-4 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-xs font-bold">
+        <button id="authTabLogin" type="button" class="rounded-lg bg-white py-1.5 text-slate-900 shadow-sm transition">Entrar</button>
+        <button id="authTabSignup" type="button" class="rounded-lg py-1.5 text-slate-500 hover:text-slate-800 transition">Criar conta</button>
+      </div>
+
+      <form id="authForm" class="space-y-3">
+        <div id="signupExtraFields" class="hidden space-y-3">
+          <div>
+            <label for="authFullName" class="mb-1 block text-xs font-semibold text-slate-700">Nome completo</label>
+            <input id="authFullName" type="text" placeholder="Seu nome" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="authPhone" class="mb-1 block text-xs font-semibold text-slate-700">Telefone / WhatsApp</label>
+            <input id="authPhone" type="tel" placeholder="(27) 99999-9999" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label for="authEmail" class="mb-1 block text-xs font-semibold text-slate-700">E-mail</label>
+          <input id="authEmail" type="email" required placeholder="voce@empresa.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="authPassword" class="mb-1 block text-xs font-semibold text-slate-700">Senha</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <p id="authErrorMsg" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
+        <button id="btnAuthSubmit" type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition shadow-sm">
+          Entrar na minha conta
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Paywall Overlay (Assinatura Mercado Pago) -->
+  <div id="paywallOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl text-center">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+        <i data-lucide="crown" class="h-6 w-6"></i>
+      </div>
+      <h2 class="text-lg font-extrabold text-slate-900">Ative sua assinatura PrecificaPro</h2>
+      <p id="paywallUserInfo" class="mt-1 text-xs text-slate-500">Sua conta está registrada, mas ainda não possui assinatura ativa.</p>
+      <div class="my-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-left text-xs text-slate-700 space-y-1.5">
+        <div class="flex items-center justify-between border-b border-indigo-100 pb-2 mb-2">
+          <span class="font-bold text-slate-900">Plano Pro Mensal</span>
+          <span id="paywallPriceDisplay" class="text-base font-extrabold text-indigo-700">R$ 29,90/mês</span>
+        </div>
+        <div>✓ Taxas 2026 atualizadas (ML, Shopee, TikTok Shop e Shein)</div>
+        <div>✓ Margens líquidas de 10% a 30% + Alerta de Degrau</div>
+        <div>✓ Modo coringa editável + Base de produtos salvos na nuvem</div>
+      </div>
+      <p id="paywallErrorMsg" class="hidden mb-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
+      <div class="space-y-2">
+        <button id="btnStartSubscription" type="button" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition shadow-sm">
+          Assinar agora via Mercado Pago
+        </button>
+        <button id="btnRecheckSub" type="button" class="w-full rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+          Já realizei o pagamento — atualizar acesso
+        </button>
+        <button id="btnPaywallLogout" type="button" class="w-full py-1.5 text-xs font-medium text-slate-400 hover:text-slate-700 transition">
+          Sair da conta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg transition-all">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText">Ação concluída</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="calculator" class="h-5 w-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">PrecificaPro 2026</h1>
+          <p class="truncate text-xs text-slate-500">Margem líquida 10% a 30% • ML, Shopee, TikTok Shop e Shein</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnCopySummary" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition">
+          <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Copiar Resumo</span>
+        </button>
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Exportar CSV</span>
+        </button>
+        <button id="btnHeaderLogout" type="button" class="hidden items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition" title="Sair">
+          <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+        </button>
+        <button id="btnSaveProduct" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 active:scale-[0.98] transition shadow-sm">
+          <i data-lucide="bookmark-plus" class="h-3.5 w-3.5"></i>
+          <span>Salvar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-6">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left Column: Product Inputs & Platform Fee Settings -->
+      <aside class="space-y-5 lg:col-span-4">
+        <!-- Product & Cost Card -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-800">
+              <i data-lucide="package" class="h-4 w-4 text-indigo-600"></i>
+              Dados do Produto
+            </h2>
+            <button id="btnResetInputs" type="button" class="text-xs font-medium text-slate-500 hover:text-indigo-600 transition">
+              Limpar
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="inputProductName" class="mb-1 block text-xs font-semibold text-slate-700">Nome do Produto (opcional)</label>
+              <input id="inputProductName" type="text" placeholder="Ex.: Fone Bluetooth TWS" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition" />
+            </div>
+
+            <div>
+              <label for="inputCost" class="mb-1 flex items-center justify-between text-xs font-semibold text-slate-700">
+                <span>Preço de Custo do Produto</span>
+                <span class="text-[11px] font-medium text-indigo-600">Obrigatório</span>
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-bold text-slate-400">R$</span>
+                <input id="inputCost" type="number" min="0" step="0.50" class="w-full rounded-xl border-2 border-indigo-200 bg-indigo-50/30 py-2.5 pl-10 pr-3.5 text-base font-bold text-slate-900 tabular-nums focus:border-indigo-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition" />
+              </div>
+            </div>
+
+            <!-- Optional Variable Freight Toggle -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <i data-lucide="truck" class="h-4 w-4 text-amber-600 shrink-0"></i>
+                    <span class="text-xs font-bold text-slate-800">Frete Variável (Opcional)</span>
+                  </div>
+                  <p class="mt-0.5 text-[11px] leading-snug text-slate-500">Ative apenas se quiser embutir um valor estimado de frete no custo.</p>
+                </div>
+                <button id="toggleFreight" type="button" role="switch" aria-checked="false" class="toggle-track relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-slate-300 p-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                  <span id="toggleFreightThumb" class="toggle-thumb inline-block h-5 w-5 translate-x-0 rounded-full bg-white shadow"></span>
+                </button>
+              </div>
+
+              <div id="freightInputWrapper" class="mt-3 hidden">
+                <label for="inputFreight" class="mb-1 block text-[11px] font-semibold text-slate-600">Valor estimado do frete por unidade</label>
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-bold text-slate-400">R$</span>
+                  <input id="inputFreight" type="number" min="0" step="0.50" class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Packaging & Tax -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inputPackaging" class="mb-1 block text-xs font-semibold text-slate-700">Embalagem / Extra</label>
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-semibold text-slate-400">R$</span>
+                  <input id="inputPackaging" type="number" min="0" step="0.50" class="w-full rounded-xl border border-slate-300 bg-white py-2 pl-8 pr-2.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                </div>
+              </div>
+              <div>
+                <label for="inputTax" class="mb-1 block text-xs font-semibold text-slate-700">Imposto (Opcional)</label>
+                <div class="relative">
+                  <input id="inputTax" type="number" min="0" max="40" step="0.5" class="w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-7 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                  <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-slate-400">%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Base Cost Summary Strip -->
+            <div class="flex items-center justify-between rounded-xl bg-slate-900 px-3.5 py-2.5 text-xs text-white">
+              <span class="text-slate-300">Custo Base Considerado:</span>
+              <span id="baseCostDisplay" class="text-sm font-bold tabular-nums text-emerald-400">R$ 45,00</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Platform Rules & Fine-Tuning Card -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <h2 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-800">
+              <i data-lucide="sliders-horizontal" class="h-4 w-4 text-indigo-600"></i>
+              Regras das Plataformas (2026)
+            </h2>
+            <button id="btnResetRates" type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 transition">
+              Padrão 2026
+            </button>
+          </div>
+
+          <div class="space-y-4 text-xs">
+            <!-- Mercado Livre -->
+            <div class="rounded-xl border border-amber-200/80 bg-amber-50/40 p-3.5">
+              <div class="mb-2 flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 font-bold text-slate-900">
+                  <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+                  Mercado Livre
+                </span>
+                <div class="inline-flex rounded-lg bg-white p-0.5 border border-amber-200">
+                  <button id="mlModeClassico" type="button" class="rounded-md px-2 py-1 text-[11px] font-semibold transition">Clássico</button>
+                  <button id="mlModePremium" type="button" class="rounded-md px-2 py-1 text-[11px] font-semibold transition">Premium</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label for="mlRateSlider" class="text-slate-600">Comissão (editável):</label>
+                <div class="relative w-20">
+                  <input id="mlRateInput" type="number" min="0" max="60" step="0.5" class="w-full rounded-lg border border-amber-300 bg-white py-0.5 pl-2 pr-5 text-right text-xs font-bold text-slate-900 tabular-nums focus:border-amber-500 focus:outline-none" />
+                  <span class="pointer-events-none absolute inset-y-0 right-1.5 flex items-center text-[11px] text-slate-400">%</span>
+                </div>
+              </div>
+              <span id="mlRateLabel" class="sr-only">12%</span>
+              <input id="mlRateSlider" type="range" min="10" max="14" step="0.5" class="mt-1.5 w-full accent-amber-500 cursor-pointer" />
+              <label class="mt-2 flex items-center gap-2 cursor-pointer select-none text-[11px] text-slate-700">
+                <input id="mlFixedUnder79" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+                <span>Aplicar taxa fixa &lt; R$ 79 (R$ 6,25 a R$ 7,75)</span>
+              </label>
+            </div>
+
+            <!-- Shopee -->
+            <div class="rounded-xl border border-orange-200/80 bg-orange-50/40 p-3.5">
+              <div class="mb-1.5 flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 font-bold text-slate-900">
+                  <span class="h-2.5 w-2.5 rounded-full bg-orange-500"></span>
+                  Shopee
+                </span>
+                <span class="rounded-md bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-800">Auto por faixa</span>
+              </div>
+              <p class="mb-2 text-[11px] text-slate-600">20% + R$ 4,50 (até R$ 79,99) ou 14% + R$ 16 a R$ 26 (≥ R$ 80).</p>
+              <div class="space-y-1.5">
+                <label class="flex items-center gap-2 cursor-pointer select-none text-[11px] text-slate-700">
+                  <input id="shopeeCpfHigh" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500" />
+                  <span>CPF com &gt; 450 pedidos/90 dias (+R$ 3,00/item)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer select-none text-[11px] text-slate-700">
+                  <input id="shopeeCampaign" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500" />
+                  <span>Campanha de destaque (+2,5%)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer select-none text-[11px] font-semibold text-orange-800 pt-0.5">
+                  <input id="shopeeCustomToggle" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500" />
+                  <span>Personalizar taxa manualmente</span>
+                </label>
+                <div id="shopeeCustomFields" class="hidden grid-cols-2 gap-2 pt-1">
+                  <div class="relative">
+                    <input id="shopeeCustomPct" type="number" min="0" max="60" step="0.5" placeholder="%" class="w-full rounded-lg border border-orange-300 bg-white py-1 pl-2 pr-6 text-xs font-semibold tabular-nums focus:border-orange-500 focus:outline-none" />
+                    <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[10px] text-slate-400">%</span>
+                  </div>
+                  <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-2 flex items-center text-[10px] text-slate-400">R$</span>
+                    <input id="shopeeCustomFixed" type="number" min="0" step="0.5" placeholder="Fixa" class="w-full rounded-lg border border-orange-300 bg-white py-1 pl-7 pr-2 text-xs font-semibold tabular-nums focus:border-orange-500 focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TikTok Shop -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+              <div class="mb-1.5 flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 font-bold text-slate-900">
+                  <span class="h-2.5 w-2.5 rounded-full bg-slate-900"></span>
+                  TikTok Shop
+                </span>
+                <span class="rounded-md bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-800">Auto por faixa</span>
+              </div>
+              <p class="mb-2 text-[11px] text-slate-600">10% + R$ 4 (&lt; R$ 50) ou 6% + R$ 6 (≥ R$ 50).</p>
+              <label class="mb-2 flex items-center gap-2 cursor-pointer select-none text-[11px] text-slate-700">
+                <input id="tiktokShippingProg" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-slate-900 focus:ring-slate-700" />
+                <span>Programa de Taxas de Envio (+6%, teto R$ 50)</span>
+              </label>
+              <div class="flex items-center justify-between gap-2">
+                <label for="tiktokAffiliate" class="text-[11px] text-slate-600">Afiliado / Criador (opcional):</label>
+                <div class="relative w-20">
+                  <input id="tiktokAffiliate" type="number" min="0" max="50" step="1" class="w-full rounded-lg border border-slate-300 bg-white py-1 pl-2 pr-6 text-right text-xs font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" />
+                  <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] text-slate-400">%</span>
+                </div>
+              </div>
+              <label class="mt-2 flex items-center gap-2 cursor-pointer select-none text-[11px] font-semibold text-slate-800">
+                <input id="tiktokCustomToggle" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-slate-900 focus:ring-slate-700" />
+                <span>Personalizar taxa manualmente</span>
+              </label>
+              <div id="tiktokCustomFields" class="hidden mt-1.5 grid-cols-2 gap-2">
+                <div class="relative">
+                  <input id="tiktokCustomPct" type="number" min="0" max="60" step="0.5" placeholder="%" class="w-full rounded-lg border border-slate-300 bg-white py-1 pl-2 pr-6 text-xs font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" />
+                  <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[10px] text-slate-400">%</span>
+                </div>
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-2 flex items-center text-[10px] text-slate-400">R$</span>
+                  <input id="tiktokCustomFixed" type="number" min="0" step="0.5" placeholder="Fixa" class="w-full rounded-lg border border-slate-300 bg-white py-1 pl-7 pr-2 text-xs font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Shein -->
+            <div class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5">
+              <div class="mb-2 flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 font-bold text-slate-900">
+                  <span class="h-2.5 w-2.5 rounded-full bg-zinc-800"></span>
+                  Shein
+                </span>
+                <span class="rounded-md bg-zinc-200 px-2 py-0.5 text-[10px] font-semibold text-zinc-800">Sem taxa fixa</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="sheinCatGeral" type="button" class="rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition">Outras (18%)</button>
+                <button id="sheinCatModa" type="button" class="rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition">Moda Fem. (20%)</button>
+              </div>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                <div class="relative">
+                  <input id="sheinRateInput" type="number" min="0" max="60" step="0.5" class="w-full rounded-lg border border-zinc-300 bg-white py-1 pl-2 pr-6 text-xs font-semibold tabular-nums focus:border-zinc-700 focus:outline-none" />
+                  <span class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[10px] text-slate-400">%</span>
+                </div>
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-2 flex items-center text-[10px] text-slate-400">R$</span>
+                  <input id="sheinFixedInput" type="number" min="0" step="0.5" class="w-full rounded-lg border border-zinc-300 bg-white py-1 pl-7 pr-2 text-xs font-semibold tabular-nums focus:border-zinc-700 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Saved Products List -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-800">
+              <i data-lucide="layers" class="h-4 w-4 text-indigo-600"></i>
+              Simulações Salvas
+            </h2>
+            <span id="savedCountBadge" class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">0</span>
+          </div>
+          <div id="savedListContainer" class="space-y-2 text-xs text-slate-500">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Column: Results, Charts & Tables -->
+      <section class="space-y-5 lg:col-span-8">
+        <!-- View Switcher Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+          <div class="flex flex-wrap gap-1" role="tablist">
+            <button id="tabMatrix" type="button" role="tab" class="tab-btn-active inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition">
+              <i data-lucide="table-2" class="h-3.5 w-3.5"></i>
+              Grade 10% a 30%
+            </button>
+            <button id="tabDetail" type="button" role="tab" class="tab-btn-inactive inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition">
+              <i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i>
+              Detalhe &amp; Gráfico
+            </button>
+            <button id="tabRates" type="button" role="tab" class="tab-btn-inactive inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition">
+              <i data-lucide="info" class="h-3.5 w-3.5"></i>
+              Taxas 2026
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 px-2">
+            <span class="text-[11px] font-medium text-slate-500">Margem foco:</span>
+            <div id="focusMarginGroup" class="inline-flex rounded-lg bg-slate-100 p-0.5">
+              <!-- 10 15 20 25 30 buttons populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Highlights for Selected Focus Margin -->
+        <div id="kpiGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Discreet Bracket Cliff Alert (only shown when relevant) -->
+        <div id="cliffAlertContainer" class="hidden space-y-2"></div>
+
+        <!-- VIEW 1: Complete Matrix (10%, 15%, 20%, 25%, 30%) across all 4 platforms -->
+        <div id="viewMatrix" class="space-y-5">
+          <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Preço de Venda Sugerido por Margem Líquida</h3>
+                <p id="matrixSubtitle" class="text-xs text-slate-500">Valores já descontando comissão, taxa fixa da faixa e custos informados.</p>
+              </div>
+              <span id="freightStatusBadge" class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                Sem frete no cálculo
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[600px] border-collapse text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="px-4 py-3">Plataforma</th>
+                    <th class="px-3 py-3 text-right">10% Líq.</th>
+                    <th class="px-3 py-3 text-right">15% Líq.</th>
+                    <th class="px-3 py-3 text-right">20% Líq.</th>
+                    <th class="px-3 py-3 text-right">25% Líq.</th>
+                    <th class="px-3 py-3 text-right">30% Líq.</th>
+                  </tr>
+                </thead>
+                <tbody id="matrixTableBody" class="divide-y divide-slate-100">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+              <span>* Célula destacada em verde indica o menor preço de venda necessário para atingir aquela margem líquida.</span>
+              <span class="font-medium text-slate-600">Clique em qualquer plataforma para ver o detalhamento.</span>
+            </div>
+          </div>
+
+          <!-- Comparison Bar Chart across Platforms for Focus Margin -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 id="compareChartTitle" class="text-sm font-bold text-slate-900">Composição do Preço de Venda (Margem Líquida de 20%)</h3>
+                <p class="text-xs text-slate-500">Comparação de Custo Base, Taxas da Plataforma, Imposto e Lucro Líquido em R$.</p>
+              </div>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="compareChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: Platform Deep-Dive (10% to 30% breakdown + chart) -->
+        <div id="viewDetail" class="hidden space-y-5">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Detalhamento Completo por Plataforma</h3>
+                <p class="text-xs text-slate-500">Veja comissão, taxa fixa aplicada, repasse líquido e lucro em R$ para cada margem.</p>
+              </div>
+              <div id="detailPlatformPills" class="flex flex-wrap gap-1.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div id="detailActiveBadges" class="mb-3 flex flex-wrap gap-1.5"></div>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[540px] border-collapse text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-3">Margem Alvo</th>
+                    <th class="px-3 py-3 text-right">Preço de Venda</th>
+                    <th class="px-3 py-3 text-right">Comissão (%)</th>
+                    <th id="thDetailFixed" class="px-3 py-3 text-right">Taxa Fixa</th>
+                    <th class="px-3 py-3 text-right">Total Taxas</th>
+                    <th id="thDetailTax" class="px-3 py-3 text-right">Imposto</th>
+                    <th class="px-3 py-3 text-right">Lucro Líq.</th>
+                    <th class="px-3 py-3 text-right">Markup</th>
+                  </tr>
+                </thead>
+                <tbody id="detailTableBody" class="divide-y divide-slate-100">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 id="detailChartTitle" class="mb-1 text-sm font-bold text-slate-900">Evolução do Preço vs. Lucro Líquido (10% a 30%)</h3>
+            <p class="mb-3 text-xs text-slate-500">Visualize quanto o preço precisa subir para escalar a margem líquida nesta plataforma.</p>
+            <div class="relative h-72 w-full">
+              <canvas id="detailChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: Reference Table 2026 -->
+        <div id="viewRates" class="hidden space-y-4">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900">Resumo das Taxas Oficiais de Referência (Brasil 2026)</h3>
+            <p class="mt-1 text-xs text-slate-500">Todas as fórmulas do aplicativo utilizam a fórmula exata de margem líquida sobre o preço de venda: <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-800">Preço = (Custo + Taxa Fixa) ÷ (1 − Comissão% − Imposto% − Margem%)</code>.</p>
+
+            <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">Mercado Livre (2026)</h4>
+                <ul class="mt-2 space-y-1.5 text-xs text-slate-700">
+                  <li><strong>Anúncio Clássico:</strong> 10% a 14% conforme categoria (sem parcelamento sem juros).</li>
+                  <li><strong>Anúncio Premium:</strong> 15% a 19% conforme categoria (parcelamento em até 12x sem juros).</li>
+                  <li><strong>Taxa fixa &lt; R$ 79 (Flex / envio próprio):</strong> R$ 6,25 (até R$ 18,99), R$ 6,65 (R$ 19 a R$ 48,99) e R$ 7,75 (R$ 49 a R$ 78,99). A partir de R$ 79: R$ 0,00.</li>
+                  <li><strong>Frete:</strong> Variável por peso/dimensão e reputação — configure no campo opcional.</li>
+                </ul>
+              </div>
+
+              <div class="rounded-xl border border-orange-200 bg-orange-50/40 p-4">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-orange-900">Shopee (atualizado Outubro/2026)</h4>
+                <ul class="mt-2 space-y-1.5 text-xs text-slate-700">
+                  <li><strong>Até R$ 79,99:</strong> 20% + R$ 4,50 fixo por item (em itens abaixo de R$ 9, teto de 50% do preço).</li>
+                  <li><strong>R$ 80,00 a R$ 99,99:</strong> 14% + R$ 16,00 fixo por item.</li>
+                  <li><strong>R$ 100,00 a R$ 199,99:</strong> 14% + R$ 20,00 fixo por item.</li>
+                  <li><strong>R$ 200,00 ou mais:</strong> 14% + R$ 26,00 fixo por item.</li>
+                  <li><strong>Extras:</strong> Frete Grátis já incluso; sem teto de R$ 100; CPF com &gt; 450 pedidos/90d paga +R$ 3,00/item; campanha de destaque +2,5%.</li>
+                </ul>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900">TikTok Shop (desde Julho/2026)</h4>
+                <ul class="mt-2 space-y-1.5 text-xs text-slate-700">
+                  <li><strong>Abaixo de R$ 50,00:</strong> 10% de comissão + R$ 4,00 fixo por item.</li>
+                  <li><strong>R$ 50,00 ou mais:</strong> 6% de comissão + R$ 6,00 fixo por item.</li>
+                  <li><strong>Programa de Taxas de Envio (opcional):</strong> +6% sobre o preço do item (teto de R$ 50,00 por produto).</li>
+                  <li><strong>Afiliados / Criadores (opcional):</strong> Alíquota livre definida pelo vendedor (comum entre 10% e 20%).</li>
+                </ul>
+              </div>
+
+              <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-900">Shein Marketplace (2026)</h4>
+                <ul class="mt-2 space-y-1.5 text-xs text-slate-700">
+                  <li><strong>Outras Categorias (desde Março/2026):</strong> 18% sobre o preço final do produto.</li>
+                  <li><strong>Vestuário Feminino (desde Outubro/2025):</strong> 20% sobre o preço final do produto.</li>
+                  <li><strong>Taxa fixa por pedido/item:</strong> R$ 0,00 (sem tarifa fixa e sem faixas de preço).</li>
+                  <li><strong>Frete:</strong> Variável conforme tabela logística na Central do Vendedor — use o campo opcional se desejar embutir.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const MARGINS = [10, 15, 20, 25, 30];
+      const STORAGE_KEY = 'precificapro_2026_saved_v1';
+
+      const PLATFORMS = [
+        { id: 'ml', name: 'Mercado Livre', short: 'ML', color: '#EAB308', bgBadge: 'bg-amber-100 text-amber-900' },
+        { id: 'shopee', name: 'Shopee', short: 'Shopee', color: '#EE4D2D', bgBadge: 'bg-orange-100 text-orange-900' },
+        { id: 'tiktok', name: 'TikTok Shop', short: 'TikTok', color: '#0F172A', bgBadge: 'bg-slate-200 text-slate-900' },
+        { id: 'shein', name: 'Shein', short: 'Shein', color: '#52525B', bgBadge: 'bg-zinc-200 text-zinc-900' }
+      ];
+
+      const state = {
+        productName: 'Fone Bluetooth TWS',
+        cost: 45.0,
+        includeFreight: false,
+        freight: 15.0,
+        packaging: 0.0,
+        taxPct: 0.0,
+        activeTab: 'matrix', // 'matrix' | 'detail' | 'rates'
+        focusMargin: 20,
+        detailPlatform: 'ml',
+        config: {
+          mlMode: 'classico', // 'classico' | 'premium'
+          mlRate: 12.0,
+          mlFixedUnder79: true,
+          shopeeCpfHigh: false,
+          shopeeCampaign: false,
+          shopeeCustomEnabled: false,
+          shopeeCustomPct: 20.0,
+          shopeeCustomFixed: 4.5,
+          tiktokShippingProg: false,
+          tiktokAffiliate: 0.0,
+          tiktokCustomEnabled: false,
+          tiktokCustomPct: 6.0,
+          tiktokCustomFixed: 6.0,
+          sheinCategory: 'geral', // 'geral' (18%) | 'moda' (20%)
+          sheinRate: 18.0,
+          sheinFixed: 0.0
+        },
+        savedProducts: []
+      };
+
+      let compareChartInstance = null;
+      let detailChartInstance = null;
+      let toastTimer = null;
+
+      // Formatting helpers
+      function fmtBRL(val) {
+        if (val === null || val === undefined || !Number.isFinite(val)) return '—';
+        return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function fmtPct(val) {
+        if (val === null || val === undefined || !Number.isFinite(val)) return '—';
+        return val.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toastText');
+        if (!toast || !toastText) return;
+        toastText.textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2600);
+      }
+
+      function loadSavedProducts() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.savedProducts = parsed;
+          }
+        } catch (e) {
+          state.savedProducts = [];
+        }
+      }
+
+      function persistSavedProducts() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedProducts));
+        } catch (e) {
+          // Ignore storage errors in sandboxed iframes
+        }
+      }
+
+      function getBaseCost() {
+        const c = Math.max(0, Number(state.cost) || 0);
+        const p = Math.max(0, Number(state.packaging) || 0);
+        const f = state.includeFreight ? Math.max(0, Number(state.freight) || 0) : 0;
+        return c + p + f;
+      }
+
+      // Evaluate exact platform fees for a given selling price P
+      function getPlatformFeeBreakdown(platformId, price) {
+        const cfg = state.config;
+        if (platformId === 'ml') {
+          const pct = cfg.mlRate / 100;
+          let fixed = 0;
+          if (cfg.mlFixedUnder79) {
+            if (price < 19) fixed = 6.25;
+            else if (price < 49) fixed = 6.65;
+            else if (price < 79) fixed = 7.75;
+            else fixed = 0;
+          }
+          return {
+            commissionPct: cfg.mlRate,
+            extraPct: 0,
+            fixedFee: fixed,
+            totalFee: price * pct + fixed,
+            tierLabel: (cfg.mlMode === 'classico' ? 'Clássico' : 'Premium') + (fixed > 0 ? ' + Fixa <R$79' : '')
+          };
+        }
+
+        if (platformId === 'shopee') {
+          const campPct = cfg.shopeeCampaign ? 2.5 : 0.0;
+          if (cfg.shopeeCustomEnabled) {
+            const commPct = Math.max(0, Number(cfg.shopeeCustomPct) || 0);
+            const fixed = Math.max(0, Number(cfg.shopeeCustomFixed) || 0) + (cfg.shopeeCpfHigh ? 3.0 : 0.0);
+            return {
+              commissionPct: commPct,
+              extraPct: campPct,
+              fixedFee: fixed,
+              totalFee: price * ((commPct + campPct) / 100) + fixed,
+              tierLabel: 'Personalizada'
+            };
+          }
+          const cpfExtra = cfg.shopeeCpfHigh ? 3.0 : 0.0;
+          let commPct = 20;
+          let fixed = price < 9 ? Math.min(4.5, price / 2) : 4.5;
+          let tierLabel = 'Até R$ 79,99';
+          if (price >= 200) {
+            commPct = 14;
+            fixed = 26.0;
+            tierLabel = 'R$ 200+';
+          } else if (price >= 100) {
+            commPct = 14;
+            fixed = 20.0;
+            tierLabel = 'R$ 100–199,99';
+          } else if (price >= 80) {
+            commPct = 14;
+            fixed = 16.0;
+            tierLabel = 'R$ 80–99,99';
+          }
+          fixed += cpfExtra;
+          const totalPct = commPct + campPct;
+          return {
+            commissionPct: commPct,
+            extraPct: campPct,
+            fixedFee: fixed,
+            totalFee: price * (totalPct / 100) + fixed,
+            tierLabel: tierLabel
+          };
+        }
+
+        if (platformId === 'tiktok') {
+          const affPct = Math.max(0, Number(cfg.tiktokAffiliate) || 0);
+          const shippingFee = cfg.tiktokShippingProg ? Math.min(50.0, price * 0.06) : 0;
+          const shippingEffPct = price > 0 ? (shippingFee / price) * 100 : 0;
+          if (cfg.tiktokCustomEnabled) {
+            const commPct = Math.max(0, Number(cfg.tiktokCustomPct) || 0);
+            const fixed = Math.max(0, Number(cfg.tiktokCustomFixed) || 0);
+            return {
+              commissionPct: commPct,
+              extraPct: affPct + shippingEffPct,
+              fixedFee: fixed,
+              shippingProgramFee: shippingFee,
+              totalFee: price * ((commPct + affPct) / 100) + shippingFee + fixed,
+              tierLabel: 'Personalizada'
+            };
+          }
+          const commPct = price < 50 ? 10 : 6;
+          const fixed = price < 50 ? 4.0 : 6.0;
+          return {
+            commissionPct: commPct,
+            extraPct: affPct + shippingEffPct,
+            fixedFee: fixed,
+            shippingProgramFee: shippingFee,
+            totalFee: price * ((commPct + affPct) / 100) + shippingFee + fixed,
+            tierLabel: price < 50 ? '< R$ 50' : 'R$ 50+'
+          };
+        }
+
+        // Shein (editable coringa)
+        const commPct = Math.max(0, Number(cfg.sheinRate) || 0);
+        const sheinFixed = Math.max(0, Number(cfg.sheinFixed) || 0);
+        const isDefaultGeral = commPct === 18 && sheinFixed === 0;
+        const isDefaultModa = commPct === 20 && sheinFixed === 0;
+        return {
+          commissionPct: commPct,
+          extraPct: 0,
+          fixedFee: sheinFixed,
+          totalFee: price * (commPct / 100) + sheinFixed,
+          tierLabel: isDefaultGeral ? 'Outras Cat.' : isDefaultModa ? 'Moda Fem.' : 'Personalizada'
+        };
+      }
+
+      // Solve exact selling price P for target net margin mPct across tiered schedules
+      function solvePriceForPlatform(platformId, marginPct) {
+        const baseCost = getBaseCost();
+        const taxRate = Math.max(0, Number(state.taxPct) || 0) / 100;
+        const m = marginPct / 100;
+
+        if (baseCost <= 0) {
+          return {
+            feasible: true,
+            price: 0,
+            commissionPct: 0,
+            extraPct: 0,
+            fixedFee: 0,
+            totalFee: 0,
+            taxValue: 0,
+            profit: 0,
+            actualMarginPct: 0,
+            markup: 0,
+            tierLabel: 'Informe o custo',
+            bracketAdjusted: false
+          };
+        }
+
+        const cfg = state.config;
+        let tiers = [];
+
+        if (platformId === 'ml') {
+          const pct = cfg.mlRate / 100;
+          if (cfg.mlFixedUnder79) {
+            tiers = [
+              { min: 0.01, max: 18.9999, pct: pct, fixed: 6.25 },
+              { min: 19.0, max: 48.9999, pct: pct, fixed: 6.65 },
+              { min: 49.0, max: 78.9999, pct: pct, fixed: 7.75 },
+              { min: 79.0, max: Infinity, pct: pct, fixed: 0 }
+            ];
+          } else {
+            tiers = [{ min: 0.01, max: Infinity, pct: pct, fixed: 0 }];
+          }
+        } else if (platformId === 'shopee') {
+          const cpfExtra = cfg.shopeeCpfHigh ? 3.0 : 0.0;
+          const camp = cfg.shopeeCampaign ? 0.025 : 0.0;
+          if (cfg.shopeeCustomEnabled) {
+            const cPct = Math.max(0, Number(cfg.shopeeCustomPct) || 0) / 100;
+            const cFix = Math.max(0, Number(cfg.shopeeCustomFixed) || 0) + cpfExtra;
+            tiers = [{ min: 0.01, max: Infinity, pct: cPct + camp, fixed: cFix }];
+          } else {
+            tiers = [
+              { min: 0.01, max: 8.9999, pct: 0.20 + 0.50 + camp, fixed: cpfExtra },
+              { min: 9.0, max: 79.9999, pct: 0.20 + camp, fixed: 4.5 + cpfExtra },
+              { min: 80.0, max: 99.9999, pct: 0.14 + camp, fixed: 16.0 + cpfExtra },
+              { min: 100.0, max: 199.9999, pct: 0.14 + camp, fixed: 20.0 + cpfExtra },
+              { min: 200.0, max: Infinity, pct: 0.14 + camp, fixed: 26.0 + cpfExtra }
+            ];
+          }
+        } else if (platformId === 'tiktok') {
+          const aff = (Math.max(0, Number(cfg.tiktokAffiliate) || 0)) / 100;
+          const shipPct = cfg.tiktokShippingProg ? 0.06 : 0;
+          if (cfg.tiktokCustomEnabled) {
+            const cPct = Math.max(0, Number(cfg.tiktokCustomPct) || 0) / 100;
+            const cFix = Math.max(0, Number(cfg.tiktokCustomFixed) || 0);
+            if (cfg.tiktokShippingProg) {
+              tiers = [
+                { min: 0.01, max: 833.3333, pct: cPct + aff + shipPct, fixed: cFix },
+                { min: 833.3334, max: Infinity, pct: cPct + aff, fixed: cFix + 50.0 }
+              ];
+            } else {
+              tiers = [{ min: 0.01, max: Infinity, pct: cPct + aff, fixed: cFix }];
+            }
+          } else if (cfg.tiktokShippingProg) {
+            tiers = [
+              { min: 0.01, max: 49.9999, pct: 0.10 + aff + shipPct, fixed: 4.0 },
+              { min: 50.0, max: 833.3333, pct: 0.06 + aff + shipPct, fixed: 6.0 },
+              { min: 833.3334, max: Infinity, pct: 0.06 + aff, fixed: 6.0 + 50.0 }
+            ];
+          } else {
+            tiers = [
+              { min: 0.01, max: 49.9999, pct: 0.10 + aff, fixed: 4.0 },
+              { min: 50.0, max: Infinity, pct: 0.06 + aff, fixed: 6.0 }
+            ];
+          }
+        } else {
+          const pct = Math.max(0, Number(cfg.sheinRate) || 0) / 100;
+          const sFix = Math.max(0, Number(cfg.sheinFixed) || 0);
+          tiers = [{ min: 0.01, max: Infinity, pct: pct, fixed: sFix }];
+        }
+
+        let bestCandidate = null;
+
+        for (let i = 0; i < tiers.length; i++) {
+          const tier = tiers[i];
+          const denom = 1 - tier.pct - taxRate - m;
+          if (denom <= 0.0001) continue;
+
+          const rawP = (baseCost + tier.fixed) / denom;
+          let candidateP = null;
+          let adjusted = false;
+
+          if (rawP >= tier.min && rawP <= tier.max) {
+            candidateP = rawP;
+          } else if (rawP < tier.min) {
+            // At the floor of this tier, margin is >= target margin
+            candidateP = tier.min;
+            adjusted = true;
+          }
+
+          if (candidateP !== null) {
+            const roundedP = Math.ceil(candidateP * 100) / 100;
+            // Verify roundedP still stays in tier (or handle boundary)
+            if (roundedP <= tier.max + 0.0001) {
+              const bd = getPlatformFeeBreakdown(platformId, roundedP);
+              const taxVal = roundedP * taxRate;
+              const profit = roundedP - baseCost - bd.totalFee - taxVal;
+              const actualM = roundedP > 0 ? (profit / roundedP) * 100 : 0;
+
+              if (actualM >= marginPct - 0.15) {
+                if (!bestCandidate || roundedP < bestCandidate.price) {
+                  bestCandidate = {
+                    feasible: true,
+                    price: roundedP,
+                    commissionPct: bd.commissionPct,
+                    extraPct: bd.extraPct,
+                    fixedFee: bd.fixedFee,
+                    totalFee: bd.totalFee,
+                    taxValue: taxVal,
+                    profit: profit,
+                    actualMarginPct: actualM,
+                    markup: baseCost > 0 ? ((roundedP - baseCost) / baseCost) * 100 : 0,
+                    tierLabel: bd.tierLabel,
+                    bracketAdjusted: adjusted
+                  };
+                }
+              }
+            }
+          }
+        }
+
+        if (!bestCandidate) {
+          return {
+            feasible: false,
+            price: null,
+            commissionPct: 0,
+            extraPct: 0,
+            fixedFee: 0,
+            totalFee: null,
+            taxValue: null,
+            profit: null,
+            actualMarginPct: null,
+            markup: null,
+            tierLabel: 'Taxas + margem ≥ 100%',
+            bracketAdjusted: false
+          };
+        }
+
+        return bestCandidate;
+      }
+
+      // Compute full matrix: results[platformId][margin]
+      function computeAllResults() {
+        const results = {};
+        PLATFORMS.forEach(p => {
+          results[p.id] = {};
+          MARGINS.forEach(m => {
+            results[p.id][m] = solvePriceForPlatform(p.id, m);
+          });
+        });
+        return results;
+      }
+
+      // UI Sync helpers
+      function syncControlsFromState() {
+        document.getElementById('inputProductName').value = state.productName;
+        document.getElementById('inputCost').value = state.cost;
+        document.getElementById('inputFreight').value = state.freight;
+        document.getElementById('inputPackaging').value = state.packaging;
+        document.getElementById('inputTax').value = state.taxPct;
+
+        // Freight toggle
+        const toggleBtn = document.getElementById('toggleFreight');
+        const thumb = document.getElementById('toggleFreightThumb');
+        const wrapper = document.getElementById('freightInputWrapper');
+        toggleBtn.setAttribute('aria-checked', String(state.includeFreight));
+        if (state.includeFreight) {
+          toggleBtn.classList.remove('bg-slate-300');
+          toggleBtn.classList.add('bg-indigo-600');
+          thumb.classList.remove('translate-x-0');
+          thumb.classList.add('translate-x-5');
+          wrapper.classList.remove('hidden');
+        } else {
+          toggleBtn.classList.add('bg-slate-300');
+          toggleBtn.classList.remove('bg-indigo-600');
+          thumb.classList.add('translate-x-0');
+          thumb.classList.remove('translate-x-5');
+          wrapper.classList.add('hidden');
+        }
+
+        // ML controls
+        const mlClassBtn = document.getElementById('mlModeClassico');
+        const mlPremBtn = document.getElementById('mlModePremium');
+        const mlSlider = document.getElementById('mlRateSlider');
+        if (state.config.mlMode === 'classico') {
+          mlClassBtn.className = 'rounded-md bg-amber-400 px-2 py-1 text-[11px] font-bold text-slate-900 shadow-sm transition';
+          mlPremBtn.className = 'rounded-md px-2 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
+          mlSlider.min = '10';
+          mlSlider.max = '14';
+        } else {
+          mlPremBtn.className = 'rounded-md bg-amber-400 px-2 py-1 text-[11px] font-bold text-slate-900 shadow-sm transition';
+          mlClassBtn.className = 'rounded-md px-2 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
+          mlSlider.min = '15';
+          mlSlider.max = '19';
+        }
+        mlSlider.value = Math.min(Number(mlSlider.max), Math.max(Number(mlSlider.min), state.config.mlRate));
+        document.getElementById('mlRateInput').value = state.config.mlRate;
+        document.getElementById('mlRateLabel').textContent = state.config.mlRate.toLocaleString('pt-BR') + '%';
+        document.getElementById('mlFixedUnder79').checked = state.config.mlFixedUnder79;
+
+        // Shopee controls
+        document.getElementById('shopeeCpfHigh').checked = state.config.shopeeCpfHigh;
+        document.getElementById('shopeeCampaign').checked = state.config.shopeeCampaign;
+        document.getElementById('shopeeCustomToggle').checked = state.config.shopeeCustomEnabled;
+        document.getElementById('shopeeCustomPct').value = state.config.shopeeCustomPct;
+        document.getElementById('shopeeCustomFixed').value = state.config.shopeeCustomFixed;
+        const shCustomEl = document.getElementById('shopeeCustomFields');
+        if (state.config.shopeeCustomEnabled) {
+          shCustomEl.classList.remove('hidden');
+          shCustomEl.classList.add('grid');
+        } else {
+          shCustomEl.classList.add('hidden');
+          shCustomEl.classList.remove('grid');
+        }
+
+        // TikTok controls
+        document.getElementById('tiktokShippingProg').checked = state.config.tiktokShippingProg;
+        document.getElementById('tiktokAffiliate').value = state.config.tiktokAffiliate;
+        document.getElementById('tiktokCustomToggle').checked = state.config.tiktokCustomEnabled;
+        document.getElementById('tiktokCustomPct').value = state.config.tiktokCustomPct;
+        document.getElementById('tiktokCustomFixed').value = state.config.tiktokCustomFixed;
+        const tkCustomEl = document.getElementById('tiktokCustomFields');
+        if (state.config.tiktokCustomEnabled) {
+          tkCustomEl.classList.remove('hidden');
+          tkCustomEl.classList.add('grid');
+        } else {
+          tkCustomEl.classList.add('hidden');
+          tkCustomEl.classList.remove('grid');
+        }
+
+        // Shein controls
+        const shGeral = document.getElementById('sheinCatGeral');
+        const shModa = document.getElementById('sheinCatModa');
+        document.getElementById('sheinRateInput').value = state.config.sheinRate;
+        document.getElementById('sheinFixedInput').value = state.config.sheinFixed;
+        if (state.config.sheinRate === 18 && state.config.sheinFixed === 0) {
+          shGeral.className = 'rounded-lg border border-zinc-900 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-bold text-white transition';
+          shModa.className = 'rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100 transition';
+        } else if (state.config.sheinRate === 20 && state.config.sheinFixed === 0) {
+          shModa.className = 'rounded-lg border border-zinc-900 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-bold text-white transition';
+          shGeral.className = 'rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100 transition';
+        } else {
+          shGeral.className = 'rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100 transition';
+          shModa.className = 'rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100 transition';
+        }
+      }
+
+      function renderFocusMarginPills() {
+        const container = document.getElementById('focusMarginGroup');
+        container.innerHTML = MARGINS.map(m => {
+          const active = m === state.focusMargin;
+          return `<button type="button" data-margin="${m}" class="focus-margin-btn rounded-md px-2 py-1 text-[11px] font-bold tabular-nums transition ${
+            active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }">${m}%</button>`;
+        }).join('');
+
+        container.querySelectorAll('.focus-margin-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.focusMargin = Number(btn.dataset.margin);
+            renderAll();
+          });
+        });
+      }
+
+      function renderTabs() {
+        const tabs = [
+          { btn: 'tabMatrix', view: 'viewMatrix', id: 'matrix' },
+          { btn: 'tabDetail', view: 'viewDetail', id: 'detail' },
+          { btn: 'tabRates', view: 'viewRates', id: 'rates' }
+        ];
+        tabs.forEach(t => {
+          const btnEl = document.getElementById(t.btn);
+          const viewEl = document.getElementById(t.view);
+          if (state.activeTab === t.id) {
+            btnEl.classList.add('tab-btn-active');
+            btnEl.classList.remove('tab-btn-inactive');
+            viewEl.classList.remove('hidden');
+          } else {
+            btnEl.classList.remove('tab-btn-active');
+            btnEl.classList.add('tab-btn-inactive');
+            viewEl.classList.add('hidden');
+          }
+        });
+      }
+
+      function renderKPIs(results) {
+        const grid = document.getElementById('kpiGrid');
+        const m = state.focusMargin;
+
+        // Find lowest feasible price among platforms at focusMargin
+        let minPrice = Infinity;
+        PLATFORMS.forEach(p => {
+          const r = results[p.id][m];
+          if (r.feasible && r.price > 0 && r.price < minPrice) minPrice = r.price;
+        });
+
+        grid.innerHTML = PLATFORMS.map(p => {
+          const r = results[p.id][m];
+          const isBest = r.feasible && r.price > 0 && Math.abs(r.price - minPrice) < 0.01;
+          const feeShare = r.feasible && r.price > 0 ? (r.totalFee / r.price) * 100 : 0;
+
+          return `
+            <div data-platform-card="${p.id}" class="kpi-card cursor-pointer rounded-2xl border ${
+              isBest ? 'border-emerald-300 bg-emerald-50/30 ring-1 ring-emerald-200' : 'border-slate-200 bg-white'
+            } p-4 shadow-sm hover:border-indigo-300 transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                  <span class="h-2.5 w-2.5 rounded-full shrink-0" style="background:${p.color}"></span>
+                  ${p.name}
+                </span>
+                ${isBest ? '<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">Menor preço</span>' : `<span class="text-[10px] font-semibold text-slate-400">Margem ${m}%</span>`}
+              </div>
+              <div class="mt-2.5">
+                <div class="text-xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+                  ${r.feasible ? fmtBRL(r.price) : '<span class="text-rose-600 text-sm">Inviável</span>'}
+                </div>
+                <div class="mt-1 flex items-center justify-between text-[11px]">
+                  <span class="text-slate-500">Lucro: <strong class="text-emerald-700 tabular-nums">${r.feasible ? fmtBRL(r.profit) : '—'}</strong></span>
+                  <span class="text-slate-500">Taxas: <strong class="text-slate-700 tabular-nums">${r.feasible ? fmtPct(feeShare) : '—'}</strong></span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.kpi-card').forEach(card => {
+          card.addEventListener('click', () => {
+            state.detailPlatform = card.dataset.platformCard;
+            state.activeTab = 'detail';
+            renderAll();
+          });
+        });
+      }
+
+      function renderMatrixTable(results) {
+        const tbody = document.getElementById('matrixTableBody');
+        const badge = document.getElementById('freightStatusBadge');
+
+        if (state.includeFreight) {
+          badge.className = 'inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900';
+          badge.textContent = `Com frete de ${fmtBRL(Number(state.freight) || 0)}`;
+        } else {
+          badge.className = 'inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600';
+          badge.textContent = 'Frete desativado (opcional)';
+        }
+
+        // Lowest feasible price per margin column
+        const minByMargin = {};
+        MARGINS.forEach(m => {
+          let best = Infinity;
+          PLATFORMS.forEach(p => {
+            const r = results[p.id][m];
+            if (r.feasible && r.price > 0 && r.price < best) best = r.price;
+          });
+          minByMargin[m] = best;
+        });
+
+        tbody.innerHTML = PLATFORMS.map(p => {
+          const cells = MARGINS.map(m => {
+            const r = results[p.id][m];
+            const isFocus = m === state.focusMargin;
+            const isBest = r.feasible && r.price > 0 && Math.abs(r.price - minByMargin[m]) < 0.01;
+            const cellBg = isBest
+              ? 'bg-emerald-50/70'
+              : isFocus
+                ? 'bg-indigo-50/40'
+                : '';
+
+            if (!r.feasible) {
+              return `<td class="px-3 py-3.5 text-right ${cellBg}"><span class="font-semibold text-rose-600">Inviável</span></td>`;
+            }
+            return `
+              <td class="px-3 py-3.5 text-right tabular-nums ${cellBg}">
+                <div class="font-bold text-slate-900 ${isBest ? 'text-emerald-800' : ''}">${fmtBRL(r.price)}</div>
+                <div class="text-[10px] font-medium text-emerald-700">+${fmtBRL(r.profit)}</div>
+              </td>
+            `;
+          }).join('');
+
+          const sampleTier = results[p.id][state.focusMargin].tierLabel;
+          return `
+            <tr data-row-platform="${p.id}" class="matrix-row cursor-pointer hover:bg-slate-50 transition">
+              <td class="px-4 py-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full shrink-0" style="background:${p.color}"></span>
+                  <div>
+                    <div class="font-bold text-slate-900">${p.name}</div>
+                    <div class="text-[10px] text-slate-500">${sampleTier}</div>
+                  </div>
+                </div>
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.matrix-row').forEach(row => {
+          row.addEventListener('click', () => {
+            state.detailPlatform = row.dataset.rowPlatform;
+            state.activeTab = 'detail';
+            renderAll();
+          });
+        });
+      }
+
+      function renderCompareChart(results) {
+        const canvas = document.getElementById('compareChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const m = state.focusMargin;
+        document.getElementById('compareChartTitle').textContent = `Composição do Preço de Venda (Margem Líquida de ${m}%)`;
+
+        const labels = PLATFORMS.map(p => p.name);
+        const baseCost = getBaseCost();
+        const costData = PLATFORMS.map(p => results[p.id][m].feasible ? Number(baseCost.toFixed(2)) : 0);
+        const feeData = PLATFORMS.map(p => results[p.id][m].feasible ? Number((results[p.id][m].totalFee || 0).toFixed(2)) : 0);
+        const taxData = PLATFORMS.map(p => results[p.id][m].feasible ? Number((results[p.id][m].taxValue || 0).toFixed(2)) : 0);
+        const profitData = PLATFORMS.map(p => results[p.id][m].feasible ? Number((results[p.id][m].profit || 0).toFixed(2)) : 0);
+
+        if (compareChartInstance) {
+          compareChartInstance.destroy();
+          compareChartInstance = null;
+        }
+
+        compareChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              { label: 'Custo Base' + (state.includeFreight ? ' + Frete' : ''), data: costData, backgroundColor: '#64748b', borderRadius: 4 },
+              { label: 'Taxas Plataforma', data: feeData, backgroundColor: '#f97316', borderRadius: 4 },
+              { label: 'Imposto', data: taxData, backgroundColor: '#a855f7', borderRadius: 4 },
+              { label: `Lucro Líquido (${m}%)`, data: profitData, backgroundColor: '#10b981', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${fmtBRL(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: {
+                stacked: true,
+                ticks: {
+                  callback: val => 'R$ ' + val
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function profitAtPrice(platformId, price) {
+        const baseCost = getBaseCost();
+        const taxRate = Math.max(0, Number(state.taxPct) || 0) / 100;
+        const bd = getPlatformFeeBreakdown(platformId, price);
+        const taxVal = price * taxRate;
+        const profit = price - baseCost - bd.totalFee - taxVal;
+        return { profit, totalFee: bd.totalFee, taxVal, marginPct: price > 0 ? (profit / price) * 100 : 0 };
+      }
+
+      function findNeutralPriceAbove(platformId, startPrice, targetProfit) {
+        // Fast analytical check in 1-cent steps up to +100 BRL (max 10,000 tiny ops, <1ms)
+        const limit = Math.min(startPrice * 2.5, startPrice + 150);
+        for (let p = startPrice; p <= limit; p = Math.round((p + 0.01) * 100) / 100) {
+          if (profitAtPrice(platformId, p).profit >= targetProfit - 0.005) return p;
+        }
+        return null;
+      }
+
+      function renderCliffAlerts(results) {
+        const container = document.getElementById('cliffAlertContainer');
+        if (!container) return;
+        const baseCost = getBaseCost();
+        if (baseCost <= 0) {
+          container.classList.add('hidden');
+          container.innerHTML = '';
+          return;
+        }
+
+        const CLIFFS = {
+          shopee: state.config.shopeeCustomEnabled ? [] : [
+            { price: 80.0, label: 'R$ 80,00 (taxa fixa sobe de R$ 4,50 para R$ 16,00)' },
+            { price: 100.0, label: 'R$ 100,00 (taxa fixa sobe para R$ 20,00)' },
+            { price: 200.0, label: 'R$ 200,00 (taxa fixa sobe para R$ 26,00)' }
+          ],
+          tiktok: state.config.tiktokCustomEnabled ? [] : [
+            { price: 50.0, label: 'R$ 50,00 (comissão cai de 10% para 6%, taxa fixa vai de R$ 4 para R$ 6)' }
+          ],
+          ml: [],
+          shein: []
+        };
+
+        const m = state.focusMargin;
+        const platformsToCheck = state.activeTab === 'detail' ? [state.detailPlatform] : ['shopee', 'tiktok'];
+        const alerts = [];
+
+        platformsToCheck.forEach(pid => {
+          const r = results[pid] && results[pid][m];
+          if (!r || !r.feasible || !r.price) return;
+          const platName = (PLATFORMS.find(x => x.id === pid) || {}).name || pid;
+          const list = CLIFFS[pid] || [];
+
+          list.forEach(cliff => {
+            const dist = r.price - cliff.price;
+            // Case A: just BELOW the cliff (within R$ 15) and crossing it hurts profit
+            if (dist < 0 && Math.abs(dist) <= 15) {
+              const justAbove = cliff.price;
+              const aboveStats = profitAtPrice(pid, justAbove);
+              const diff = r.profit - aboveStats.profit;
+              if (diff > 0.05) {
+                const recover = findNeutralPriceAbove(pid, justAbove, r.profit);
+                const recoverTxt = recover ? ` Para recuperar esse lucro, só a partir de <strong>${fmtBRL(recover)}</strong>.` : '';
+                alerts.push(
+                  `<div style="border-left:4px solid #d97706;background:#fffbeb;padding:10px 14px;border-radius:10px;" class="text-xs text-amber-950 shadow-sm">
+                    <span class="font-bold">⚠️ Alerta de Degrau (${platName} · margem ${m}%):</span> Cuidado ao cruzar <strong>${cliff.label}</strong>. Em ${fmtBRL(r.price)} seu lucro é <strong>${fmtBRL(r.profit)}</strong>; logo acima (${fmtBRL(justAbove)}) ele cai para <strong>${fmtBRL(aboveStats.profit)}</strong> (${fmtBRL(diff)} a menos por venda).${recoverTxt}
+                  </div>`
+                );
+              }
+            }
+            // Case B: just ABOVE the cliff (within R$ 15) and dropping 1 cent below increases profit
+            if (dist >= 0 && dist <= 15) {
+              const justBelow = Math.round((cliff.price - 0.01) * 100) / 100;
+              const belowStats = profitAtPrice(pid, justBelow);
+              const gain = belowStats.profit - r.profit;
+              if (gain > 0.05) {
+                alerts.push(
+                  `<div style="border-left:4px solid #059669;background:#ecfdf5;padding:10px 14px;border-radius:10px;" class="text-xs text-emerald-950 shadow-sm">
+                    <span class="font-bold">💡 Dica de Degrau (${platName} · margem ${m}%):</span> Cobrando menos você lucra mais! A <strong>${fmtBRL(justBelow)}</strong> seu lucro seria <strong>${fmtBRL(belowStats.profit)}</strong> (${fmtPct(belowStats.marginPct)}), contra ${fmtBRL(r.profit)} em ${fmtBRL(r.price)} — <strong>+${fmtBRL(gain)} por venda</strong> cobrando ${fmtBRL(r.price - justBelow)} a menos.
+                  </div>`
+                );
+              }
+            }
+          });
+        });
+
+        if (alerts.length > 0) {
+          container.innerHTML = alerts.join('');
+          container.classList.remove('hidden');
+        } else {
+          container.innerHTML = '';
+          container.classList.add('hidden');
+        }
+      }
+
+      function renderDetailView(results) {
+        const pillsEl = document.getElementById('detailPlatformPills');
+        pillsEl.innerHTML = PLATFORMS.map(p => {
+          const active = p.id === state.detailPlatform;
+          return `<button type="button" data-detail-p="${p.id}" class="detail-p-btn rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+            active ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }">${p.name}</button>`;
+        }).join('');
+
+        pillsEl.querySelectorAll('.detail-p-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.detailPlatform = btn.dataset.detailP;
+            renderAll();
+          });
+        });
+
+        const activePlat = PLATFORMS.find(p => p.id === state.detailPlatform) || PLATFORMS[0];
+        const tbody = document.getElementById('detailTableBody');
+
+        const showFixedCol = MARGINS.some(m => results[activePlat.id][m].feasible && (results[activePlat.id][m].fixedFee || 0) > 0.001);
+        const showTaxCol = (Number(state.taxPct) || 0) > 0.001;
+
+        const thFixed = document.getElementById('thDetailFixed');
+        const thTax = document.getElementById('thDetailTax');
+        if (thFixed) thFixed.classList.toggle('hidden', !showFixedCol);
+        if (thTax) thTax.classList.toggle('hidden', !showTaxCol);
+
+        const badgesEl = document.getElementById('detailActiveBadges');
+        if (badgesEl) {
+          const infoBadges = [];
+          if (!showFixedCol) infoBadges.push('<span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">Sem taxa fixa nesta faixa</span>');
+          if (!showTaxCol) infoBadges.push('<span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">Imposto: 0% (não informado)</span>');
+          badgesEl.innerHTML = infoBadges.join('');
+        }
+
+        const totalCols = 6 + (showFixedCol ? 1 : 0) + (showTaxCol ? 1 : 0);
+
+        tbody.innerHTML = MARGINS.map(m => {
+          const r = results[activePlat.id][m];
+          const isFocus = m === state.focusMargin;
+          if (!r.feasible) {
+            return `
+              <tr class="${isFocus ? 'bg-indigo-50/40' : ''}">
+                <td class="px-3 py-3 font-bold text-slate-900">${m}%</td>
+                <td colspan="${totalCols - 1}" class="px-3 py-3 text-right font-semibold text-rose-600">Inviável (soma de taxas + imposto + margem ≥ 100%)</td>
+              </tr>
+            `;
+          }
+          const totalPctDisplay = r.commissionPct + r.extraPct;
+          return `
+            <tr class="${isFocus ? 'bg-indigo-50/50' : 'hover:bg-slate-50'} transition tabular-nums">
+              <td class="px-3 py-3">
+                <span class="inline-flex items-center gap-1 rounded-md ${isFocus ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-800'} px-2 py-0.5 font-bold">${m}%</span>
+                ${r.bracketAdjusted ? '<span class="ml-1 text-[10px] text-amber-700" title="Ajustado ao piso da faixa de preço">(piso faixa)</span>' : ''}
+              </td>
+              <td class="px-3 py-3 text-right font-extrabold text-slate-900">${fmtBRL(r.price)}</td>
+              <td class="px-3 py-3 text-right text-slate-600">${fmtPct(totalPctDisplay)}</td>
+              ${showFixedCol ? `<td class="px-3 py-3 text-right text-slate-600">${fmtBRL(r.fixedFee)}</td>` : ''}
+              <td class="px-3 py-3 text-right font-semibold text-orange-700">${fmtBRL(r.totalFee)}</td>
+              ${showTaxCol ? `<td class="px-3 py-3 text-right text-slate-600">${fmtBRL(r.taxValue)}</td>` : ''}
+              <td class="px-3 py-3 text-right font-bold text-emerald-700">${fmtBRL(r.profit)}</td>
+              <td class="px-3 py-3 text-right text-slate-500">${fmtPct(r.markup)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Detail Chart
+        const canvas = document.getElementById('detailChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        document.getElementById('detailChartTitle').textContent = `${activePlat.name} — Preço de Venda vs. Lucro Líquido (10% a 30%)`;
+
+        const labels = MARGINS.map(m => `${m}% Líq.`);
+        const prices = MARGINS.map(m => results[activePlat.id][m].feasible ? Number(results[activePlat.id][m].price.toFixed(2)) : 0);
+        const profits = MARGINS.map(m => results[activePlat.id][m].feasible ? Number(results[activePlat.id][m].profit.toFixed(2)) : 0);
+        const fees = MARGINS.map(m => results[activePlat.id][m].feasible ? Number(results[activePlat.id][m].totalFee.toFixed(2)) : 0);
+
+        if (detailChartInstance) {
+          detailChartInstance.destroy();
+          detailChartInstance = null;
+        }
+
+        detailChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              { label: 'Preço de Venda', data: prices, backgroundColor: '#4f46e5', borderRadius: 6 },
+              { label: 'Taxas Plataforma', data: fees, backgroundColor: '#fb923c', borderRadius: 6 },
+              { label: 'Lucro Líquido (R$)', data: profits, backgroundColor: '#10b981', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${fmtBRL(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false } },
+              y: { ticks: { callback: val => 'R$ ' + val } }
+            }
+          }
+        });
+      }
+
+      function renderSavedList() {
+        const container = document.getElementById('savedListContainer');
+        const badge = document.getElementById('savedCountBadge');
+        badge.textContent = String(state.savedProducts.length);
+
+        if (state.savedProducts.length === 0) {
+          container.innerHTML = '<p class="rounded-xl border border-dashed border-slate-200 p-3 text-center text-[11px] text-slate-400">Nenhum produto salvo ainda. Clique em <strong>Salvar</strong> no topo para guardar simulações.</p>';
+          return;
+        }
+
+        container.innerHTML = state.savedProducts.map(item => `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
+            <button type="button" data-load-id="${item.id}" class="load-saved-btn min-w-0 flex-1 text-left">
+              <div class="truncate font-bold text-slate-800">${item.productName || 'Produto sem nome'}</div>
+              <div class="text-[10px] text-slate-500 tabular-nums">Custo ${fmtBRL(item.cost)}${item.includeFreight ? ' + Frete ' + fmtBRL(item.freight) : ' • Sem frete'}</div>
+            </button>
+            <button type="button" data-del-id="${item.id}" class="del-saved-btn rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition" aria-label="Remover">
+              <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        container.querySelectorAll('.load-saved-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const found = state.savedProducts.find(x => x.id === btn.dataset.loadId);
+            if (!found) return;
+            state.productName = found.productName;
+            state.cost = found.cost;
+            state.includeFreight = found.includeFreight;
+            state.freight = found.freight;
+            state.packaging = found.packaging;
+            state.taxPct = found.taxPct;
+            syncControlsFromState();
+            renderAll();
+            showToast(`Simulação "${found.productName || 'Produto'}" carregada!`);
+          });
+        });
+
+        container.querySelectorAll('.del-saved-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.savedProducts = state.savedProducts.filter(x => x.id !== btn.dataset.delId);
+            persistSavedProducts();
+            renderSavedList();
+            showToast('Simulação removida.');
+          });
+        });
+      }
+
+      function renderAll() {
+        document.getElementById('baseCostDisplay').textContent = fmtBRL(getBaseCost());
+        renderFocusMarginPills();
+        renderTabs();
+        const results = computeAllResults();
+        renderKPIs(results);
+        renderCliffAlerts(results);
+        renderMatrixTable(results);
+        if (state.activeTab === 'matrix') {
+          renderCompareChart(results);
+        } else if (state.activeTab === 'detail') {
+          renderDetailView(results);
+        }
+        renderSavedList();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      // Copy summary helper
+      function copySummary() {
+        const results = computeAllResults();
+        const name = state.productName.trim() || 'Produto';
+        const lines = [
+          `📊 Precificação 2026 — ${name}`,
+          `Custo: ${fmtBRL(state.cost)} | Embalagem: ${fmtBRL(state.packaging)} | Frete: ${state.includeFreight ? fmtBRL(state.freight) : 'Não incluso'} | Imposto: ${state.taxPct}%`,
+          ''
+        ];
+        PLATFORMS.forEach(p => {
+          const row = MARGINS.map(m => {
+            const r = results[p.id][m];
+            return `${m}%: ${r.feasible ? fmtBRL(r.price) : 'Inviável'}`;
+          }).join(' | ');
+          lines.push(`${p.name}: ${row}`);
+        });
+        const text = lines.join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Resumo copiado para a área de transferência!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Resumo copiado!');
+        } catch (e) {
+          showToast('Não foi possível copiar automaticamente.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportCsv() {
+        const results = computeAllResults();
+        const rows = [['Produto', 'Plataforma', 'Custo Base', 'Frete Incluso', 'Margem Alvo (%)', 'Preco Sugerido (R$)', 'Comissao (%)', 'Taxa Fixa (R$)', 'Total Taxas (R$)', 'Imposto (R$)', 'Lucro Liquido (R$)']];
+        const base = getBaseCost();
+        const name = (state.productName.trim() || 'Produto').replace(/"/g, '""');
+
+        PLATFORMS.forEach(p => {
+          MARGINS.forEach(m => {
+            const r = results[p.id][m];
+            rows.push([
+              `"${name}"`,
+              p.name,
+              base.toFixed(2),
+              state.includeFreight ? (Number(state.freight) || 0).toFixed(2) : '0.00',
+              m,
+              r.feasible ? r.price.toFixed(2) : 'Inviavel',
+              r.feasible ? (r.commissionPct + r.extraPct).toFixed(2) : '',
+              r.feasible ? r.fixedFee.toFixed(2) : '',
+              r.feasible ? r.totalFee.toFixed(2) : '',
+              r.feasible ? r.taxValue.toFixed(2) : '',
+              r.feasible ? r.profit.toFixed(2) : ''
+            ]);
+          });
+        });
+
+        const csvContent = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `precificacao_${(state.productName.trim() || 'produto').toLowerCase().replace(/[^a-z0-9]+/g, '_')}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Planilha CSV exportada!');
+      }
+
+      // Wire all event listeners
+      function bindEvents() {
+        document.getElementById('inputProductName').addEventListener('input', e => {
+          state.productName = e.target.value;
+        });
+
+        document.getElementById('inputCost').addEventListener('input', e => {
+          state.cost = Math.max(0, parseFloat(e.target.value) || 0);
+          renderAll();
+        });
+
+        document.getElementById('toggleFreight').addEventListener('click', () => {
+          state.includeFreight = !state.includeFreight;
+          syncControlsFromState();
+          renderAll();
+        });
+
+        document.getElementById('inputFreight').addEventListener('input', e => {
+          state.freight = Math.max(0, parseFloat(e.target.value) || 0);
+          renderAll();
+        });
+
+        document.getElementById('inputPackaging').addEventListener('input', e => {
+          state.packaging = Math.max(0, parseFloat(e.target.value) || 0);
+          renderAll();
+        });
+
+        document.getElementById('inputTax').addEventListener('input', e => {
+          state.taxPct = Math.min(40, Math.max(0, parseFloat(e.target.value) || 0));
+          renderAll();
+        });
+
+        document.getElementById('btnResetInputs').addEventListener('click', () => {
+          state.productName = '';
+          state.cost = 0;
+          state.includeFreight = false;
+          state.freight = 0;
+          state.packaging = 0;
+          state.taxPct = 0;
+          syncControlsFromState();
+          renderAll();
+          showToast('Campos limpos.');
+        });
+
+        // ML controls
+        document.getElementById('mlModeClassico').addEventListener('click', () => {
+          state.config.mlMode = 'classico';
+          if (state.config.mlRate < 10 || state.config.mlRate > 14) state.config.mlRate = 12;
+          syncControlsFromState();
+          renderAll();
+        });
+        document.getElementById('mlModePremium').addEventListener('click', () => {
+          state.config.mlMode = 'premium';
+          if (state.config.mlRate < 15 || state.config.mlRate > 19) state.config.mlRate = 17;
+          syncControlsFromState();
+          renderAll();
+        });
+        document.getElementById('btnResetRates').addEventListener('click', () => {
+          state.config = {
+            mlMode: 'classico',
+            mlRate: 12.0,
+            mlFixedUnder79: true,
+            shopeeCpfHigh: false,
+            shopeeCampaign: false,
+            shopeeCustomEnabled: false,
+            shopeeCustomPct: 20.0,
+            shopeeCustomFixed: 4.5,
+            tiktokShippingProg: false,
+            tiktokAffiliate: 0.0,
+            tiktokCustomEnabled: false,
+            tiktokCustomPct: 6.0,
+            tiktokCustomFixed: 6.0,
+            sheinCategory: 'geral',
+            sheinRate: 18.0,
+            sheinFixed: 0.0
+          };
+          syncControlsFromState();
+          renderAll();
+          showToast('Taxas restauradas para o padrão 2026.');
+        });
+
+        document.getElementById('mlRateSlider').addEventListener('input', e => {
+          state.config.mlRate = parseFloat(e.target.value);
+          document.getElementById('mlRateInput').value = state.config.mlRate;
+          document.getElementById('mlRateLabel').textContent = state.config.mlRate.toLocaleString('pt-BR') + '%';
+          renderAll();
+        });
+        document.getElementById('mlRateInput').addEventListener('input', e => {
+          state.config.mlRate = Math.min(60, Math.max(0, parseFloat(e.target.value) || 0));
+          const sl = document.getElementById('mlRateSlider');
+          sl.value = Math.min(Number(sl.max), Math.max(Number(sl.min), state.config.mlRate));
+          document.getElementById('mlRateLabel').textContent = state.config.mlRate.toLocaleString('pt-BR') + '%';
+          renderAll();
+        });
+        document.getElementById('mlFixedUnder79').addEventListener('change', e => {
+          state.config.mlFixedUnder79 = e.target.checked;
+          renderAll();
+        });
+
+        // Shopee controls
+        document.getElementById('shopeeCpfHigh').addEventListener('change', e => {
+          state.config.shopeeCpfHigh = e.target.checked;
+          renderAll();
+        });
+        document.getElementById('shopeeCampaign').addEventListener('change', e => {
+          state.config.shopeeCampaign = e.target.checked;
+          renderAll();
+        });
+        document.getElementById('shopeeCustomToggle').addEventListener('change', e => {
+          state.config.shopeeCustomEnabled = e.target.checked;
+          syncControlsFromState();
+          renderAll();
+        });
+        document.getElementById('shopeeCustomPct').addEventListener('input', e => {
+          state.config.shopeeCustomPct = Math.min(60, Math.max(0, parseFloat(e.target.value) || 0));
+          renderAll();
+        });
+        document.getElementById('shopeeCustomFixed').addEventListener('input', e => {
+          state.config.shopeeCustomFixed = Math.max(0, parseFloat(e.target.value) || 0);
+          renderAll();
+        });
+
+        // TikTok controls
+        document.getElementById('tiktokShippingProg').addEventListener('change', e => {
+          state.config.tiktokShippingProg = e.target.checked;
+          renderAll();
+        });
+        document.getElementById('tiktokAffiliate').addEventListener('input', e => {
+          state.config.tiktokAffiliate = Math.min(50, Math.max(0, parseFloat(e.target.value) || 0));
+          renderAll();
+        });
+        document.getElementById('tiktokCustomToggle').addEventListener('change', e => {
+          state.config.tiktokCustomEnabled = e.target.checked;
+          syncControlsFromState();
+          renderAll();
+        });
+        document.getElementById('tiktokCustomPct').addEventListener('input', e => {
+          state.config.tiktokCustomPct = Math.min(60, Math.max(0, parseFloat(e.target.value) || 0));
+          renderAll();
+        });
+        document.getElementById('tiktokCustomFixed').addEventListener('input', e => {
+          state.config.tiktokCustomFixed = Math.max(0, parseFloat(e.target.value) || 0);
+          renderAll();
+        });
+
+        // Shein controls
+        document.getElementById('sheinCatGeral').addEventListener('click', () => {
+          state.config.sheinCategory = 'geral';
+          state.config.sheinRate = 18.0;
+          state.config.sheinFixed = 0.0;
+          syncControlsFromState();
+          renderAll();
+        });
+        document.getElementById('sheinCatModa').addEventListener('click', () => {
+          state.config.sheinCategory = 'moda';
+          state.config.sheinRate = 20.0;
+          state.config.sheinFixed = 0.0;
+          syncControlsFromState();
+          renderAll();
+        });
+        document.getElementById('sheinRateInput').addEventListener('input', e => {
+          state.config.sheinRate = Math.min(60, Math.max(0, parseFloat(e.target.value) || 0));
+          syncControlsFromState();
+          renderAll();
+        });
+        document.getElementById('sheinFixedInput').addEventListener('input', e => {
+          state.config.sheinFixed = Math.max(0, parseFloat(e.target.value) || 0);
+          syncControlsFromState();
+          renderAll();
+        });
+
+        // Tabs
+        document.getElementById('tabMatrix').addEventListener('click', () => {
+          state.activeTab = 'matrix';
+          renderAll();
+        });
+        document.getElementById('tabDetail').addEventListener('click', () => {
+          state.activeTab = 'detail';
+          renderAll();
+        });
+        document.getElementById('tabRates').addEventListener('click', () => {
+          state.activeTab = 'rates';
+          renderAll();
+        });
+
+        // Header actions
+        document.getElementById('btnCopySummary').addEventListener('click', copySummary);
+        document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+        document.getElementById('btnSaveProduct').addEventListener('click', () => {
+          if ((Number(state.cost) || 0) <= 0) {
+            showToast('Informe um preço de custo maior que R$ 0 para salvar.');
+            return;
+          }
+          const entry = {
+            id: 'prod_' + Date.now(),
+            productName: state.productName.trim() || `Produto (${fmtBRL(state.cost)})`,
+            cost: Number(state.cost) || 0,
+            includeFreight: state.includeFreight,
+            freight: Number(state.freight) || 0,
+            packaging: Number(state.packaging) || 0,
+            taxPct: Number(state.taxPct) || 0
+          };
+          state.savedProducts.unshift(entry);
+          if (state.savedProducts.length > 20) state.savedProducts.pop();
+          persistSavedProducts();
+          renderSavedList();
+          showToast(`"${entry.productName}" salvo na lista!`);
+        });
+      }
+
+      // Initialize
+      loadSavedProducts();
+      syncControlsFromState();
+      bindEvents();
+      renderAll();
+
+      // ======================================================================
+      // SaaS Auth (Google + Cadastro Simples) + Paywall Mercado Pago + Cloud DB
+      // ======================================================================
+      let sbClient = null;
+      let currentUser = null;
+      let currentProfile = null;
+      let authMode = 'login'; // 'login' | 'signup'
+
+      async function syncSavedFromSupabase() {
+        if (!sbClient || !currentUser) return;
+        const { data, error } = await sbClient
+          .from('saved_products')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(30);
+        if (!error && Array.isArray(data)) {
+          state.savedProducts = data.map(row => ({
+            id: row.id,
+            productName: row.product_name,
+            cost: Number(row.cost) || 0,
+            includeFreight: !!row.include_freight,
+            freight: Number(row.freight) || 0,
+            packaging: Number(row.packaging) || 0,
+            taxPct: Number(row.tax_pct) || 0
+          }));
+          renderSavedList();
+        }
+      }
+
+      async function saveProductToCloud(entry) {
+        if (!sbClient || !currentUser) return;
+        const { data, error } = await sbClient
+          .from('saved_products')
+          .insert({
+            user_id: currentUser.id,
+            product_name: entry.productName,
+            cost: entry.cost,
+            include_freight: entry.includeFreight,
+            freight: entry.freight,
+            packaging: entry.packaging,
+            tax_pct: entry.taxPct,
+            platform_config: state.config
+          })
+          .select('id')
+          .single();
+        if (!error && data && data.id) {
+          entry.id = data.id;
+        }
+      }
+
+      async function deleteProductFromCloud(id) {
+        if (!sbClient || !currentUser) return;
+        await sbClient.from('saved_products').delete().eq('id', id).eq('user_id', currentUser.id);
+      }
+
+      function setOverlayState(view) {
+        const authEl = document.getElementById('authGateOverlay');
+        const payEl = document.getElementById('paywallOverlay');
+        const logoutBtn = document.getElementById('btnHeaderLogout');
+        authEl.classList.add('hidden'); authEl.classList.remove('flex');
+        payEl.classList.add('hidden'); payEl.classList.remove('flex');
+        if (view === 'auth') {
+          authEl.classList.remove('hidden'); authEl.classList.add('flex');
+          logoutBtn.classList.add('hidden'); logoutBtn.classList.remove('inline-flex');
+        } else if (view === 'paywall') {
+          payEl.classList.remove('hidden'); payEl.classList.add('flex');
+          logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
+        } else {
+          logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      async function checkUserProfileAndGate() {
+        if (!sbClient) return;
+        const { data: sessionData } = await sbClient.auth.getSession();
+        const session = sessionData && sessionData.session;
+        if (!session || !session.user) {
+          currentUser = null;
+          currentProfile = null;
+          setOverlayState('auth');
+          return;
+        }
+        currentUser = session.user;
+        const { data: profile, error } = await sbClient
+          .from('user_profiles')
+          .select('*')
+          .eq('id', currentUser.id)
+          .single();
+
+        if (error || !profile) {
+          setOverlayState('paywall');
+          return;
+        }
+        currentProfile = profile;
+        const isActive = profile.subscription_status === 'active' || profile.role === 'admin';
+        if (!isActive) {
+          document.getElementById('paywallUserInfo').textContent =
+            `Conta: ${profile.email} • Status atual: ${profile.subscription_status}`;
+          setOverlayState('paywall');
+        } else {
+          setOverlayState('app');
+          await syncSavedFromSupabase();
+        }
+      }
+
+      async function initSaasLayer() {
+        // Hook cloud persistence into existing Save/Delete actions seamlessly
+        const origSaveBtn = document.getElementById('btnSaveProduct');
+        origSaveBtn.addEventListener('click', () => {
+          if (sbClient && currentUser && state.savedProducts[0]) {
+            saveProductToCloud(state.savedProducts[0]);
+          }
+        });
+        document.getElementById('savedListContainer').addEventListener('click', e => {
+          const delBtn = e.target.closest('.del-saved-btn');
+          if (delBtn && sbClient && currentUser) {
+            deleteProductFromCloud(delBtn.dataset.delId);
+          }
+        });
+
+        let cfg = null;
+        try {
+          const resp = await fetch('/api/config');
+          if (resp.ok) cfg = await resp.json();
+        } catch (e) {
+          return; // Preview local sem servidor Vercel
+        }
+        if (!cfg || !cfg.supabaseUrl || !cfg.supabaseAnonKey || typeof window.supabase === 'undefined') {
+          return;
+        }
+
+        if (cfg.planAmount) {
+          document.getElementById('paywallPriceDisplay').textContent = fmtBRL(cfg.planAmount) + '/mês';
+        }
+
+        sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+          auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
+        });
+
+        // Auth UI bindings
+        const tabLogin = document.getElementById('authTabLogin');
+        const tabSignup = document.getElementById('authTabSignup');
+        const extraFields = document.getElementById('signupExtraFields');
+        const submitBtn = document.getElementById('btnAuthSubmit');
+        const errBox = document.getElementById('authErrorMsg');
+
+        function switchAuthTab(mode) {
+          authMode = mode;
+          errBox.classList.add('hidden');
+          if (mode === 'login') {
+            tabLogin.className = 'rounded-lg bg-white py-1.5 text-slate-900 shadow-sm transition';
+            tabSignup.className = 'rounded-lg py-1.5 text-slate-500 hover:text-slate-800 transition';
+            extraFields.classList.add('hidden');
+            submitBtn.textContent = 'Entrar na minha conta';
+          } else {
+            tabSignup.className = 'rounded-lg bg-white py-1.5 text-slate-900 shadow-sm transition';
+            tabLogin.className = 'rounded-lg py-1.5 text-slate-500 hover:text-slate-800 transition';
+            extraFields.classList.remove('hidden');
+            submitBtn.textContent = 'Criar conta gratuita';
+          }
+        }
+        tabLogin.addEventListener('click', () => switchAuthTab('login'));
+        tabSignup.addEventListener('click', () => switchAuthTab('signup'));
+
+        document.getElementById('btnGoogleAuth').addEventListener('click', async () => {
+          errBox.classList.add('hidden');
+          const { error } = await sbClient.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: `${window.location.origin}/confirm` }
+          });
+          if (error) {
+            errBox.textContent = error.message;
+            errBox.classList.remove('hidden');
+          }
+        });
+
+        document.getElementById('authForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          errBox.classList.add('hidden');
+          const email = document.getElementById('authEmail').value.trim();
+          const password = document.getElementById('authPassword').value;
+          submitBtn.disabled = true;
+
+          try {
+            if (authMode === 'signup') {
+              const fullName = document.getElementById('authFullName').value.trim();
+              const phone = document.getElementById('authPhone').value.trim();
+              if (!fullName || !phone) {
+                errBox.textContent = 'Preencha nome completo e telefone para cadastrar.';
+                errBox.classList.remove('hidden');
+                return;
+              }
+              const { error } = await sbClient.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name: fullName, phone: phone } }
+              });
+              if (error) throw error;
+              showToast('Conta criada! Verifique seu acesso.');
+              await checkUserProfileAndGate();
+            } else {
+              const { error } = await sbClient.auth.signInWithPassword({ email, password });
+              if (error) throw error;
+              await checkUserProfileAndGate();
+            }
+          } catch (err) {
+            errBox.textContent = err.message || 'Erro ao autenticar.';
+            errBox.classList.remove('hidden');
+          } finally {
+            submitBtn.disabled = false;
+          }
+        });
+
+        document.getElementById('btnStartSubscription').addEventListener('click', async () => {
+          const pErr = document.getElementById('paywallErrorMsg');
+          pErr.classList.add('hidden');
+          const { data: sData } = await sbClient.auth.getSession();
+          const token = sData && sData.session && sData.session.access_token;
+          if (!token) return setOverlayState('auth');
+
+          const btn = document.getElementById('btnStartSubscription');
+          btn.disabled = true;
+          btn.textContent = 'Gerando checkout Mercado Pago...';
+          try {
+            const resp = await fetch('/api/create-subscription', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            const json = await resp.json();
+            if (!resp.ok || !json.init_point) {
+              throw new Error(json.error || 'Falha ao iniciar assinatura.');
+            }
+            window.location.href = json.init_point;
+          } catch (err) {
+            pErr.textContent = err.message;
+            pErr.classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = 'Assinar agora via Mercado Pago';
+          }
+        });
+
+        document.getElementById('btnRecheckSub').addEventListener('click', async () => {
+          await checkUserProfileAndGate();
+          showToast('Status da assinatura verificado.');
+        });
+
+        async function doLogout() {
+          await sbClient.auth.signOut();
+          currentUser = null;
+          currentProfile = null;
+          setOverlayState('auth');
+        }
+        document.getElementById('btnHeaderLogout').addEventListener('click', doLogout);
+        document.getElementById('btnPaywallLogout').addEventListener('click', doLogout);
+
+        sbClient.auth.onAuthStateChange(() => {
+          checkUserProfileAndGate();
+        });
+
+        await checkUserProfileAndGate();
+      }
+
+      initSaasLayer();
+    })();
+  </script>
+</body>
+</html>

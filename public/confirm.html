@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmando acesso — PrecificaPro 2026</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans">
+  <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+    <div class="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600"></div>
+    <h1 class="text-base font-bold text-slate-900">Finalizando seu login...</h1>
+    <p id="statusMsg" class="mt-1 text-xs text-slate-500">Validando credenciais com segurança.</p>
+  </div>
+  <script>
+    (async function () {
+      const msg = document.getElementById('statusMsg');
+      try {
+        const cfg = await fetch('/api/config').then(r => r.json());
+        if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+          msg.textContent = 'Configuração do Supabase pendente nas variáveis de ambiente.';
+          return;
+        }
+        const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+          auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        if (code) {
+          await client.auth.exchangeCodeForSession(code);
+        } else {
+          await client.auth.getSession();
+        }
+        window.location.replace('/');
+      } catch (e) {
+        msg.textContent = 'Não foi possível concluir o login. Redirecionando...';
+        setTimeout(() => window.location.replace('/'), 1800);
+      }
+    })();
+  </script>
+</body>
+</html>
