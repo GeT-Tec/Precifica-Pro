@@ -9,7 +9,9 @@
   <meta name="theme-color" content="#4F46E5" />
   <link rel="canonical" href="https://precificamkt.vercel.app/comecar" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234F46E5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='28' fill='%23ffffff'%3EPM%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/logo-icon.png" />
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
@@ -130,33 +132,27 @@
     .tabular { font-variant-numeric: tabular-nums; }
     .hero-grid > *, .sim-card > *, .grid-3 > *, .anchor-grid > *, .plans-grid > * { min-width: 0; }
 
-    /* Brand badge */
+    /* Brand logo & wordmark */
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       text-decoration: none;
     }
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: var(--indigo);
-      color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: -0.02em;
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      display: block;
       flex-shrink: 0;
     }
     .brand-name {
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
     }
+    .brand-precifica { color: #1F3762; }
+    .brand-mkt { color: #047857; }
 
     /* Buttons */
     .btn {
@@ -958,9 +954,9 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/comecar" aria-label="PrecificaMkt — início">
-        <span class="brand-badge" aria-hidden="true">PM</span>
-        <span class="brand-name">PrecificaMkt</span>
+      <a class="brand" href="/comecar" aria-label="PrecificaMKT — início">
+        <img class="brand-logo" src="/assets/img/logo-icon-96.png" width="40" height="40" alt="" aria-hidden="true" />
+        <span class="brand-name"><span class="brand-precifica">Precifica</span><span class="brand-mkt">MKT</span></span>
       </a>
       <nav class="header-actions" aria-label="Navegação principal">
         <a class="link-login" href="/">Entrar</a>
@@ -1518,9 +1514,9 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="brand" href="/comecar">
-            <span class="brand-badge" aria-hidden="true">PM</span>
-            <span class="brand-name">PrecificaMkt</span>
+          <a class="brand" href="/comecar" aria-label="PrecificaMKT — início">
+            <img class="brand-logo" src="/assets/img/logo-icon-96.png" width="40" height="40" alt="" aria-hidden="true" />
+            <span class="brand-name"><span class="brand-precifica">Precifica</span><span class="brand-mkt">MKT</span></span>
           </a>
           <p style="margin:12px 0 0;">© 2026 PrecificaMkt · CNPJ 70.215.202/0001-36</p>
         </div>
