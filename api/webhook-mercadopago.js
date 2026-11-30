@@ -4,6 +4,11 @@ const { resolvePlan } = require('./_plans');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_REPLAY_SKEW_SEC = 300;
+const PAYMENT_DURATION_DAYS = {
+  monthly: 30,
+  quarterly: 90,
+  annual: 365
+};
 
 function verifyMercadoPagoSignature(req, dataId, secret, nowMs = Date.now()) {
   if (!secret) return false; // Fail-closed: MP_WEBHOOK_SECRET obrigatorio
@@ -82,6 +87,93 @@ function computeExpiresAt(preapproval, plan) {
   return new Date(Date.now() + plan.durationDays * 86400e3).toISOString();
 }
 
+function computePaymentExpiresAt(currentExpiresAt, planKey, nowMs = Date.now()) {
+  const days = PAYMENT_DURATION_DAYS[planKey] || PAYMENT_DURATION_DAYS.monthly;
+  const parsedCurrent = currentExpiresAt ? Date.parse(currentExpiresAt) : NaN;
+  const baseMs = Number.isFinite(parsedCurrent) && parsedCurrent > nowMs ? parsedCurrent : nowMs;
+  return new Date(baseMs + days * 86400e3).toISOString();
+}
+
+async function handlePaymentEvent(res, dataId, env) {
+  const mpResp = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(dataId)}`, {
+    headers: { Authorization: `Bearer ${env.mpAccessToken}` }
+  });
+
+  if (!mpResp.ok) {
+    console.error('Falha ao consultar pagamento no MP:', mpResp.status);
+    return res.status(502).json({ error: 'Falha ao consultar pagamento no Mercado Pago.' });
+  }
+
+  const payment = await mpResp.json();
+  if (payment.status !== 'approved') {
+    return res.status(200).json({ ok: true, ignored: true });
+  }
+
+  const { userId, planKey } = parseExternalReference(payment.external_reference);
+  const plan = planKey ? resolvePlan(planKey) : null;
+  if (!userId || !plan) {
+    return res.status(200).json({ ok: true, ignored: true });
+  }
+
+  const paid = Number(payment.transaction_amount);
+  if (
+    !Number.isFinite(paid) ||
+    paid < plan.amount - 0.01 ||
+    (payment.currency_id && payment.currency_id !== 'BRL')
+  ) {
+    console.error('Divergencia de valor no pagamento MP', {
+      paid,
+      expected: plan.amount,
+      currency: payment.currency_id,
+      plan: plan.key
+    });
+    return res.status(200).json({ ok: true });
+  }
+
+  const supabaseAdmin = createClient(env.supabaseUrl, env.serviceRoleKey, {
+    auth: { persistSession: false }
+  });
+
+  const { data: profile, error: fetchErr } = await supabaseAdmin
+    .from('user_profiles')
+    .select('expires_at, mp_preapproval_id')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (fetchErr) {
+    console.error('Erro ao consultar perfil no Supabase:', fetchErr);
+    return res.status(500).json({ error: 'Erro ao consultar perfil no banco.' });
+  }
+  if (!profile) {
+    return res.status(200).json({ ok: true, ignored: true });
+  }
+
+  const payRef = `pay_${String(payment.id || dataId)}`;
+  if (profile.mp_preapproval_id === payRef) {
+    return res.status(200).json({ ok: true, duplicate: true });
+  }
+
+  const nowIso = new Date().toISOString();
+  const { error: updateErr } = await supabaseAdmin
+    .from('user_profiles')
+    .update({
+      subscription_status: 'active',
+      plan_type: plan.key,
+      access_exempt: false,
+      mp_preapproval_id: payRef,
+      expires_at: computePaymentExpiresAt(profile.expires_at, plan.key),
+      subscription_updated_at: nowIso
+    })
+    .eq('id', userId);
+
+  if (updateErr) {
+    console.error('Erro ao atualizar assinatura via Pix no Supabase:', updateErr);
+    return res.status(500).json({ error: 'Erro ao atualizar perfil no banco.' });
+  }
+
+  return res.status(200).json({ ok: true });
+}
+
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -113,8 +205,14 @@ async function handler(req, res) {
       return res.status(401).json({ error: 'Assinatura HMAC invalida ou expirada.' });
     }
 
-    // Processa eventos de assinatura (subscription_preapproval)
-    if (!dataId || !String(topic).includes('preapproval')) {
+    const topicStr = String(topic).toLowerCase();
+    if (!dataId) {
+      return res.status(200).json({ ok: true, ignored: true });
+    }
+    if (topicStr === 'payment') {
+      return await handlePaymentEvent(res, dataId, { supabaseUrl, serviceRoleKey, mpAccessToken });
+    }
+    if (!topicStr.includes('preapproval')) {
       return res.status(200).json({ ok: true, ignored: true });
     }
 
@@ -180,4 +278,5 @@ async function handler(req, res) {
 
 handler.verifyMercadoPagoSignature = verifyMercadoPagoSignature;
 handler.parseExternalReference = parseExternalReference;
+handler.computePaymentExpiresAt = computePaymentExpiresAt;
 module.exports = handler;

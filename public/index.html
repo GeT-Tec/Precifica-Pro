@@ -273,7 +273,10 @@
       <p id="paywallErrorMsg" class="hidden mb-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
       <div class="space-y-2">
         <button id="btnStartSubscription" type="button" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition shadow-sm">
-          Assinar agora via Mercado Pago
+          Assinar no Cartão (renovação automática)
+        </button>
+        <button id="btnStartPixCheckout" type="button" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition shadow-sm">
+          Pagar com Pix ou Saldo Mercado Pago
         </button>
         <button id="btnRecheckSub" type="button" class="w-full rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
           Já realizei o pagamento — atualizar acesso
@@ -2825,7 +2828,9 @@
 
             const planToSend = plansCatalog[selectedPlanKey] ? selectedPlanKey : 'monthly';
             const btn = document.getElementById('btnStartSubscription');
+            const pixBtn = document.getElementById('btnStartPixCheckout');
             btn.disabled = true;
+            if (pixBtn) pixBtn.disabled = true;
             btn.textContent = 'Gerando checkout Mercado Pago...';
             try {
               const resp = await fetch('/api/create-subscription', {
@@ -2845,9 +2850,49 @@
               pErr.textContent = err.message;
               pErr.classList.remove('hidden');
               btn.disabled = false;
-              btn.textContent = 'Assinar agora via Mercado Pago';
+              if (pixBtn) pixBtn.disabled = false;
+              btn.textContent = 'Assinar no Cartão (renovação automática)';
             }
           });
+
+          const btnStartPixCheckoutEl = document.getElementById('btnStartPixCheckout');
+          if (btnStartPixCheckoutEl) {
+            btnStartPixCheckoutEl.addEventListener('click', async () => {
+              const pErr = document.getElementById('paywallErrorMsg');
+              pErr.classList.add('hidden');
+              const { data: sData } = await sbClient.auth.getSession();
+              const token = sData && sData.session && sData.session.access_token;
+              if (!token) return setOverlayState('auth');
+
+              const planToSend = plansCatalog[selectedPlanKey] ? selectedPlanKey : 'monthly';
+              const subBtn = document.getElementById('btnStartSubscription');
+              const pixBtn = document.getElementById('btnStartPixCheckout');
+              pixBtn.disabled = true;
+              if (subBtn) subBtn.disabled = true;
+              pixBtn.textContent = 'Gerando checkout Pix...';
+              try {
+                const resp = await fetch('/api/create-pix-checkout', {
+                  method: 'POST',
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                  },
+                  body: JSON.stringify({ plan: planToSend })
+                });
+                const json = await resp.json();
+                if (!resp.ok || !json.init_point) {
+                  throw new Error(json.error || 'Falha ao iniciar checkout Pix.');
+                }
+                window.location.href = json.init_point;
+              } catch (err) {
+                pErr.textContent = err.message;
+                pErr.classList.remove('hidden');
+                pixBtn.disabled = false;
+                if (subBtn) subBtn.disabled = false;
+                pixBtn.textContent = 'Pagar com Pix ou Saldo Mercado Pago';
+              }
+            });
+          }
 
           document.getElementById('btnRecheckSub').addEventListener('click', async () => {
             await checkUserProfileAndGate();

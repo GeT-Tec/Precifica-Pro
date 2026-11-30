@@ -34,6 +34,7 @@ jobs:
           node --check api/_plans.js
           node --check api/config.js
           node --check api/create-subscription.js
+          node --check api/create-pix-checkout.js
           node --check api/webhook-mercadopago.js
 
       - name: Validate security invariants and vercel.json
@@ -57,6 +58,10 @@ jobs:
             for (const forbidden of ["SERVICE_ROLE", "MP_ACCESS_TOKEN", "MP_WEBHOOK_SECRET"]) {
               assert(!cfg.includes(forbidden), "config.js must never reference " + forbidden);
             }
+
+            const pix = fs.readFileSync("api/create-pix-checkout.js", "utf8");
+            assert(pix.includes("auth.getUser"), "Pix checkout must validate JWT");
+            assert(pix.includes("resolvePlan"), "Pix checkout must use server-side plan catalog");
 
             const idx = fs.readFileSync("public/index.html", "utf8");
             assert(idx.includes("escapeHtml(item.productName"), "renderSavedList must escape productName");
