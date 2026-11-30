@@ -202,10 +202,69 @@
       </div>
       <h2 id="paywallTitle" class="text-lg font-extrabold text-slate-900">Ative sua assinatura PrecificaMkt</h2>
       <p id="paywallUserInfo" class="mt-1.5 text-xs text-slate-600 leading-relaxed">Sua conta está registrada, mas ainda não possui assinatura ativa.</p>
-      <div class="my-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 text-left text-xs text-slate-700 space-y-1.5">
-        <div class="flex items-center justify-between border-b border-indigo-100 pb-2 mb-2">
-          <span class="font-bold text-slate-900">Plano Pro Mensal</span>
-          <span id="paywallPriceDisplay" class="text-base font-extrabold text-indigo-700">R$ 29,90/mês</span>
+      <div id="paywallPlansGrid" class="my-4 space-y-2 text-left" role="radiogroup" aria-label="Escolha seu plano">
+        <button type="button" data-plan-option="monthly" class="w-full flex items-center justify-between gap-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 px-3.5 py-2.5 text-left transition cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span data-plan-radio="monthly" class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-indigo-600">
+              <span class="h-2 w-2 rounded-full bg-indigo-600"></span>
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-900">Mensal</span>
+              </div>
+              <div id="planSub_monthly" class="text-[11px] text-slate-500">Cobrança recorrente mensal</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="planPrice_monthly" class="text-sm font-extrabold text-indigo-700 tabular-nums">R$ 29,90</div>
+            <div class="text-[10px] text-slate-500">/mês</div>
+          </div>
+        </button>
+
+        <button type="button" data-plan-option="quarterly" class="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 px-3.5 py-2.5 text-left transition cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span data-plan-radio="quarterly" class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-slate-300">
+              <span class="hidden h-2 w-2 rounded-full bg-indigo-600"></span>
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-900">Trimestral</span>
+                <span id="planBadge_quarterly" class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Economize 11%</span>
+              </div>
+              <div id="planSub_quarterly" class="text-[11px] text-slate-500">equiv. R$ 26,63/mês • a cada 3 meses</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="planPrice_quarterly" class="text-sm font-extrabold text-slate-900 tabular-nums">R$ 79,90</div>
+            <div class="text-[10px] text-slate-500">/trimestre</div>
+          </div>
+        </button>
+
+        <button type="button" data-plan-option="annual" class="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 px-3.5 py-2.5 text-left transition cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span data-plan-radio="annual" class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-slate-300">
+              <span class="hidden h-2 w-2 rounded-full bg-indigo-600"></span>
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-900">Anual</span>
+                <span class="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white">Mais vantajoso</span>
+                <span id="planBadge_annual" class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">-25%</span>
+              </div>
+              <div id="planSub_annual" class="text-[11px] text-slate-500">equiv. R$ 22,49/mês • a cada 12 meses</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="planPrice_annual" class="text-sm font-extrabold text-slate-900 tabular-nums">R$ 269,90</div>
+            <div class="text-[10px] text-slate-500">/ano</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="mb-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 text-left text-xs text-slate-700 space-y-1">
+        <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5 mb-1.5">
+          <span id="paywallPlanLabel" class="font-bold text-slate-900">Plano Pro Mensal</span>
+          <span id="paywallPriceDisplay" class="text-sm font-extrabold text-indigo-700 tabular-nums">R$ 29,90/mês</span>
         </div>
         <div>✓ Taxas vigentes atualizadas (ML, Shopee, TikTok Shop e Shein)</div>
         <div>✓ Margens líquidas de 10% a 30% + Alerta de Degrau</div>
@@ -218,6 +277,9 @@
         </button>
         <button id="btnRecheckSub" type="button" class="w-full rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
           Já realizei o pagamento — atualizar acesso
+        </button>
+        <button id="btnPaywallContinueTrial" type="button" class="hidden w-full py-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline transition">
+          Continuar testando
         </button>
         <button id="btnPaywallLogout" type="button" class="w-full py-1.5 text-xs font-medium text-slate-400 hover:text-slate-700 transition">
           Sair da conta
@@ -251,6 +313,10 @@
           <span class="hidden md:inline">Degustação</span>
           <span id="trialCountdownText">05:00</span>
         </div>
+        <button id="btnTrialSubscribe" type="button" class="hidden items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 active:scale-[0.98] transition shadow-sm" title="Assinar agora e manter seus produtos salvos">
+          <i data-lucide="crown" class="h-3.5 w-3.5"></i>
+          <span>Assinar</span>
+        </button>
         <a id="btnHeaderAdmin" href="/admin" class="hidden items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition" title="Painel Administrativo">
           <i data-lucide="shield" class="h-3.5 w-3.5"></i>
           <span class="hidden sm:inline">Admin</span>
@@ -2016,6 +2082,144 @@
       let trialCleanupExecuted = false;
       let serverClockOffsetMs = 0;
 
+      let plansCatalog = {
+        monthly: {
+          key: 'monthly',
+          label: 'Mensal',
+          amount: 29.9,
+          reason: 'Assinatura PrecificaMkt Pro (Mensal)',
+          frequency: 1,
+          frequencyType: 'months'
+        },
+        quarterly: {
+          key: 'quarterly',
+          label: 'Trimestral',
+          amount: 79.9,
+          reason: 'Assinatura PrecificaMkt Pro (Trimestral)',
+          frequency: 3,
+          frequencyType: 'months'
+        },
+        annual: {
+          key: 'annual',
+          label: 'Anual',
+          amount: 269.9,
+          reason: 'Assinatura PrecificaMkt Pro (Anual)',
+          frequency: 12,
+          frequencyType: 'months'
+        }
+      };
+      let selectedPlanKey = 'monthly';
+
+      function hasActiveTrialNow(profile = currentProfile) {
+        if (!profile || profile.plan_type !== 'trial' || !profile.expires_at) return false;
+        const expiresMs = new Date(profile.expires_at).getTime();
+        return Number.isFinite(expiresMs) && expiresMs > getServerNowMs();
+      }
+
+      function formatPlanPeriodSuffix(planKey) {
+        if (planKey === 'quarterly') return '/trimestre';
+        if (planKey === 'annual') return '/ano';
+        return '/mês';
+      }
+
+      function selectPaywallPlan(planKey) {
+        if (!plansCatalog[planKey]) planKey = 'monthly';
+        selectedPlanKey = planKey;
+        const activePlan = plansCatalog[selectedPlanKey];
+
+        document.querySelectorAll('[data-plan-option]').forEach((btn) => {
+          const key = btn.getAttribute('data-plan-option');
+          const isSelected = key === selectedPlanKey;
+          btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+          btn.classList.toggle('border-2', isSelected);
+          btn.classList.toggle('border-indigo-600', isSelected);
+          btn.classList.toggle('bg-indigo-50/70', isSelected);
+          btn.classList.toggle('border', !isSelected);
+          btn.classList.toggle('border-slate-200', !isSelected);
+          btn.classList.toggle('bg-white', !isSelected);
+
+          const radio = btn.querySelector(`[data-plan-radio="${key}"]`);
+          if (radio) {
+            radio.classList.toggle('border-indigo-600', isSelected);
+            radio.classList.toggle('border-slate-300', !isSelected);
+            const dot = radio.firstElementChild;
+            if (dot) dot.classList.toggle('hidden', !isSelected);
+          }
+
+          const priceEl = document.getElementById(`planPrice_${key}`);
+          if (priceEl) {
+            priceEl.classList.toggle('text-indigo-700', isSelected);
+            priceEl.classList.toggle('text-slate-900', !isSelected);
+          }
+        });
+
+        const labelEl = document.getElementById('paywallPlanLabel');
+        const priceDisplayEl = document.getElementById('paywallPriceDisplay');
+        if (labelEl && activePlan) {
+          labelEl.textContent = `Plano Pro ${activePlan.label}`;
+        }
+        if (priceDisplayEl && activePlan) {
+          priceDisplayEl.textContent = fmtBRL(activePlan.amount) + formatPlanPeriodSuffix(selectedPlanKey);
+        }
+      }
+
+      function syncPaywallPlansUI(plansFromCfg, fallbackMonthlyAmount) {
+        if (plansFromCfg && typeof plansFromCfg === 'object') {
+          ['monthly', 'quarterly', 'annual'].forEach((key) => {
+            const incoming = plansFromCfg[key];
+            if (incoming && Number.isFinite(Number(incoming.amount)) && Number(incoming.amount) > 0) {
+              plansCatalog[key] = {
+                ...plansCatalog[key],
+                ...incoming,
+                key,
+                amount: Number(incoming.amount)
+              };
+            }
+          });
+        } else if (Number.isFinite(Number(fallbackMonthlyAmount)) && Number(fallbackMonthlyAmount) > 0) {
+          plansCatalog.monthly.amount = Number(fallbackMonthlyAmount);
+        }
+
+        const monthlyAmt = plansCatalog.monthly.amount;
+        const quarterlyAmt = plansCatalog.quarterly.amount;
+        const annualAmt = plansCatalog.annual.amount;
+
+        const mPrice = document.getElementById('planPrice_monthly');
+        const qPrice = document.getElementById('planPrice_quarterly');
+        const aPrice = document.getElementById('planPrice_annual');
+        if (mPrice) mPrice.textContent = fmtBRL(monthlyAmt);
+        if (qPrice) qPrice.textContent = fmtBRL(quarterlyAmt);
+        if (aPrice) aPrice.textContent = fmtBRL(annualAmt);
+
+        const qSub = document.getElementById('planSub_quarterly');
+        const aSub = document.getElementById('planSub_annual');
+        if (qSub) qSub.textContent = `equiv. ${fmtBRL(quarterlyAmt / 3)}/mês • a cada 3 meses`;
+        if (aSub) aSub.textContent = `equiv. ${fmtBRL(annualAmt / 12)}/mês • a cada 12 meses`;
+
+        const qBadge = document.getElementById('planBadge_quarterly');
+        const aBadge = document.getElementById('planBadge_annual');
+        if (qBadge && monthlyAmt > 0) {
+          const pctQ = Math.round((1 - quarterlyAmt / (monthlyAmt * 3)) * 100);
+          if (pctQ > 0) {
+            qBadge.textContent = `Economize ${pctQ}%`;
+            qBadge.classList.remove('hidden');
+          } else {
+            qBadge.classList.add('hidden');
+          }
+        }
+        if (aBadge && monthlyAmt > 0) {
+          const pctA = Math.round((1 - annualAmt / (monthlyAmt * 12)) * 100);
+          if (pctA > 0) {
+            aBadge.textContent = `-${pctA}%`;
+            aBadge.classList.remove('hidden');
+          } else {
+            aBadge.classList.add('hidden');
+          }
+        }
+
+        selectPaywallPlan(selectedPlanKey);
+      }
+
       function syncServerClock(serverIso) {
         if (!serverIso) return;
         const ms = Date.parse(serverIso);
@@ -2092,6 +2296,11 @@
           badge.classList.add('hidden');
           badge.classList.remove('inline-flex');
         }
+        const trialSubBtn = document.getElementById('btnTrialSubscribe');
+        if (trialSubBtn) {
+          trialSubBtn.classList.add('hidden');
+          trialSubBtn.classList.remove('inline-flex');
+        }
       }
 
       function updateAdminHeaderButton(profile) {
@@ -2132,20 +2341,35 @@
         } else if (view === 'paywall') {
           const titleEl = document.getElementById('paywallTitle');
           const infoEl = document.getElementById('paywallUserInfo');
+          const continueBtn = document.getElementById('btnPaywallContinueTrial');
+          const prof = options.profile || currentProfile;
+          const canContinueTrial = !options.trialExpired && hasActiveTrialNow(prof);
+
           if (options.trialExpired) {
             titleEl.textContent = 'Sua degustação de 5 minutos chegou ao fim!';
             infoEl.textContent =
               'Ficamos muito felizes que você chegou até aqui e conheceu o PrecificaMkt na prática! Ative sua assinatura agora para manter acesso contínuo à plataforma, preservar seus produtos salvos na nuvem e receber todos os futuros treinamentos e tutoriais de precificação para marketplaces.';
+          } else if (canContinueTrial) {
+            titleEl.textContent = 'Assine agora o PrecificaMkt Pro';
+            infoEl.textContent =
+              'Escolha seu plano abaixo e garanta acesso contínuo mantendo todos os produtos que você já salvou na degustação.';
           } else {
             titleEl.textContent = 'Ative sua assinatura PrecificaMkt';
-            const prof = options.profile || currentProfile;
             infoEl.textContent = prof
               ? `Conta: ${prof.email} • Status atual: ${prof.subscription_status}`
               : 'Sua conta está registrada, mas ainda não possui assinatura ativa.';
           }
+
+          if (continueBtn) {
+            continueBtn.classList.toggle('hidden', !canContinueTrial);
+          }
+
+          selectPaywallPlan(selectedPlanKey);
           payEl.classList.remove('hidden'); payEl.classList.add('flex');
           logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
-          stopTrialCountdown();
+          if (!canContinueTrial) {
+            stopTrialCountdown();
+          }
         } else {
           logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
         }
@@ -2191,6 +2415,12 @@
 
           badge.classList.remove('hidden');
           badge.classList.add('inline-flex');
+
+          const trialSubBtn = document.getElementById('btnTrialSubscribe');
+          if (trialSubBtn && profile && profile.plan_type === 'trial') {
+            trialSubBtn.classList.remove('hidden');
+            trialSubBtn.classList.add('inline-flex');
+          }
 
           if (totalSec <= 60) {
             badge.classList.remove('border-amber-200', 'bg-amber-50', 'text-amber-800');
@@ -2386,10 +2616,7 @@
           }
 
           syncServerClock(cfg.serverNow);
-
-          if (cfg.planAmount) {
-            document.getElementById('paywallPriceDisplay').textContent = fmtBRL(cfg.planAmount) + '/mês';
-          }
+          syncPaywallPlansUI(cfg.plans, cfg.planAmount);
 
           sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
             auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
@@ -2560,6 +2787,35 @@
             }
           });
 
+          document.querySelectorAll('[data-plan-option]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const planKey = btn.getAttribute('data-plan-option');
+              selectPaywallPlan(planKey);
+            });
+          });
+
+          const btnTrialSubscribe = document.getElementById('btnTrialSubscribe');
+          if (btnTrialSubscribe) {
+            btnTrialSubscribe.addEventListener('click', () => {
+              if (hasActiveTrialNow(currentProfile)) {
+                setOverlayState('paywall', { trialExpired: false, profile: currentProfile });
+              } else if (currentProfile && currentProfile.plan_type === 'trial') {
+                handleTrialExpiration(currentProfile);
+              }
+            });
+          }
+
+          const btnPaywallContinueTrial = document.getElementById('btnPaywallContinueTrial');
+          if (btnPaywallContinueTrial) {
+            btnPaywallContinueTrial.addEventListener('click', () => {
+              if (hasActiveTrialNow(currentProfile)) {
+                setOverlayState('app');
+              } else {
+                handleTrialExpiration(currentProfile);
+              }
+            });
+          }
+
           document.getElementById('btnStartSubscription').addEventListener('click', async () => {
             const pErr = document.getElementById('paywallErrorMsg');
             pErr.classList.add('hidden');
@@ -2567,13 +2823,18 @@
             const token = sData && sData.session && sData.session.access_token;
             if (!token) return setOverlayState('auth');
 
+            const planToSend = plansCatalog[selectedPlanKey] ? selectedPlanKey : 'monthly';
             const btn = document.getElementById('btnStartSubscription');
             btn.disabled = true;
             btn.textContent = 'Gerando checkout Mercado Pago...';
             try {
               const resp = await fetch('/api/create-subscription', {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ plan: planToSend })
               });
               const json = await resp.json();
               if (!resp.ok || !json.init_point) {
