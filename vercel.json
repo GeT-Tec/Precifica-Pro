@@ -3,7 +3,9 @@
   "outputDirectory": "public",
   "rewrites": [
     { "source": "/confirm", "destination": "/confirm.html" },
-    { "source": "/admin", "destination": "/admin.html" }
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/comecar", "destination": "/comecar.html" },
+    { "source": "/termos", "destination": "/termos.html" }
   ],
   "headers": [
     {
