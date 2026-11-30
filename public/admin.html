@@ -44,6 +44,63 @@
     <span id="adminToastText">Ação concluída</span>
   </div>
 
+  <!-- Modal de Confirmacao Dupla para Cancelamento & Estorno -->
+  <div id="adminRefundModalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+            <i data-lucide="shield-alert" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Autorizar Cancelamento &amp; Estorno</h3>
+            <p class="text-[11px] text-slate-500">Ação financeira executada via servidor no Mercado Pago e banco de dados.</p>
+          </div>
+        </div>
+        <button id="btnCloseAdminRefundModal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition" aria-label="Fechar">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <div id="adminRefundSummary" class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-1.5"></div>
+
+      <div class="mt-4 space-y-2.5">
+        <label id="adminRefundOptionFullLabel" class="flex items-start gap-2.5 rounded-xl border border-slate-200 p-3 cursor-pointer hover:border-rose-300 transition">
+          <input id="adminRefundOptFull" type="radio" name="adminRefundMode" value="full" class="mt-0.5 text-rose-600 focus:ring-rose-500" />
+          <div class="text-xs">
+            <div class="font-bold text-slate-900">Cancelar assinatura + Emitir estorno no Mercado Pago</div>
+            <div id="adminRefundOptFullSub" class="text-[11px] text-slate-500">Cancela/revoga a assinatura e solicita o estorno do pagamento ao Mercado Pago.</div>
+          </div>
+        </label>
+        <label class="flex items-start gap-2.5 rounded-xl border border-slate-200 p-3 cursor-pointer hover:border-indigo-300 transition">
+          <input id="adminRefundOptCancelOnly" type="radio" name="adminRefundMode" value="cancel_only" class="mt-0.5 text-indigo-600 focus:ring-indigo-500" />
+          <div class="text-xs">
+            <div class="font-bold text-slate-900">Cancelar apenas a assinatura (sem estorno financeiro)</div>
+            <div class="text-[11px] text-slate-500">Cancela a recorrência no Mercado Pago (se houver) e revoga o acesso imediatamente, sem devolver valores.</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="mt-4 rounded-xl border border-rose-200 bg-rose-50/70 p-3">
+        <label class="flex items-start gap-2.5 cursor-pointer text-xs text-rose-900">
+          <input id="adminRefundConfirmCheck" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-rose-300 text-rose-600 focus:ring-rose-500" />
+          <span>Confirmo que revisei o histórico deste atendimento e autorizo esta ação irreversível.</span>
+        </label>
+      </div>
+
+      <p id="adminRefundError" class="hidden mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
+
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button id="btnCancelAdminRefundModal" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+          Voltar
+        </button>
+        <button id="btnConfirmAdminRefund" type="button" disabled class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-45 disabled:cursor-not-allowed transition shadow-sm">
+          Confirmar autorização
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Conteudo Principal do Painel (oculto ate passar na guarda) -->
   <div id="adminApp" style="display:none;" class="min-h-screen flex flex-col">
     <!-- Header -->
@@ -99,6 +156,13 @@
       let currentUid = null;
       let currentAdminProfile = null;
       let allUsers = [];
+      let allTickets = [];
+      let ticketsLoadError = null;
+      let selectedTicketId = null;
+      let ticketMessages = [];
+      let ticketStatusFilter = 'open';
+      let ticketCategoryFilter = 'all';
+      let refundModalContext = null;
       let searchTerm = '';
       let statusFilter = 'all';
       const revealedCpfs = new Set();
@@ -569,23 +633,479 @@
         if (typeof lucide !== 'undefined') lucide.createIcons();
       }
 
+      const TICKET_CATEGORY_META = {
+        cancelamento: { label: 'Cancelamento', classes: 'border-rose-200 bg-rose-50 text-rose-700' },
+        duvida:       { label: 'Dúvida',       classes: 'border-sky-200 bg-sky-50 text-sky-700' },
+        sugestao:     { label: 'Sugestão',     classes: 'border-violet-200 bg-violet-50 text-violet-700' },
+        outro:        { label: 'Outro',        classes: 'border-slate-200 bg-slate-100 text-slate-700' }
+      };
+
+      const TICKET_STATUS_META = {
+        aberto:              { label: 'Aberto',                classes: 'border-amber-200 bg-amber-50 text-amber-800' },
+        em_atendimento:      { label: 'Em atendimento',        classes: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
+        retido:              { label: 'Retido',                classes: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
+        cancelado_estornado: { label: 'Cancelado / Estornado', classes: 'border-rose-200 bg-rose-50 text-rose-700' },
+        encerrado:           { label: 'Encerrado',             classes: 'border-slate-200 bg-slate-100 text-slate-600' }
+      };
+
+      function getSevenDaysBadgeHtml(within7) {
+        if (within7) {
+          return '<span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">Dentro dos 7 dias</span>';
+        }
+        return '<span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">Fora do prazo de 7 dias</span>';
+      }
+
+      function describeMpOrigin(user) {
+        const ref = user && user.mp_preapproval_id ? String(user.mp_preapproval_id).trim() : '';
+        if (!ref) return { hasMp: false, label: 'Sem vínculo Mercado Pago' };
+        if (ref.startsWith('pay_')) return { hasMp: true, label: `Pix / Checkout Pro (${ref})` };
+        return { hasMp: true, label: `Assinatura Recorrente (${ref})` };
+      }
+
+      function getFilteredTickets() {
+        return allTickets.filter(t => {
+          if (ticketStatusFilter === 'open' && t.status !== 'aberto' && t.status !== 'em_atendimento') return false;
+          if (ticketStatusFilter !== 'open' && ticketStatusFilter !== 'all' && t.status !== ticketStatusFilter) return false;
+          if (ticketCategoryFilter !== 'all' && t.category !== ticketCategoryFilter) return false;
+          return true;
+        });
+      }
+
+      async function loadTicketMessages(ticketId) {
+        if (!ticketId) {
+          ticketMessages = [];
+          return;
+        }
+        const { data, error } = await sb
+          .from('ticket_messages')
+          .select('id,ticket_id,sender_id,sender_role,message,created_at')
+          .eq('ticket_id', ticketId)
+          .order('created_at', { ascending: true });
+
+        if (error) {
+          showToast(error.message || 'Erro ao carregar mensagens.', true);
+          ticketMessages = [];
+          return;
+        }
+        ticketMessages = Array.isArray(data) ? data : [];
+      }
+
+      async function loadTickets(preferTicketId = null) {
+        const { data, error } = await sb
+          .from('support_tickets')
+          .select('id,user_id,category,reason,status,within_7_days,resolved_by,resolved_at,created_at,updated_at')
+          .order('updated_at', { ascending: false });
+
+        if (error) {
+          ticketsLoadError = error.message || 'Não foi possível carregar os chamados de suporte.';
+          allTickets = [];
+          if (activeTabId === 'support') renderTabs();
+          return;
+        }
+
+        ticketsLoadError = null;
+        allTickets = Array.isArray(data) ? data : [];
+        const filtered = getFilteredTickets();
+        if (preferTicketId && allTickets.some(t => t.id === preferTicketId)) {
+          selectedTicketId = preferTicketId;
+        } else if (!selectedTicketId || !filtered.some(t => t.id === selectedTicketId)) {
+          selectedTicketId = filtered[0] ? filtered[0].id : (allTickets[0] ? allTickets[0].id : null);
+        }
+
+        if (selectedTicketId) {
+          await loadTicketMessages(selectedTicketId);
+        } else {
+          ticketMessages = [];
+        }
+        renderTabs();
+      }
+
+      async function updateTicketStatus(ticketId, nextStatus, confirmMsg) {
+        if (!window.confirm(confirmMsg)) return;
+        const { error } = await sb
+          .from('support_tickets')
+          .update({ status: nextStatus })
+          .eq('id', ticketId);
+
+        if (error) {
+          showToast(error.message || 'Erro ao atualizar status do chamado.', true);
+          return;
+        }
+        showToast(nextStatus === 'retido' ? 'Solicitação marcada como Retida.' : 'Atendimento encerrado.');
+        await loadTickets(ticketId);
+      }
+
+      function openAdminRefundModal(ticket, targetUser) {
+        const overlay = document.getElementById('adminRefundModalOverlay');
+        const summaryEl = document.getElementById('adminRefundSummary');
+        const optFull = document.getElementById('adminRefundOptFull');
+        const optFullLabel = document.getElementById('adminRefundOptionFullLabel');
+        const optFullSub = document.getElementById('adminRefundOptFullSub');
+        const optCancelOnly = document.getElementById('adminRefundOptCancelOnly');
+        const confirmChk = document.getElementById('adminRefundConfirmCheck');
+        const confirmBtn = document.getElementById('btnConfirmAdminRefund');
+        const errEl = document.getElementById('adminRefundError');
+
+        refundModalContext = { ticket, targetUser };
+        const mpInfo = describeMpOrigin(targetUser);
+        const planLabel = PLAN_LABELS[(targetUser && targetUser.plan_type) || 'none'] || (targetUser && targetUser.plan_type) || 'Sem plano';
+
+        summaryEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-900">${escapeHtml((targetUser && targetUser.full_name) || 'Cliente')}</div>
+              <div class="text-slate-600">${escapeHtml((targetUser && targetUser.email) || ticket.user_id)}</div>
+            </div>
+            ${getSevenDaysBadgeHtml(Boolean(ticket.within_7_days))}
+          </div>
+          <div class="pt-1 border-t border-slate-200 text-[11px] text-slate-600 space-y-0.5">
+            <div><strong>Plano atual:</strong> ${escapeHtml(planLabel)} (${escapeHtml((targetUser && targetUser.subscription_status) || '—')})</div>
+            <div><strong>Origem Mercado Pago:</strong> ${escapeHtml(mpInfo.label)}</div>
+          </div>
+        `;
+
+        errEl.classList.add('hidden');
+        confirmChk.checked = false;
+        confirmBtn.disabled = true;
+
+        if (mpInfo.hasMp) {
+          optFull.disabled = false;
+          optFullLabel.classList.remove('opacity-50', 'cursor-not-allowed');
+          optFullSub.textContent = 'Cancela/revoga a assinatura e solicita o estorno do pagamento ao Mercado Pago.';
+          optFull.checked = Boolean(ticket.within_7_days);
+          optCancelOnly.checked = !ticket.within_7_days;
+        } else {
+          optFull.disabled = true;
+          optFull.checked = false;
+          optCancelOnly.checked = true;
+          optFullLabel.classList.add('opacity-50', 'cursor-not-allowed');
+          optFullSub.textContent = 'Indisponível: este usuário não possui pagamento ou assinatura do Mercado Pago vinculada.';
+        }
+
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      function closeAdminRefundModal() {
+        const overlay = document.getElementById('adminRefundModalOverlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        refundModalContext = null;
+      }
+
+      function renderSupportTab(container) {
+        if (ticketsLoadError) {
+          container.innerHTML = `
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-xs text-amber-900 space-y-2">
+              <div class="font-bold text-sm">Tabela de suporte ainda não disponível</div>
+              <p>${escapeHtml(ticketsLoadError)}</p>
+              <p class="text-[11px] text-amber-800">Certifique-se de que a migration <code>005_support_tickets_and_refunds.sql</code> foi aplicada no Supabase.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const counts = {
+          abertos: allTickets.filter(t => t.status === 'aberto').length,
+          atendimento: allTickets.filter(t => t.status === 'em_atendimento').length,
+          cancelPendentes: allTickets.filter(t => t.category === 'cancelamento' && (t.status === 'aberto' || t.status === 'em_atendimento')).length,
+          retidos: allTickets.filter(t => t.status === 'retido').length,
+          estornados: allTickets.filter(t => t.status === 'cancelado_estornado').length
+        };
+
+        const cards = [
+          { title: 'Abertos', value: counts.abertos, icon: 'inbox', color: 'text-amber-700', bg: 'bg-amber-100 text-amber-700' },
+          { title: 'Em atendimento', value: counts.atendimento, icon: 'message-square', color: 'text-indigo-700', bg: 'bg-indigo-100 text-indigo-700' },
+          { title: 'Cancelamentos pendentes', value: counts.cancelPendentes, icon: 'alert-triangle', color: 'text-rose-700', bg: 'bg-rose-100 text-rose-700' },
+          { title: 'Retidos', value: counts.retidos, icon: 'heart-handshake', color: 'text-emerald-700', bg: 'bg-emerald-100 text-emerald-700' },
+          { title: 'Cancelados / Estornados', value: counts.estornados, icon: 'rotate-ccw', color: 'text-slate-700', bg: 'bg-slate-200 text-slate-700' }
+        ];
+
+        const filtered = getFilteredTickets();
+        const activeTicket = allTickets.find(t => t.id === selectedTicketId) || null;
+        const activeUser = activeTicket ? allUsers.find(u => u.id === activeTicket.user_id) : null;
+
+        const listHtml = !filtered.length
+          ? '<div class="p-6 text-center text-xs text-slate-500">Nenhuma solicitação encontrada com estes filtros.</div>'
+          : filtered.map(t => {
+              const u = allUsers.find(x => x.id === t.user_id);
+              const catMeta = TICKET_CATEGORY_META[t.category] || TICKET_CATEGORY_META.outro;
+              const stMeta = TICKET_STATUS_META[t.status] || TICKET_STATUS_META.aberto;
+              const isSelected = t.id === selectedTicketId;
+              return `
+                <button type="button" data-admin-ticket-id="${escapeHtml(t.id)}" class="w-full text-left rounded-xl border p-3.5 transition ${isSelected ? 'border-indigo-500 bg-indigo-50/60 shadow-sm' : 'border-slate-200 bg-white hover:border-indigo-300'}">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${catMeta.classes}">${escapeHtml(catMeta.label)}</span>
+                    <span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${stMeta.classes}">${escapeHtml(stMeta.label)}</span>
+                  </div>
+                  <div class="mt-2 text-xs font-bold text-slate-900 truncate">${escapeHtml((u && u.full_name) || (u && u.email) || t.user_id)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml((u && u.email) || '')}</div>
+                  <p class="mt-1.5 line-clamp-2 text-xs text-slate-700">${escapeHtml(t.reason)}</p>
+                  <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    ${getSevenDaysBadgeHtml(Boolean(t.within_7_days))}
+                    <span class="text-[10px] text-slate-400">${escapeHtml(formatRelativeTime(t.updated_at || t.created_at))}</span>
+                  </div>
+                </button>
+              `;
+            }).join('');
+
+        let detailHtml = `
+          <div class="flex h-full min-h-[360px] flex-col items-center justify-center p-8 text-center text-xs text-slate-500">
+            <i data-lucide="message-square-text" class="mb-2 h-9 w-9 text-slate-300"></i>
+            <p class="font-bold text-slate-700">Selecione uma solicitação à esquerda</p>
+            <p class="mt-1 text-[11px] text-slate-400">Visualize o histórico, responda ao cliente ou autorize cancelamento/estorno.</p>
+          </div>
+        `;
+
+        if (activeTicket) {
+          const catMeta = TICKET_CATEGORY_META[activeTicket.category] || TICKET_CATEGORY_META.outro;
+          const stMeta = TICKET_STATUS_META[activeTicket.status] || TICKET_STATUS_META.aberto;
+          const mpInfo = describeMpOrigin(activeUser);
+          const planLabel = PLAN_LABELS[(activeUser && activeUser.plan_type) || 'none'] || (activeUser && activeUser.plan_type) || 'Sem plano';
+          const isOpen = activeTicket.status === 'aberto' || activeTicket.status === 'em_atendimento';
+          const canAuthorizeRefund = !(activeUser && activeUser.is_master) && activeTicket.status !== 'cancelado_estornado';
+
+          const msgsHtml = !ticketMessages.length
+            ? '<div class="py-6 text-center text-xs text-slate-400">Nenhuma mensagem trocada ainda.</div>'
+            : ticketMessages.map(m => {
+                const isAdminMsg = m.sender_role === 'admin';
+                return `
+                  <div class="flex ${isAdminMsg ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${isAdminMsg ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-100 text-slate-800'}">
+                      <div class="mb-1 flex items-center justify-between gap-3 text-[10px] font-bold ${isAdminMsg ? 'text-indigo-100' : 'text-slate-500'}">
+                        <span>${isAdminMsg ? 'Gestor / Suporte' : escapeHtml((activeUser && activeUser.full_name) || 'Cliente')}</span>
+                        <span>${escapeHtml(formatFullDate(m.created_at))}</span>
+                      </div>
+                      <div class="whitespace-pre-wrap break-words">${escapeHtml(m.message)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+
+          detailHtml = `
+            <div class="border-b border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${catMeta.classes}">${escapeHtml(catMeta.label)}</span>
+                    <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${stMeta.classes}">${escapeHtml(stMeta.label)}</span>
+                    ${getSevenDaysBadgeHtml(Boolean(activeTicket.within_7_days))}
+                  </div>
+                  <h4 class="mt-2 text-sm font-extrabold text-slate-900">${escapeHtml((activeUser && activeUser.full_name) || 'Cliente sem nome')}</h4>
+                  <p class="text-xs text-slate-600">${escapeHtml((activeUser && activeUser.email) || activeTicket.user_id)} • ${escapeHtml((activeUser && activeUser.phone) || 'Sem telefone')}</p>
+                </div>
+                <div class="text-right text-[11px] text-slate-500 space-y-0.5">
+                  <div><strong>Plano:</strong> ${escapeHtml(planLabel)} (${escapeHtml((activeUser && activeUser.subscription_status) || '—')})</div>
+                  <div><strong>Pagamento:</strong> ${escapeHtml(mpInfo.label)}</div>
+                  <div><strong>Aberto em:</strong> ${escapeHtml(formatFullDate(activeTicket.created_at))}</div>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Motivo registrado</div>
+                <div class="whitespace-pre-wrap break-words">${escapeHtml(activeTicket.reason)}</div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                ${isOpen ? `
+                  <button id="btnMarkTicketRetained" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition">
+                    <i data-lucide="heart-handshake" class="h-3.5 w-3.5"></i>
+                    <span>Marcar como Retido</span>
+                  </button>
+                  <button id="btnMarkTicketClosed" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    <i data-lucide="check" class="h-3.5 w-3.5"></i>
+                    <span>Encerrar atendimento</span>
+                  </button>
+                ` : ''}
+                ${canAuthorizeRefund ? `
+                  <button id="btnOpenAdminRefundModal" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700 transition shadow-sm">
+                    <i data-lucide="shield-alert" class="h-3.5 w-3.5"></i>
+                    <span>Autorizar Cancelamento &amp; Estorno</span>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div id="adminTicketMessagesBox" class="flex-1 overflow-y-auto p-4 space-y-2.5 max-h-[340px] bg-white">
+              ${msgsHtml}
+            </div>
+
+            <form id="adminTicketReplyForm" class="border-t border-slate-200 p-3 flex items-end gap-2 bg-slate-50/50">
+              <textarea id="adminTicketReplyInput" rows="2" maxlength="4000" required placeholder="Responder ao cliente pelo canal interno..." class="flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"></textarea>
+              <button id="btnSendAdminReply" type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 transition shrink-0">
+                <i data-lucide="send" class="h-3.5 w-3.5"></i>
+                <span>Responder</span>
+              </button>
+            </form>
+          `;
+        }
+
+        container.innerHTML = `
+          <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            ${cards.map(c => `
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-slate-500">${c.title}</span>
+                  <span class="flex h-7 w-7 items-center justify-center rounded-lg ${c.bg}">
+                    <i data-lucide="${c.icon}" class="h-3.5 w-3.5"></i>
+                  </span>
+                </div>
+                <div class="mt-2 text-2xl font-extrabold tabular-nums ${c.color}">${c.value}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="adminTicketStatusFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+                  <option value="open" ${ticketStatusFilter === 'open' ? 'selected' : ''}>Abertos / Em atendimento</option>
+                  <option value="all" ${ticketStatusFilter === 'all' ? 'selected' : ''}>Todos os status</option>
+                  <option value="retido" ${ticketStatusFilter === 'retido' ? 'selected' : ''}>Retidos</option>
+                  <option value="cancelado_estornado" ${ticketStatusFilter === 'cancelado_estornado' ? 'selected' : ''}>Cancelados / Estornados</option>
+                  <option value="encerrado" ${ticketStatusFilter === 'encerrado' ? 'selected' : ''}>Encerrados</option>
+                </select>
+                <select id="adminTicketCategoryFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+                  <option value="all" ${ticketCategoryFilter === 'all' ? 'selected' : ''}>Todas categorias</option>
+                  <option value="cancelamento" ${ticketCategoryFilter === 'cancelamento' ? 'selected' : ''}>Cancelamento</option>
+                  <option value="duvida" ${ticketCategoryFilter === 'duvida' ? 'selected' : ''}>Dúvida</option>
+                  <option value="sugestao" ${ticketCategoryFilter === 'sugestao' ? 'selected' : ''}>Sugestão</option>
+                  <option value="outro" ${ticketCategoryFilter === 'outro' ? 'selected' : ''}>Outro</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-500 tabular-nums">${filtered.length} de ${allTickets.length} solicitações</span>
+                <button id="btnRefreshTickets" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition shadow-sm">
+                  <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+                  <span>Atualizar</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+              <div id="adminTicketsListCol" class="border-b lg:border-b-0 lg:border-r border-slate-200 lg:col-span-5 p-3 space-y-2 max-h-[560px] overflow-y-auto bg-slate-50/40">
+                ${listHtml}
+              </div>
+              <div class="lg:col-span-7 flex flex-col">
+                ${detailHtml}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('adminTicketStatusFilter').addEventListener('change', async e => {
+          ticketStatusFilter = e.target.value;
+          const nextList = getFilteredTickets();
+          if (!nextList.some(t => t.id === selectedTicketId)) {
+            selectedTicketId = nextList[0] ? nextList[0].id : null;
+            await loadTicketMessages(selectedTicketId);
+          }
+          renderTabs();
+        });
+
+        document.getElementById('adminTicketCategoryFilter').addEventListener('change', async e => {
+          ticketCategoryFilter = e.target.value;
+          const nextList = getFilteredTickets();
+          if (!nextList.some(t => t.id === selectedTicketId)) {
+            selectedTicketId = nextList[0] ? nextList[0].id : null;
+            await loadTicketMessages(selectedTicketId);
+          }
+          renderTabs();
+        });
+
+        document.getElementById('btnRefreshTickets').addEventListener('click', async () => {
+          await loadTickets(selectedTicketId);
+          showToast('Lista de atendimentos atualizada.');
+        });
+
+        document.getElementById('adminTicketsListCol').addEventListener('click', async e => {
+          const btn = e.target.closest('[data-admin-ticket-id]');
+          if (!btn) return;
+          selectedTicketId = btn.getAttribute('data-admin-ticket-id');
+          await loadTicketMessages(selectedTicketId);
+          renderTabs();
+        });
+
+        const msgBox = document.getElementById('adminTicketMessagesBox');
+        if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+
+        const btnRetained = document.getElementById('btnMarkTicketRetained');
+        if (btnRetained && activeTicket) {
+          btnRetained.addEventListener('click', () =>
+            updateTicketStatus(activeTicket.id, 'retido', 'Marcar esta solicitação como Retida (cliente manteve a assinatura)?')
+          );
+        }
+
+        const btnClosed = document.getElementById('btnMarkTicketClosed');
+        if (btnClosed && activeTicket) {
+          btnClosed.addEventListener('click', () =>
+            updateTicketStatus(activeTicket.id, 'encerrado', 'Encerrar este atendimento?')
+          );
+        }
+
+        const btnOpenRefund = document.getElementById('btnOpenAdminRefundModal');
+        if (btnOpenRefund && activeTicket) {
+          btnOpenRefund.addEventListener('click', () => openAdminRefundModal(activeTicket, activeUser));
+        }
+
+        const replyForm = document.getElementById('adminTicketReplyForm');
+        if (replyForm && activeTicket) {
+          replyForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const inputEl = document.getElementById('adminTicketReplyInput');
+            const sendBtn = document.getElementById('btnSendAdminReply');
+            const msg = inputEl.value.trim();
+            if (!msg) return;
+
+            sendBtn.disabled = true;
+            try {
+              const { error } = await sb
+                .from('ticket_messages')
+                .insert({
+                  ticket_id: activeTicket.id,
+                  sender_id: currentUid,
+                  sender_role: 'admin',
+                  message: msg
+                });
+              if (error) throw error;
+              inputEl.value = '';
+              showToast('Resposta enviada ao cliente.');
+              await loadTickets(activeTicket.id);
+            } catch (err) {
+              showToast(err.message || 'Erro ao enviar resposta.', true);
+            } finally {
+              sendBtn.disabled = false;
+            }
+          });
+        }
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
       const TABS = [
-        { id: 'users', label: 'Usuários', icon: 'users', render: renderUsersTab }
+        { id: 'users', label: 'Usuários', icon: 'users', render: renderUsersTab },
+        { id: 'support', label: 'Atendimento & Cancelamentos', icon: 'message-square-text', render: renderSupportTab }
       ];
 
       function renderTabs() {
         const navEl = document.getElementById('tabsNav');
         const contentEl = document.getElementById('tabContent');
+        const openTicketsCount = allTickets.filter(t => t.status === 'aberto' || t.status === 'em_atendimento').length;
 
         navEl.innerHTML = TABS.map(tab => {
           const isActive = tab.id === activeTabId;
           const cls = isActive
             ? 'bg-slate-900 text-white shadow-sm'
             : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900';
+          const badgeHtml = tab.id === 'support' && openTicketsCount > 0
+            ? `<span class="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${isActive ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-700'}">${openTicketsCount}</span>`
+            : '';
           return `
             <button type="button" role="tab" data-tab-id="${tab.id}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${cls}">
               <i data-lucide="${tab.icon}" class="h-3.5 w-3.5"></i>
               <span>${escapeHtml(tab.label)}</span>
+              ${badgeHtml}
             </button>
           `;
         }).join('');
@@ -607,7 +1127,7 @@
       async function loadUsers() {
         const { data, error } = await sb
           .from('user_profiles')
-          .select('id,email,full_name,phone,cpf,role,is_master,subscription_status,plan_type,expires_at,trial_started_at,access_exempt,terms_accepted_at,terms_version,created_at')
+          .select('id,email,full_name,phone,cpf,role,is_master,subscription_status,plan_type,mp_preapproval_id,expires_at,trial_started_at,access_exempt,terms_accepted_at,terms_version,subscription_updated_at,created_at')
           .order('created_at', { ascending: false });
 
         if (error) {
@@ -617,6 +1137,65 @@
         allUsers = Array.isArray(data) ? data : [];
         renderTabs();
       }
+
+      // Bindings do modal de confirmacao dupla de cancelamento & estorno
+      document.getElementById('btnCloseAdminRefundModal').addEventListener('click', closeAdminRefundModal);
+      document.getElementById('btnCancelAdminRefundModal').addEventListener('click', closeAdminRefundModal);
+      document.getElementById('adminRefundModalOverlay').addEventListener('click', e => {
+        if (e.target && e.target.id === 'adminRefundModalOverlay') closeAdminRefundModal();
+      });
+      document.getElementById('adminRefundConfirmCheck').addEventListener('change', e => {
+        document.getElementById('btnConfirmAdminRefund').disabled = !e.target.checked;
+      });
+      document.getElementById('btnConfirmAdminRefund').addEventListener('click', async () => {
+        if (!refundModalContext || !refundModalContext.ticket) return;
+        const confirmBtn = document.getElementById('btnConfirmAdminRefund');
+        const errEl = document.getElementById('adminRefundError');
+        const optFull = document.getElementById('adminRefundOptFull');
+        const issueRefund = Boolean(optFull && !optFull.disabled && optFull.checked);
+        const ticket = refundModalContext.ticket;
+
+        errEl.classList.add('hidden');
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Processando...';
+
+        try {
+          const { data: sessData } = await sb.auth.getSession();
+          const token = sessData && sessData.session && sessData.session.access_token;
+          if (!token) throw new Error('Sessão administrativa expirada.');
+
+          const resp = await fetch('/api/admin-refund', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              userId: ticket.user_id,
+              ticketId: ticket.id,
+              issueRefund
+            })
+          });
+          const json = await resp.json();
+          if (!resp.ok || !json.ok) {
+            throw new Error(json.error || 'Falha ao processar cancelamento/estorno.');
+          }
+
+          const msg = json.mpRefunded
+            ? `Cancelamento e estorno concluídos${json.refundId ? ` (ID ${json.refundId})` : ''}.`
+            : (json.refundNote || 'Assinatura cancelada e acesso revogado.');
+          closeAdminRefundModal();
+          showToast(msg);
+          await loadUsers();
+          await loadTickets(ticket.id);
+        } catch (err) {
+          errEl.textContent = err.message || 'Erro ao executar autorização.';
+          errEl.classList.remove('hidden');
+          confirmBtn.disabled = !document.getElementById('adminRefundConfirmCheck').checked;
+        } finally {
+          confirmBtn.textContent = 'Confirmar autorização';
+        }
+      });
 
       // Guarda fail-closed
       try {
@@ -675,6 +1254,7 @@
         loaderEl.style.display = 'none';
         appEl.style.display = 'flex';
         await loadUsers();
+        await loadTickets();
       } catch (err) {
         console.error('Admin guard error:', err);
         window.location.replace('/');

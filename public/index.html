@@ -194,6 +194,97 @@
     </div>
   </div>
 
+  <!-- Modal Central de Suporte Interna -->
+  <div id="supportModalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <i data-lucide="life-buoy" class="h-5 w-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="truncate text-sm font-extrabold text-slate-900">Central de Suporte — PrecificaMkt</h3>
+            <p class="truncate text-[11px] text-slate-500">Tire dúvidas, envie sugestões ou solicite atendimento sobre sua assinatura.</p>
+          </div>
+        </div>
+        <button id="btnCloseSupportModal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition" aria-label="Fechar suporte">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-2.5">
+        <button id="supportTabList" type="button" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition">
+          Minhas solicitações
+        </button>
+        <button id="supportTabNew" type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+          Abrir solicitação
+        </button>
+      </div>
+
+      <!-- View 1: Lista + Conversa -->
+      <div id="supportListView" class="grid flex-1 min-h-0 grid-cols-1 md:grid-cols-12 overflow-hidden">
+        <div class="border-b md:border-b-0 md:border-r border-slate-200 md:col-span-5 overflow-y-auto p-3 space-y-2 bg-slate-50/40 max-h-52 md:max-h-none">
+          <div id="supportTicketsList" class="space-y-2"></div>
+        </div>
+        <div id="supportThreadPanel" class="md:col-span-7 flex flex-col min-h-[280px] overflow-hidden bg-white">
+          <div id="supportThreadEmpty" class="flex flex-1 flex-col items-center justify-center p-6 text-center text-xs text-slate-500">
+            <i data-lucide="message-circle" class="mb-2 h-8 w-8 text-slate-300"></i>
+            <p class="font-semibold text-slate-700">Selecione uma solicitação ao lado</p>
+            <p class="mt-1 text-[11px] text-slate-400">Ou clique em "Abrir solicitação" para falar com nossa equipe.</p>
+          </div>
+          <div id="supportThreadContent" class="hidden flex-1 flex-col min-h-0">
+            <div id="supportThreadHeader" class="border-b border-slate-100 px-4 py-3 bg-slate-50/50"></div>
+            <div id="supportMessagesList" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+            <div id="supportClosedNotice" class="hidden border-t border-slate-200 bg-slate-50 px-4 py-3 text-[11px] font-medium text-slate-600"></div>
+            <form id="supportReplyForm" class="border-t border-slate-200 p-3 flex items-end gap-2 bg-white">
+              <textarea id="supportReplyInput" rows="2" maxlength="4000" required placeholder="Escreva sua mensagem para o suporte..." class="flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"></textarea>
+              <button id="btnSendSupportReply" type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 transition shrink-0">
+                <i data-lucide="send" class="h-3.5 w-3.5"></i>
+                <span>Enviar</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 2: Nova Solicitacao -->
+      <div id="supportNewView" class="hidden flex-1 overflow-y-auto p-5">
+        <form id="supportNewForm" class="space-y-4 max-w-xl mx-auto">
+          <div>
+            <label for="supportCategorySelect" class="mb-1 block text-xs font-bold text-slate-700">Tipo de solicitação</label>
+            <select id="supportCategorySelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+              <option value="duvida">Dúvida sobre uso ou plano</option>
+              <option value="sugestao">Sugestão de melhoria</option>
+              <option value="outro">Outro assunto</option>
+              <option value="cancelamento">Solicitar cancelamento / estorno</option>
+            </select>
+          </div>
+
+          <div id="supportCancelNotice" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 leading-relaxed">
+            <strong>Como funciona o cancelamento:</strong> seu pedido será registrado e analisado diretamente pelo gestor responsável nesta central interna (incluindo verificação do prazo de 7 dias). O cancelamento ou estorno não é processado automaticamente aqui — você acompanhará toda a conversa e a confirmação por este painel.
+          </div>
+
+          <div>
+            <label for="supportReasonInput" class="mb-1 block text-xs font-bold text-slate-700">Descreva o motivo ou sua mensagem</label>
+            <textarea id="supportReasonInput" rows="4" maxlength="2000" required placeholder="Conte com detalhes como podemos ajudar..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs focus:border-indigo-500 focus:outline-none"></textarea>
+            <p class="mt-1 text-[11px] text-slate-400">Para solicitações de cancelamento, descreva o motivo com pelo menos 10 caracteres.</p>
+          </div>
+
+          <p id="supportNewError" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
+
+          <div class="flex items-center justify-end gap-2">
+            <button id="btnCancelNewTicket" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+              Voltar
+            </button>
+            <button id="btnCreateSupportTicket" type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition shadow-sm">
+              Enviar solicitação
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Paywall Overlay (Assinatura Mercado Pago) -->
   <div id="paywallOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl text-center my-auto">
@@ -284,6 +375,9 @@
         <button id="btnPaywallContinueTrial" type="button" class="hidden w-full py-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline transition">
           Continuar testando
         </button>
+        <button id="btnPaywallSupport" type="button" class="w-full py-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline transition">
+          Precisa de ajuda? Fale com o suporte
+        </button>
         <button id="btnPaywallLogout" type="button" class="w-full py-1.5 text-xs font-medium text-slate-400 hover:text-slate-700 transition">
           Sair da conta
         </button>
@@ -324,6 +418,10 @@
           <i data-lucide="shield" class="h-3.5 w-3.5"></i>
           <span class="hidden sm:inline">Admin</span>
         </a>
+        <button id="btnHeaderSupport" type="button" class="hidden items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition" title="Central de Suporte">
+          <i data-lucide="life-buoy" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Suporte</span>
+        </button>
         <button id="btnCopySummary" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition">
           <i data-lucide="copy" class="h-3.5 w-3.5"></i>
           <span class="hidden sm:inline">Copiar Resumo</span>
@@ -2324,6 +2422,7 @@
         const completeEl = document.getElementById('completeProfileOverlay');
         const payEl = document.getElementById('paywallOverlay');
         const logoutBtn = document.getElementById('btnHeaderLogout');
+        const supportBtn = document.getElementById('btnHeaderSupport');
 
         [authEl, completeEl, payEl].forEach(el => {
           if (el) {
@@ -2335,11 +2434,13 @@
         if (view === 'auth') {
           authEl.classList.remove('hidden'); authEl.classList.add('flex');
           logoutBtn.classList.add('hidden'); logoutBtn.classList.remove('inline-flex');
+          if (supportBtn) { supportBtn.classList.add('hidden'); supportBtn.classList.remove('inline-flex'); }
           updateAdminHeaderButton(null);
           stopTrialCountdown();
         } else if (view === 'complete_profile') {
           completeEl.classList.remove('hidden'); completeEl.classList.add('flex');
           logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
+          if (supportBtn) { supportBtn.classList.remove('hidden'); supportBtn.classList.add('inline-flex'); }
           stopTrialCountdown();
         } else if (view === 'paywall') {
           const titleEl = document.getElementById('paywallTitle');
@@ -2370,11 +2471,13 @@
           selectPaywallPlan(selectedPlanKey);
           payEl.classList.remove('hidden'); payEl.classList.add('flex');
           logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
+          if (supportBtn) { supportBtn.classList.remove('hidden'); supportBtn.classList.add('inline-flex'); }
           if (!canContinueTrial) {
             stopTrialCountdown();
           }
         } else {
           logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
+          if (supportBtn) { supportBtn.classList.remove('hidden'); supportBtn.classList.add('inline-flex'); }
         }
         hideInitialLoader();
         if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -2899,8 +3002,336 @@
             showToast('Status da assinatura verificado.');
           });
 
+          // ==================================================================
+          // Central de Suporte Interna (Mensageria + Solicitacao de Cancelamento)
+          // ==================================================================
+          const SUPPORT_CATEGORY_LABELS = {
+            duvida: 'Dúvida',
+            cancelamento: 'Cancelamento',
+            sugestao: 'Sugestão',
+            outro: 'Outro'
+          };
+          const SUPPORT_STATUS_META = {
+            aberto: { label: 'Aberto', classes: 'border-amber-200 bg-amber-50 text-amber-800' },
+            em_atendimento: { label: 'Em atendimento', classes: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
+            retido: { label: 'Retido', classes: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
+            cancelado_estornado: { label: 'Cancelado / Estornado', classes: 'border-rose-200 bg-rose-50 text-rose-700' },
+            encerrado: { label: 'Encerrado', classes: 'border-slate-200 bg-slate-100 text-slate-600' }
+          };
+
+          let supportTickets = [];
+          let activeSupportTicketId = null;
+          let activeSupportMessages = [];
+
+          const supportModalEl = document.getElementById('supportModalOverlay');
+          const supportTabListBtn = document.getElementById('supportTabList');
+          const supportTabNewBtn = document.getElementById('supportTabNew');
+          const supportListViewEl = document.getElementById('supportListView');
+          const supportNewViewEl = document.getElementById('supportNewView');
+
+          function formatSupportDateTime(iso) {
+            if (!iso) return '—';
+            const d = new Date(iso);
+            return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR');
+          }
+
+          function switchSupportTab(mode) {
+            const isList = mode === 'list';
+            supportListViewEl.classList.toggle('hidden', !isList);
+            supportNewViewEl.classList.toggle('hidden', isList);
+            supportTabListBtn.className = isList
+              ? 'rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition'
+              : 'rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+            supportTabNewBtn.className = !isList
+              ? 'rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition'
+              : 'rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+            if (!isList) {
+              const errEl = document.getElementById('supportNewError');
+              if (errEl) errEl.classList.add('hidden');
+            }
+          }
+
+          function renderSupportTicketsList() {
+            const listEl = document.getElementById('supportTicketsList');
+            if (!listEl) return;
+
+            if (!supportTickets.length) {
+              listEl.innerHTML = `
+                <div class="rounded-xl border border-dashed border-slate-200 bg-white p-4 text-center text-xs text-slate-500">
+                  Você ainda não abriu nenhuma solicitação.
+                </div>
+              `;
+              return;
+            }
+
+            listEl.innerHTML = supportTickets.map(t => {
+              const isSelected = t.id === activeSupportTicketId;
+              const stMeta = SUPPORT_STATUS_META[t.status] || SUPPORT_STATUS_META.aberto;
+              const catLabel = SUPPORT_CATEGORY_LABELS[t.category] || t.category;
+              return `
+                <button type="button" data-support-ticket-id="${escapeHtml(t.id)}" class="w-full rounded-xl border p-3 text-left transition ${isSelected ? 'border-indigo-500 bg-indigo-50/60 shadow-sm' : 'border-slate-200 bg-white hover:border-indigo-300'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-800">${escapeHtml(catLabel)}</span>
+                    <span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${stMeta.classes}">${escapeHtml(stMeta.label)}</span>
+                  </div>
+                  <p class="mt-1 line-clamp-2 text-xs text-slate-600">${escapeHtml(t.reason)}</p>
+                  <div class="mt-1.5 text-[10px] text-slate-400">${escapeHtml(formatSupportDateTime(t.updated_at || t.created_at))}</div>
+                </button>
+              `;
+            }).join('');
+          }
+
+          function renderSupportThread() {
+            const emptyEl = document.getElementById('supportThreadEmpty');
+            const contentEl = document.getElementById('supportThreadContent');
+            const headerEl = document.getElementById('supportThreadHeader');
+            const msgsEl = document.getElementById('supportMessagesList');
+            const replyFormEl = document.getElementById('supportReplyForm');
+            const closedNoticeEl = document.getElementById('supportClosedNotice');
+
+            const ticket = supportTickets.find(t => t.id === activeSupportTicketId);
+            if (!ticket) {
+              emptyEl.classList.remove('hidden');
+              contentEl.classList.add('hidden');
+              contentEl.classList.remove('flex');
+              return;
+            }
+
+            emptyEl.classList.add('hidden');
+            contentEl.classList.remove('hidden');
+            contentEl.classList.add('flex');
+
+            const stMeta = SUPPORT_STATUS_META[ticket.status] || SUPPORT_STATUS_META.aberto;
+            const catLabel = SUPPORT_CATEGORY_LABELS[ticket.category] || ticket.category;
+
+            headerEl.innerHTML = `
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">${escapeHtml(catLabel)}</span>
+                  <span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${stMeta.classes}">${escapeHtml(stMeta.label)}</span>
+                </div>
+                <span class="text-[11px] text-slate-400">Aberto em ${escapeHtml(formatSupportDateTime(ticket.created_at))}</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-600">${escapeHtml(ticket.reason)}</p>
+            `;
+
+            if (!activeSupportMessages.length) {
+              msgsEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-4">Nenhuma mensagem registrada ainda.</div>';
+            } else {
+              msgsEl.innerHTML = activeSupportMessages.map(m => {
+                const isAdminMsg = m.sender_role === 'admin';
+                return `
+                  <div class="flex ${isAdminMsg ? 'justify-start' : 'justify-end'}">
+                    <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${isAdminMsg ? 'border border-slate-200 bg-slate-100 text-slate-800' : 'bg-indigo-600 text-white'}">
+                      <div class="mb-1 flex items-center justify-between gap-3 text-[10px] font-bold ${isAdminMsg ? 'text-indigo-700' : 'text-indigo-100'}">
+                        <span>${isAdminMsg ? 'Suporte PrecificaMkt' : 'Você'}</span>
+                        <span>${escapeHtml(formatSupportDateTime(m.created_at))}</span>
+                      </div>
+                      <div class="whitespace-pre-wrap break-words">${escapeHtml(m.message)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+              msgsEl.scrollTop = msgsEl.scrollHeight;
+            }
+
+            const isOpen = ticket.status === 'aberto' || ticket.status === 'em_atendimento';
+            replyFormEl.classList.toggle('hidden', !isOpen);
+            closedNoticeEl.classList.toggle('hidden', isOpen);
+            if (!isOpen) {
+              closedNoticeEl.textContent = `Solicitação finalizada (${stMeta.label}). Caso precise de novo atendimento, abra uma nova solicitação.`;
+            }
+          }
+
+          async function loadSupportTicketMessages(ticketId) {
+            if (!sbClient || !ticketId) {
+              activeSupportMessages = [];
+              renderSupportThread();
+              return;
+            }
+            const { data, error } = await sbClient
+              .from('ticket_messages')
+              .select('id,ticket_id,sender_role,message,created_at')
+              .eq('ticket_id', ticketId)
+              .order('created_at', { ascending: true });
+
+            if (error) {
+              showToast('Erro ao carregar mensagens do atendimento.');
+              return;
+            }
+            activeSupportMessages = Array.isArray(data) ? data : [];
+            renderSupportThread();
+          }
+
+          async function loadUserSupportTickets(preferTicketId = null) {
+            if (!sbClient || !currentUser) return;
+            const { data, error } = await sbClient
+              .from('support_tickets')
+              .select('id,category,reason,status,within_7_days,created_at,updated_at')
+              .eq('user_id', currentUser.id)
+              .order('updated_at', { ascending: false });
+
+            if (error) {
+              showToast('Central de suporte indisponível no momento.');
+              return;
+            }
+            supportTickets = Array.isArray(data) ? data : [];
+            if (preferTicketId && supportTickets.some(t => t.id === preferTicketId)) {
+              activeSupportTicketId = preferTicketId;
+            } else if (!supportTickets.some(t => t.id === activeSupportTicketId)) {
+              activeSupportTicketId = supportTickets[0] ? supportTickets[0].id : null;
+            }
+            renderSupportTicketsList();
+            if (activeSupportTicketId) {
+              await loadSupportTicketMessages(activeSupportTicketId);
+            } else {
+              activeSupportMessages = [];
+              renderSupportThread();
+            }
+          }
+
+          async function openSupportModal(initialTab = 'list') {
+            if (!currentUser) return;
+            supportModalEl.classList.remove('hidden');
+            supportModalEl.classList.add('flex');
+            switchSupportTab(initialTab);
+            await loadUserSupportTickets();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+          }
+
+          function closeSupportModal() {
+            supportModalEl.classList.add('hidden');
+            supportModalEl.classList.remove('flex');
+          }
+
+          const btnHeaderSupportEl = document.getElementById('btnHeaderSupport');
+          if (btnHeaderSupportEl) {
+            btnHeaderSupportEl.addEventListener('click', () => openSupportModal('list'));
+          }
+          const btnPaywallSupportEl = document.getElementById('btnPaywallSupport');
+          if (btnPaywallSupportEl) {
+            btnPaywallSupportEl.addEventListener('click', () => openSupportModal('list'));
+          }
+          document.getElementById('btnCloseSupportModal').addEventListener('click', closeSupportModal);
+          supportModalEl.addEventListener('click', e => {
+            if (e.target === supportModalEl) closeSupportModal();
+          });
+          supportTabListBtn.addEventListener('click', () => switchSupportTab('list'));
+          supportTabNewBtn.addEventListener('click', () => switchSupportTab('new'));
+          document.getElementById('btnCancelNewTicket').addEventListener('click', () => switchSupportTab('list'));
+
+          document.getElementById('supportCategorySelect').addEventListener('change', e => {
+            document.getElementById('supportCancelNotice').classList.toggle('hidden', e.target.value !== 'cancelamento');
+          });
+
+          document.getElementById('supportTicketsList').addEventListener('click', async e => {
+            const btn = e.target.closest('[data-support-ticket-id]');
+            if (!btn) return;
+            activeSupportTicketId = btn.getAttribute('data-support-ticket-id');
+            renderSupportTicketsList();
+            await loadSupportTicketMessages(activeSupportTicketId);
+          });
+
+          document.getElementById('supportReplyForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!sbClient || !currentUser || !activeSupportTicketId) return;
+            const inputEl = document.getElementById('supportReplyInput');
+            const sendBtn = document.getElementById('btnSendSupportReply');
+            const msg = inputEl.value.trim();
+            if (!msg) return;
+
+            sendBtn.disabled = true;
+            try {
+              const { error } = await sbClient
+                .from('ticket_messages')
+                .insert({
+                  ticket_id: activeSupportTicketId,
+                  sender_id: currentUser.id,
+                  sender_role: 'customer',
+                  message: msg
+                });
+              if (error) throw error;
+              inputEl.value = '';
+              await loadUserSupportTickets(activeSupportTicketId);
+              showToast('Mensagem enviada ao suporte.');
+            } catch (err) {
+              showToast(err.message || 'Erro ao enviar mensagem.');
+            } finally {
+              sendBtn.disabled = false;
+            }
+          });
+
+          document.getElementById('supportNewForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!sbClient || !currentUser) return;
+            const category = document.getElementById('supportCategorySelect').value;
+            const reasonEl = document.getElementById('supportReasonInput');
+            const reason = reasonEl.value.trim();
+            const errEl = document.getElementById('supportNewError');
+            const submitNewBtn = document.getElementById('btnCreateSupportTicket');
+            errEl.classList.add('hidden');
+
+            if (reason.length < 3 || (category === 'cancelamento' && reason.length < 10)) {
+              errEl.textContent = category === 'cancelamento'
+                ? 'Para solicitar cancelamento, informe o motivo com pelo menos 10 caracteres.'
+                : 'Descreva sua solicitação com pelo menos 3 caracteres.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+
+            submitNewBtn.disabled = true;
+            submitNewBtn.textContent = 'Enviando...';
+            try {
+              const { data: createdTicket, error: ticketErr } = await sbClient
+                .from('support_tickets')
+                .insert({
+                  user_id: currentUser.id,
+                  category,
+                  reason
+                })
+                .select('id')
+                .single();
+
+              if (ticketErr) {
+                if (ticketErr.code === '23505' || String(ticketErr.message || '').includes('idx_support_tickets_open_cancel_unique')) {
+                  throw new Error('Você já possui uma solicitação de cancelamento em aberto. Acompanhe pela aba "Minhas solicitações".');
+                }
+                throw ticketErr;
+              }
+
+              if (createdTicket && createdTicket.id) {
+                const { error: msgErr } = await sbClient
+                  .from('ticket_messages')
+                  .insert({
+                    ticket_id: createdTicket.id,
+                    sender_id: currentUser.id,
+                    sender_role: 'customer',
+                    message: reason
+                  });
+                if (msgErr) throw msgErr;
+              }
+
+              reasonEl.value = '';
+              document.getElementById('supportCategorySelect').value = 'duvida';
+              document.getElementById('supportCancelNotice').classList.add('hidden');
+              switchSupportTab('list');
+              await loadUserSupportTickets(createdTicket && createdTicket.id ? createdTicket.id : null);
+              showToast('Solicitação enviada! Nossa equipe responderá por aqui.');
+            } catch (err) {
+              errEl.textContent = err.message || 'Não foi possível abrir a solicitação.';
+              errEl.classList.remove('hidden');
+            } finally {
+              submitNewBtn.disabled = false;
+              submitNewBtn.textContent = 'Enviar solicitação';
+            }
+          });
+
           async function doLogout() {
             stopTrialCountdown();
+            closeSupportModal();
+            supportTickets = [];
+            activeSupportTicketId = null;
+            activeSupportMessages = [];
             await sbClient.auth.signOut();
             currentUser = null;
             currentProfile = null;

@@ -4,6 +4,7 @@ const { resolvePlan } = require('./_plans');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_REPLAY_SKEW_SEC = 300;
+const MP_FETCH_TIMEOUT_MS = 8000;
 const PAYMENT_DURATION_DAYS = {
   monthly: 30,
   quarterly: 90,
@@ -94,9 +95,81 @@ function computePaymentExpiresAt(currentExpiresAt, planKey, nowMs = Date.now()) 
   return new Date(baseMs + days * 86400e3).toISOString();
 }
 
+async function handlePaymentRevocation(res, dataId, payment, env) {
+  const supabaseAdmin = createClient(env.supabaseUrl, env.serviceRoleKey, {
+    auth: { persistSession: false }
+  });
+
+  const payRef = `pay_${String(payment.id || dataId)}`;
+  const { userId } = parseExternalReference(payment.external_reference);
+  let profile = null;
+  let fetchErr = null;
+
+  if (userId) {
+    ({ data: profile, error: fetchErr } = await supabaseAdmin
+      .from('user_profiles')
+      .select('id, role, is_master, subscription_status, mp_preapproval_id')
+      .eq('id', userId)
+      .maybeSingle());
+  } else {
+    ({ data: profile, error: fetchErr } = await supabaseAdmin
+      .from('user_profiles')
+      .select('id, role, is_master, subscription_status, mp_preapproval_id')
+      .eq('mp_preapproval_id', payRef)
+      .maybeSingle());
+
+    if (!fetchErr && !profile && payment.preapproval_id) {
+      ({ data: profile, error: fetchErr } = await supabaseAdmin
+        .from('user_profiles')
+        .select('id, role, is_master, subscription_status, mp_preapproval_id')
+        .eq('mp_preapproval_id', String(payment.preapproval_id))
+        .maybeSingle());
+    }
+  }
+
+  if (fetchErr) {
+    console.error('Erro ao consultar perfil para revogacao no Supabase:', fetchErr);
+    return res.status(500).json({ error: 'Erro ao consultar perfil no banco.' });
+  }
+
+  if (!profile || profile.is_master === true || profile.role === 'admin') {
+    return res.status(200).json({ ok: true, ignored: true });
+  }
+
+  // Evita que estorno de pagamento antigo revogue assinatura Pix mais recente (chargeback sempre revoga)
+  if (
+    payment.status === 'refunded' &&
+    profile.mp_preapproval_id &&
+    String(profile.mp_preapproval_id).startsWith('pay_') &&
+    profile.mp_preapproval_id !== payRef
+  ) {
+    return res.status(200).json({ ok: true, ignored: true, reason: 'stale_payment' });
+  }
+
+  const nowIso = new Date().toISOString();
+  const { error: updateErr } = await supabaseAdmin
+    .from('user_profiles')
+    .update({
+      subscription_status: 'canceled',
+      plan_type: 'none',
+      access_exempt: false,
+      expires_at: nowIso,
+      subscription_updated_at: nowIso
+    })
+    .eq('id', profile.id);
+
+  if (updateErr) {
+    console.error('Erro ao revogar assinatura estornada no Supabase:', updateErr);
+    return res.status(500).json({ error: 'Erro ao atualizar perfil no banco.' });
+  }
+
+  return res.status(200).json({ ok: true, revoked: true, reason: payment.status });
+}
+
 async function handlePaymentEvent(res, dataId, env) {
   const mpResp = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(dataId)}`, {
-    headers: { Authorization: `Bearer ${env.mpAccessToken}` }
+    headers: { Authorization: `Bearer ${env.mpAccessToken}` },
+    signal: AbortSignal.timeout(MP_FETCH_TIMEOUT_MS)
   });
 
   if (!mpResp.ok) {
@@ -105,6 +178,10 @@ async function handlePaymentEvent(res, dataId, env) {
   }
 
   const payment = await mpResp.json();
+  if (payment.status === 'refunded' || payment.status === 'charged_back') {
+    return await handlePaymentRevocation(res, dataId, payment, env);
+  }
+
   if (payment.status !== 'approved') {
     return res.status(200).json({ ok: true, ignored: true });
   }
@@ -218,7 +295,8 @@ async function handler(req, res) {
 
     // Sempre consulta o status real diretamente na API do Mercado Pago
     const mpResp = await fetch(`https://api.mercadopago.com/preapproval/${encodeURIComponent(dataId)}`, {
-      headers: { Authorization: `Bearer ${mpAccessToken}` }
+      headers: { Authorization: `Bearer ${mpAccessToken}` },
+      signal: AbortSignal.timeout(MP_FETCH_TIMEOUT_MS)
     });
 
     if (!mpResp.ok) {

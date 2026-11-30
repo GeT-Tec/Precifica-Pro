@@ -36,6 +36,7 @@ jobs:
           node --check api/create-subscription.js
           node --check api/create-pix-checkout.js
           node --check api/webhook-mercadopago.js
+          node --check api/admin-refund.js
 
       - name: Validate security invariants and vercel.json
         run: |
@@ -53,6 +54,14 @@ jobs:
             const wh = fs.readFileSync("api/webhook-mercadopago.js", "utf8");
             assert(!wh.includes("if (!secret) return true"), "Webhook must be fail-closed");
             assert(wh.includes("timingSafeEqual"), "Webhook must use timingSafeEqual");
+            assert(wh.includes("refunded") && wh.includes("charged_back"), "Webhook must handle refunded and charged_back");
+
+            const ar = fs.readFileSync("api/admin-refund.js", "utf8");
+            assert(ar.includes("auth.getUser"), "admin-refund must validate JWT");
+            assert(ar.includes("role === '\''admin'\''"), "admin-refund must verify admin role in DB");
+            assert(ar.includes("is_master"), "admin-refund must protect is_master");
+            assert(ar.includes("no-store"), "admin-refund must set Cache-Control no-store");
+            assert(ar.includes("X-Idempotency-Key"), "admin-refund must send X-Idempotency-Key on refunds");
 
             const cfg = fs.readFileSync("api/config.js", "utf8");
             for (const forbidden of ["SERVICE_ROLE", "MP_ACCESS_TOKEN", "MP_WEBHOOK_SECRET"]) {
