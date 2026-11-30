@@ -1,7 +1,44 @@
 const { createClient } = require('@supabase/supabase-js');
 const { resolvePlan } = require('./_plans');
 
-module.exports = async function handler(req, res) {
+function isValidAppUrl(candidate, isProduction) {
+  if (!candidate) return false;
+  try {
+    const parsed = new URL(candidate);
+    if (isProduction) {
+      if (parsed.protocol !== 'https:') return false;
+      const host = parsed.hostname.toLowerCase();
+      if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return false;
+      return true;
+    }
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch (err) {
+    return false;
+  }
+}
+
+function resolveAppUrl() {
+  const isProduction = process.env.VERCEL_ENV === 'production';
+  const raw = String(process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  if (isValidAppUrl(raw, isProduction)) {
+    return raw;
+  }
+
+  const prodHost = String(process.env.VERCEL_PROJECT_PRODUCTION_URL || '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/+$/, '');
+  if (prodHost) {
+    const fallback = `https://${prodHost}`;
+    if (isValidAppUrl(fallback, isProduction)) {
+      return fallback;
+    }
+  }
+
+  return '';
+}
+
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method !== 'POST') {
@@ -11,7 +48,7 @@ module.exports = async function handler(req, res) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
   const mpAccessToken = process.env.MP_ACCESS_TOKEN;
-  const appUrl = (process.env.APP_URL || '').replace(/\/$/, '');
+  const appUrl = resolveAppUrl();
 
   if (!supabaseUrl || !supabaseAnonKey) {
     return res.status(500).json({ error: 'Variaveis de ambiente do Supabase nao configuradas no servidor.' });
@@ -89,4 +126,7 @@ module.exports = async function handler(req, res) {
     console.error('create-subscription error:', err);
     return res.status(500).json({ error: 'Erro interno ao criar assinatura.' });
   }
-};
+}
+
+handler.resolveAppUrl = resolveAppUrl;
+module.exports = handler;
