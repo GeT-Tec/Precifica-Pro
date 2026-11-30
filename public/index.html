@@ -421,6 +421,7 @@
         <button id="btnHeaderSupport" type="button" class="hidden items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition" title="Central de Suporte">
           <i data-lucide="life-buoy" class="h-3.5 w-3.5"></i>
           <span class="hidden sm:inline">Suporte</span>
+          <span id="supportUnreadDot" class="hidden h-2 w-2 rounded-full bg-rose-500"></span>
         </button>
         <button id="btnCopySummary" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition">
           <i data-lucide="copy" class="h-3.5 w-3.5"></i>
@@ -2129,6 +2130,7 @@
       let currentUser = null;
       let currentProfile = null;
       let authMode = 'login'; // 'login' | 'signup'
+      let supportRealtimeHook = null;
 
       async function syncSavedFromSupabase() {
         if (!sbClient || !currentUser) return;
@@ -2565,6 +2567,9 @@
             return;
           }
           currentUser = session.user;
+          if (typeof supportRealtimeHook === 'function') {
+            supportRealtimeHook();
+          }
           let profile = await fetchCurrentProfile(currentUser.id);
           if (!profile) {
             setOverlayState('paywall', { trialExpired: false });
@@ -3022,12 +3027,73 @@
           let supportTickets = [];
           let activeSupportTicketId = null;
           let activeSupportMessages = [];
+          let supportRealtimeChannel = null;
+          let supportRealtimeUserId = null;
+          let supportPollTimer = null;
+          let isSupportModalOpen = false;
 
           const supportModalEl = document.getElementById('supportModalOverlay');
           const supportTabListBtn = document.getElementById('supportTabList');
           const supportTabNewBtn = document.getElementById('supportTabNew');
           const supportListViewEl = document.getElementById('supportListView');
           const supportNewViewEl = document.getElementById('supportNewView');
+
+          function getSupportSeenStorageKey() {
+            return currentUser ? `precificamkt_support_seen_${currentUser.id}` : '';
+          }
+
+          function setSupportUnreadDot(visible) {
+            const dot = document.getElementById('supportUnreadDot');
+            if (dot) dot.classList.toggle('hidden', !visible);
+          }
+
+          function markSupportSeenNow() {
+            setSupportUnreadDot(false);
+            const key = getSupportSeenStorageKey();
+            if (!key) return;
+            try {
+              localStorage.setItem(key, new Date().toISOString());
+            } catch (e) {}
+          }
+
+          async function checkSupportUnreadStatus() {
+            if (!sbClient || !currentUser || isSupportModalOpen) return;
+            try {
+              const key = getSupportSeenStorageKey();
+              let lastSeenMs = 0;
+              try {
+                const raw = key ? localStorage.getItem(key) : '';
+                if (raw) {
+                  const parsed = Date.parse(raw);
+                  if (Number.isFinite(parsed)) lastSeenMs = parsed;
+                }
+              } catch (e) {}
+
+              const { data: myTickets } = await sbClient
+                .from('support_tickets')
+                .select('id')
+                .eq('user_id', currentUser.id)
+                .in('status', ['aberto', 'em_atendimento']);
+
+              const ids = Array.isArray(myTickets) ? myTickets.map(t => t.id) : [];
+              if (!ids.length) {
+                setSupportUnreadDot(false);
+                return;
+              }
+
+              const { data: latestAdminMsgs } = await sbClient
+                .from('ticket_messages')
+                .select('created_at')
+                .in('ticket_id', ids)
+                .eq('sender_role', 'admin')
+                .order('created_at', { ascending: false })
+                .limit(1);
+
+              const latestIso = latestAdminMsgs && latestAdminMsgs[0] && latestAdminMsgs[0].created_at;
+              const latestMs = latestIso ? Date.parse(latestIso) : 0;
+              setSupportUnreadDot(Boolean(latestMs && latestMs > lastSeenMs));
+            } catch (e) {}
+          }
 
           function formatSupportDateTime(iso) {
             if (!iso) return '—';
@@ -3081,25 +3147,35 @@
             }).join('');
           }
 
-          function renderSupportThread() {
-            const emptyEl = document.getElementById('supportThreadEmpty');
-            const contentEl = document.getElementById('supportThreadContent');
-            const headerEl = document.getElementById('supportThreadHeader');
+          function renderSupportMessagesOnly() {
             const msgsEl = document.getElementById('supportMessagesList');
-            const replyFormEl = document.getElementById('supportReplyForm');
-            const closedNoticeEl = document.getElementById('supportClosedNotice');
-
-            const ticket = supportTickets.find(t => t.id === activeSupportTicketId);
-            if (!ticket) {
-              emptyEl.classList.remove('hidden');
-              contentEl.classList.add('hidden');
-              contentEl.classList.remove('flex');
+            if (!msgsEl) return;
+            if (!activeSupportMessages.length) {
+              msgsEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-4">Nenhuma mensagem registrada ainda.</div>';
               return;
             }
+            msgsEl.innerHTML = activeSupportMessages.map(m => {
+              const isAdminMsg = m.sender_role === 'admin';
+              return `
+                <div class="flex ${isAdminMsg ? 'justify-start' : 'justify-end'}">
+                  <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${isAdminMsg ? 'border border-slate-200 bg-slate-100 text-slate-800' : 'bg-indigo-600 text-white'}">
+                    <div class="mb-1 flex items-center justify-between gap-3 text-[10px] font-bold ${isAdminMsg ? 'text-indigo-700' : 'text-indigo-100'}">
+                      <span>${isAdminMsg ? 'Suporte PrecificaMkt' : 'Você'}</span>
+                      <span>${escapeHtml(formatSupportDateTime(m.created_at))}</span>
+                    </div>
+                    <div class="whitespace-pre-wrap break-words">${escapeHtml(m.message)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+            msgsEl.scrollTop = msgsEl.scrollHeight;
+          }
 
-            emptyEl.classList.add('hidden');
-            contentEl.classList.remove('hidden');
-            contentEl.classList.add('flex');
+          function renderSupportHeaderAndStatusOnly(ticket) {
+            const headerEl = document.getElementById('supportThreadHeader');
+            const replyFormEl = document.getElementById('supportReplyForm');
+            const closedNoticeEl = document.getElementById('supportClosedNotice');
+            if (!ticket || !headerEl) return;
 
             const stMeta = SUPPORT_STATUS_META[ticket.status] || SUPPORT_STATUS_META.aberto;
             const catLabel = SUPPORT_CATEGORY_LABELS[ticket.category] || ticket.category;
@@ -3115,32 +3191,32 @@
               <p class="mt-1 text-xs text-slate-600">${escapeHtml(ticket.reason)}</p>
             `;
 
-            if (!activeSupportMessages.length) {
-              msgsEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-4">Nenhuma mensagem registrada ainda.</div>';
-            } else {
-              msgsEl.innerHTML = activeSupportMessages.map(m => {
-                const isAdminMsg = m.sender_role === 'admin';
-                return `
-                  <div class="flex ${isAdminMsg ? 'justify-start' : 'justify-end'}">
-                    <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${isAdminMsg ? 'border border-slate-200 bg-slate-100 text-slate-800' : 'bg-indigo-600 text-white'}">
-                      <div class="mb-1 flex items-center justify-between gap-3 text-[10px] font-bold ${isAdminMsg ? 'text-indigo-700' : 'text-indigo-100'}">
-                        <span>${isAdminMsg ? 'Suporte PrecificaMkt' : 'Você'}</span>
-                        <span>${escapeHtml(formatSupportDateTime(m.created_at))}</span>
-                      </div>
-                      <div class="whitespace-pre-wrap break-words">${escapeHtml(m.message)}</div>
-                    </div>
-                  </div>
-                `;
-              }).join('');
-              msgsEl.scrollTop = msgsEl.scrollHeight;
-            }
-
             const isOpen = ticket.status === 'aberto' || ticket.status === 'em_atendimento';
             replyFormEl.classList.toggle('hidden', !isOpen);
             closedNoticeEl.classList.toggle('hidden', isOpen);
             if (!isOpen) {
               closedNoticeEl.textContent = `Solicitação finalizada (${stMeta.label}). Caso precise de novo atendimento, abra uma nova solicitação.`;
             }
+          }
+
+          function renderSupportThread() {
+            const emptyEl = document.getElementById('supportThreadEmpty');
+            const contentEl = document.getElementById('supportThreadContent');
+
+            const ticket = supportTickets.find(t => t.id === activeSupportTicketId);
+            if (!ticket) {
+              emptyEl.classList.remove('hidden');
+              contentEl.classList.add('hidden');
+              contentEl.classList.remove('flex');
+              return;
+            }
+
+            emptyEl.classList.add('hidden');
+            contentEl.classList.remove('hidden');
+            contentEl.classList.add('flex');
+
+            renderSupportHeaderAndStatusOnly(ticket);
+            renderSupportMessagesOnly();
           }
 
           async function loadSupportTicketMessages(ticketId) {
@@ -3190,16 +3266,157 @@
             }
           }
 
+          async function pollActiveSupportSilently() {
+            if (!isSupportModalOpen || document.hidden || !sbClient || !currentUser) return;
+            try {
+              const prevTicket = supportTickets.find(t => t.id === activeSupportTicketId);
+              const prevStatus = prevTicket ? prevTicket.status : null;
+
+              const { data: tData, error: tErr } = await sbClient
+                .from('support_tickets')
+                .select('id,category,reason,status,within_7_days,created_at,updated_at')
+                .eq('user_id', currentUser.id)
+                .order('updated_at', { ascending: false });
+
+              if (!tErr && Array.isArray(tData)) {
+                supportTickets = tData;
+                renderSupportTicketsList();
+                const updatedActive = supportTickets.find(t => t.id === activeSupportTicketId);
+                if (updatedActive && updatedActive.status !== prevStatus) {
+                  renderSupportHeaderAndStatusOnly(updatedActive);
+                }
+              }
+
+              if (activeSupportTicketId) {
+                const { data: mData, error: mErr } = await sbClient
+                  .from('ticket_messages')
+                  .select('id,ticket_id,sender_role,message,created_at')
+                  .eq('ticket_id', activeSupportTicketId)
+                  .order('created_at', { ascending: true });
+
+                if (!mErr && Array.isArray(mData)) {
+                  const prevLastId = activeSupportMessages.length ? activeSupportMessages[activeSupportMessages.length - 1].id : null;
+                  const nextLastId = mData.length ? mData[mData.length - 1].id : null;
+                  if (mData.length !== activeSupportMessages.length || prevLastId !== nextLastId) {
+                    activeSupportMessages = mData;
+                    renderSupportMessagesOnly();
+                    markSupportSeenNow();
+                  }
+                }
+              }
+            } catch (e) {}
+          }
+
+          function stopSupportPolling() {
+            if (supportPollTimer) {
+              clearInterval(supportPollTimer);
+              supportPollTimer = null;
+            }
+          }
+
+          function startSupportPolling() {
+            stopSupportPolling();
+            supportPollTimer = setInterval(pollActiveSupportSilently, 6000);
+          }
+
+          function teardownSupportRealtime() {
+            stopSupportPolling();
+            if (supportRealtimeChannel && sbClient) {
+              try { sbClient.removeChannel(supportRealtimeChannel); } catch (e) {}
+            }
+            supportRealtimeChannel = null;
+            supportRealtimeUserId = null;
+          }
+
+          function ensureSupportRealtime() {
+            if (!sbClient || !currentUser) return;
+            if (supportRealtimeChannel && supportRealtimeUserId === currentUser.id) return;
+
+            teardownSupportRealtime();
+            supportRealtimeUserId = currentUser.id;
+            const uid = currentUser.id;
+
+            supportRealtimeChannel = sbClient
+              .channel(`support-user-${uid}`)
+              .on(
+                'postgres_changes',
+                { event: 'INSERT', schema: 'public', table: 'ticket_messages' },
+                async (payload) => {
+                  const msg = payload && payload.new;
+                  if (!msg || !msg.ticket_id) return;
+
+                  if (isSupportModalOpen && msg.ticket_id === activeSupportTicketId) {
+                    if (!activeSupportMessages.some(m => m.id === msg.id)) {
+                      activeSupportMessages.push(msg);
+                      renderSupportMessagesOnly();
+                    }
+                    markSupportSeenNow();
+                    const { data: tData } = await sbClient
+                      .from('support_tickets')
+                      .select('id,category,reason,status,within_7_days,created_at,updated_at')
+                      .eq('user_id', uid)
+                      .order('updated_at', { ascending: false });
+                    if (Array.isArray(tData)) {
+                      supportTickets = tData;
+                      renderSupportTicketsList();
+                    }
+                  } else if (msg.sender_role === 'admin') {
+                    setSupportUnreadDot(true);
+                    showToast('Nova resposta do suporte PrecificaMkt!');
+                    if (isSupportModalOpen) {
+                      const { data: tData } = await sbClient
+                        .from('support_tickets')
+                        .select('id,category,reason,status,within_7_days,created_at,updated_at')
+                        .eq('user_id', uid)
+                        .order('updated_at', { ascending: false });
+                      if (Array.isArray(tData)) {
+                        supportTickets = tData;
+                        renderSupportTicketsList();
+                      }
+                    }
+                  }
+                }
+              )
+              .on(
+                'postgres_changes',
+                { event: 'UPDATE', schema: 'public', table: 'support_tickets', filter: `user_id=eq.${uid}` },
+                (payload) => {
+                  const updated = payload && payload.new;
+                  if (!updated || !updated.id) return;
+                  const idx = supportTickets.findIndex(t => t.id === updated.id);
+                  if (idx !== -1) {
+                    supportTickets[idx] = { ...supportTickets[idx], ...updated };
+                    if (isSupportModalOpen) {
+                      renderSupportTicketsList();
+                      if (updated.id === activeSupportTicketId) {
+                        renderSupportHeaderAndStatusOnly(supportTickets[idx]);
+                      }
+                    }
+                  }
+                }
+              )
+              .subscribe();
+
+            checkSupportUnreadStatus();
+          }
+
+          supportRealtimeHook = ensureSupportRealtime;
+
           async function openSupportModal(initialTab = 'list') {
             if (!currentUser) return;
+            isSupportModalOpen = true;
+            markSupportSeenNow();
             supportModalEl.classList.remove('hidden');
             supportModalEl.classList.add('flex');
             switchSupportTab(initialTab);
             await loadUserSupportTickets();
+            startSupportPolling();
             if (typeof lucide !== 'undefined') lucide.createIcons();
           }
 
           function closeSupportModal() {
+            isSupportModalOpen = false;
+            stopSupportPolling();
             supportModalEl.classList.add('hidden');
             supportModalEl.classList.remove('flex');
           }
@@ -3329,6 +3546,8 @@
           async function doLogout() {
             stopTrialCountdown();
             closeSupportModal();
+            teardownSupportRealtime();
+            setSupportUnreadDot(false);
             supportTickets = [];
             activeSupportTicketId = null;
             activeSupportMessages = [];

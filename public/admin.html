@@ -163,6 +163,8 @@
       let ticketStatusFilter = 'open';
       let ticketCategoryFilter = 'all';
       let refundModalContext = null;
+      let adminSupportChannel = null;
+      let adminSupportPollTimer = null;
       let searchTerm = '';
       let statusFilter = 'all';
       const revealedCpfs = new Set();
@@ -794,6 +796,202 @@
         refundModalContext = null;
       }
 
+      function buildAdminMessagesHtml(messages, activeUser) {
+        if (!messages || !messages.length) {
+          return '<div class="py-6 text-center text-xs text-slate-400">Nenhuma mensagem trocada ainda.</div>';
+        }
+        return messages.map(m => {
+          const isAdminMsg = m.sender_role === 'admin';
+          return `
+            <div class="flex ${isAdminMsg ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${isAdminMsg ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-100 text-slate-800'}">
+                <div class="mb-1 flex items-center justify-between gap-3 text-[10px] font-bold ${isAdminMsg ? 'text-indigo-100' : 'text-slate-500'}">
+                  <span>${isAdminMsg ? 'Gestor / Suporte' : escapeHtml((activeUser && activeUser.full_name) || 'Cliente')}</span>
+                  <span>${escapeHtml(formatFullDate(m.created_at))}</span>
+                </div>
+                <div class="whitespace-pre-wrap break-words">${escapeHtml(m.message)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function buildAdminTicketsListHtml(filtered) {
+        if (!filtered.length) {
+          return '<div class="p-6 text-center text-xs text-slate-500">Nenhuma solicitação encontrada com estes filtros.</div>';
+        }
+        return filtered.map(t => {
+          const u = allUsers.find(x => x.id === t.user_id);
+          const catMeta = TICKET_CATEGORY_META[t.category] || TICKET_CATEGORY_META.outro;
+          const stMeta = TICKET_STATUS_META[t.status] || TICKET_STATUS_META.aberto;
+          const isSelected = t.id === selectedTicketId;
+          return `
+            <button type="button" data-admin-ticket-id="${escapeHtml(t.id)}" class="w-full text-left rounded-xl border p-3.5 transition ${isSelected ? 'border-indigo-500 bg-indigo-50/60 shadow-sm' : 'border-slate-200 bg-white hover:border-indigo-300'}">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${catMeta.classes}">${escapeHtml(catMeta.label)}</span>
+                <span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${stMeta.classes}">${escapeHtml(stMeta.label)}</span>
+              </div>
+              <div class="mt-2 text-xs font-bold text-slate-900 truncate">${escapeHtml((u && u.full_name) || (u && u.email) || t.user_id)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml((u && u.email) || '')}</div>
+              <p class="mt-1.5 line-clamp-2 text-xs text-slate-700">${escapeHtml(t.reason)}</p>
+              <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                ${getSevenDaysBadgeHtml(Boolean(t.within_7_days))}
+                <span class="text-[10px] text-slate-400">${escapeHtml(formatRelativeTime(t.updated_at || t.created_at))}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function updateAdminTabBadgeOnly() {
+        const btn = document.querySelector('#tabsNav [data-tab-id="support"]');
+        if (!btn) return;
+        const openCount = allTickets.filter(t => t.status === 'aberto' || t.status === 'em_atendimento').length;
+        let badge = btn.querySelector('[data-support-badge]');
+        if (openCount > 0) {
+          const isActive = activeTabId === 'support';
+          const cls = `rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${isActive ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-700'}`;
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.setAttribute('data-support-badge', '1');
+            btn.appendChild(badge);
+          }
+          badge.className = cls;
+          badge.textContent = String(openCount);
+        } else if (badge) {
+          badge.remove();
+        }
+      }
+
+      function renderAdminMessagesOnly() {
+        const msgBox = document.getElementById('adminTicketMessagesBox');
+        if (!msgBox) return;
+        const activeTicket = allTickets.find(t => t.id === selectedTicketId) || null;
+        const activeUser = activeTicket ? allUsers.find(u => u.id === activeTicket.user_id) : null;
+        msgBox.innerHTML = buildAdminMessagesHtml(ticketMessages, activeUser);
+        msgBox.scrollTop = msgBox.scrollHeight;
+      }
+
+      let isRefreshingSupportSilently = false;
+      async function refreshAdminSupportSilently() {
+        if (isRefreshingSupportSilently || !sb) return;
+        isRefreshingSupportSilently = true;
+        try {
+          const prevTicket = allTickets.find(t => t.id === selectedTicketId);
+          const prevStatus = prevTicket ? prevTicket.status : null;
+
+          const { data: tData, error: tErr } = await sb
+            .from('support_tickets')
+            .select('id,user_id,category,reason,status,within_7_days,resolved_by,resolved_at,created_at,updated_at')
+            .order('updated_at', { ascending: false });
+
+          if (tErr || !Array.isArray(tData)) return;
+          allTickets = tData;
+          updateAdminTabBadgeOnly();
+
+          if (activeTabId !== 'support') return;
+
+          const filtered = getFilteredTickets();
+          const listCol = document.getElementById('adminTicketsListCol');
+          if (listCol) {
+            listCol.innerHTML = buildAdminTicketsListHtml(filtered);
+          }
+          const countEl = document.getElementById('adminTicketsCountLabel');
+          if (countEl) {
+            countEl.textContent = `${filtered.length} de ${allTickets.length} solicitações`;
+          }
+
+          const kpiValues = {
+            abertos: allTickets.filter(t => t.status === 'aberto').length,
+            atendimento: allTickets.filter(t => t.status === 'em_atendimento').length,
+            cancelPendentes: allTickets.filter(t => t.category === 'cancelamento' && (t.status === 'aberto' || t.status === 'em_atendimento')).length,
+            retidos: allTickets.filter(t => t.status === 'retido').length,
+            estornados: allTickets.filter(t => t.status === 'cancelado_estornado').length
+          };
+          Object.entries(kpiValues).forEach(([k, val]) => {
+            const el = document.querySelector(`[data-kpi-key="${k}"]`);
+            if (el) el.textContent = String(val);
+          });
+
+          if (!selectedTicketId && filtered[0]) {
+            selectedTicketId = filtered[0].id;
+            await loadTicketMessages(selectedTicketId);
+            renderTabs();
+            return;
+          }
+
+          if (selectedTicketId) {
+            const { data: mData, error: mErr } = await sb
+              .from('ticket_messages')
+              .select('id,ticket_id,sender_id,sender_role,message,created_at')
+              .eq('ticket_id', selectedTicketId)
+              .order('created_at', { ascending: true });
+
+            if (!mErr && Array.isArray(mData)) {
+              const prevLastId = ticketMessages.length ? ticketMessages[ticketMessages.length - 1].id : null;
+              const nextLastId = mData.length ? mData[mData.length - 1].id : null;
+              if (mData.length !== ticketMessages.length || prevLastId !== nextLastId) {
+                ticketMessages = mData;
+                renderAdminMessagesOnly();
+              }
+            }
+
+            const updatedTicket = allTickets.find(t => t.id === selectedTicketId);
+            const statusBadgeEl = document.getElementById('adminTicketStatusBadge');
+            if (updatedTicket && updatedTicket.status !== prevStatus && statusBadgeEl) {
+              const stMeta = TICKET_STATUS_META[updatedTicket.status] || TICKET_STATUS_META.aberto;
+              statusBadgeEl.className = `inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${stMeta.classes}`;
+              statusBadgeEl.textContent = stMeta.label;
+            }
+          }
+        } finally {
+          isRefreshingSupportSilently = false;
+        }
+      }
+
+      function teardownAdminSupportRealtime() {
+        if (adminSupportPollTimer) {
+          clearInterval(adminSupportPollTimer);
+          adminSupportPollTimer = null;
+        }
+        if (adminSupportChannel && sb) {
+          try { sb.removeChannel(adminSupportChannel); } catch (e) {}
+        }
+        adminSupportChannel = null;
+      }
+
+      function initAdminSupportRealtime() {
+        if (!sb || adminSupportChannel) return;
+        adminSupportChannel = sb
+          .channel('admin-support-live')
+          .on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'ticket_messages' },
+            async (payload) => {
+              const msg = payload && payload.new;
+              if (msg && msg.sender_role === 'customer') {
+                showToast('Nova mensagem de cliente no Atendimento.');
+              }
+              await refreshAdminSupportSilently();
+            }
+          )
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'support_tickets' },
+            async (payload) => {
+              if (payload && payload.eventType === 'INSERT') {
+                showToast('Nova solicitação recebida no Atendimento!');
+              }
+              await refreshAdminSupportSilently();
+            }
+          )
+          .subscribe();
+
+        adminSupportPollTimer = setInterval(() => {
+          if (!document.hidden) refreshAdminSupportSilently();
+        }, 7000);
+      }
+
       function renderSupportTab(container) {
         if (ticketsLoadError) {
           container.innerHTML = `
@@ -815,40 +1013,18 @@
         };
 
         const cards = [
-          { title: 'Abertos', value: counts.abertos, icon: 'inbox', color: 'text-amber-700', bg: 'bg-amber-100 text-amber-700' },
-          { title: 'Em atendimento', value: counts.atendimento, icon: 'message-square', color: 'text-indigo-700', bg: 'bg-indigo-100 text-indigo-700' },
-          { title: 'Cancelamentos pendentes', value: counts.cancelPendentes, icon: 'alert-triangle', color: 'text-rose-700', bg: 'bg-rose-100 text-rose-700' },
-          { title: 'Retidos', value: counts.retidos, icon: 'heart-handshake', color: 'text-emerald-700', bg: 'bg-emerald-100 text-emerald-700' },
-          { title: 'Cancelados / Estornados', value: counts.estornados, icon: 'rotate-ccw', color: 'text-slate-700', bg: 'bg-slate-200 text-slate-700' }
+          { key: 'abertos', title: 'Abertos', value: counts.abertos, icon: 'inbox', color: 'text-amber-700', bg: 'bg-amber-100 text-amber-700' },
+          { key: 'atendimento', title: 'Em atendimento', value: counts.atendimento, icon: 'message-square', color: 'text-indigo-700', bg: 'bg-indigo-100 text-indigo-700' },
+          { key: 'cancelPendentes', title: 'Cancelamentos pendentes', value: counts.cancelPendentes, icon: 'alert-triangle', color: 'text-rose-700', bg: 'bg-rose-100 text-rose-700' },
+          { key: 'retidos', title: 'Retidos', value: counts.retidos, icon: 'heart-handshake', color: 'text-emerald-700', bg: 'bg-emerald-100 text-emerald-700' },
+          { key: 'estornados', title: 'Cancelados / Estornados', value: counts.estornados, icon: 'rotate-ccw', color: 'text-slate-700', bg: 'bg-slate-200 text-slate-700' }
         ];
 
         const filtered = getFilteredTickets();
         const activeTicket = allTickets.find(t => t.id === selectedTicketId) || null;
         const activeUser = activeTicket ? allUsers.find(u => u.id === activeTicket.user_id) : null;
 
-        const listHtml = !filtered.length
-          ? '<div class="p-6 text-center text-xs text-slate-500">Nenhuma solicitação encontrada com estes filtros.</div>'
-          : filtered.map(t => {
-              const u = allUsers.find(x => x.id === t.user_id);
-              const catMeta = TICKET_CATEGORY_META[t.category] || TICKET_CATEGORY_META.outro;
-              const stMeta = TICKET_STATUS_META[t.status] || TICKET_STATUS_META.aberto;
-              const isSelected = t.id === selectedTicketId;
-              return `
-                <button type="button" data-admin-ticket-id="${escapeHtml(t.id)}" class="w-full text-left rounded-xl border p-3.5 transition ${isSelected ? 'border-indigo-500 bg-indigo-50/60 shadow-sm' : 'border-slate-200 bg-white hover:border-indigo-300'}">
-                  <div class="flex flex-wrap items-center justify-between gap-1.5">
-                    <span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${catMeta.classes}">${escapeHtml(catMeta.label)}</span>
-                    <span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${stMeta.classes}">${escapeHtml(stMeta.label)}</span>
-                  </div>
-                  <div class="mt-2 text-xs font-bold text-slate-900 truncate">${escapeHtml((u && u.full_name) || (u && u.email) || t.user_id)}</div>
-                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml((u && u.email) || '')}</div>
-                  <p class="mt-1.5 line-clamp-2 text-xs text-slate-700">${escapeHtml(t.reason)}</p>
-                  <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-                    ${getSevenDaysBadgeHtml(Boolean(t.within_7_days))}
-                    <span class="text-[10px] text-slate-400">${escapeHtml(formatRelativeTime(t.updated_at || t.created_at))}</span>
-                  </div>
-                </button>
-              `;
-            }).join('');
+        const listHtml = buildAdminTicketsListHtml(filtered);
 
         let detailHtml = `
           <div class="flex h-full min-h-[360px] flex-col items-center justify-center p-8 text-center text-xs text-slate-500">
@@ -866,22 +1042,7 @@
           const isOpen = activeTicket.status === 'aberto' || activeTicket.status === 'em_atendimento';
           const canAuthorizeRefund = !(activeUser && activeUser.is_master) && activeTicket.status !== 'cancelado_estornado';
 
-          const msgsHtml = !ticketMessages.length
-            ? '<div class="py-6 text-center text-xs text-slate-400">Nenhuma mensagem trocada ainda.</div>'
-            : ticketMessages.map(m => {
-                const isAdminMsg = m.sender_role === 'admin';
-                return `
-                  <div class="flex ${isAdminMsg ? 'justify-end' : 'justify-start'}">
-                    <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${isAdminMsg ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-100 text-slate-800'}">
-                      <div class="mb-1 flex items-center justify-between gap-3 text-[10px] font-bold ${isAdminMsg ? 'text-indigo-100' : 'text-slate-500'}">
-                        <span>${isAdminMsg ? 'Gestor / Suporte' : escapeHtml((activeUser && activeUser.full_name) || 'Cliente')}</span>
-                        <span>${escapeHtml(formatFullDate(m.created_at))}</span>
-                      </div>
-                      <div class="whitespace-pre-wrap break-words">${escapeHtml(m.message)}</div>
-                    </div>
-                  </div>
-                `;
-              }).join('');
+          const msgsHtml = buildAdminMessagesHtml(ticketMessages, activeUser);
 
           detailHtml = `
             <div class="border-b border-slate-200 bg-slate-50/70 p-4 space-y-3">
@@ -889,7 +1050,7 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${catMeta.classes}">${escapeHtml(catMeta.label)}</span>
-                    <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${stMeta.classes}">${escapeHtml(stMeta.label)}</span>
+                    <span id="adminTicketStatusBadge" class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${stMeta.classes}">${escapeHtml(stMeta.label)}</span>
                     ${getSevenDaysBadgeHtml(Boolean(activeTicket.within_7_days))}
                   </div>
                   <h4 class="mt-2 text-sm font-extrabold text-slate-900">${escapeHtml((activeUser && activeUser.full_name) || 'Cliente sem nome')}</h4>
@@ -951,7 +1112,7 @@
                     <i data-lucide="${c.icon}" class="h-3.5 w-3.5"></i>
                   </span>
                 </div>
-                <div class="mt-2 text-2xl font-extrabold tabular-nums ${c.color}">${c.value}</div>
+                <div class="mt-2 text-2xl font-extrabold tabular-nums ${c.color}" data-kpi-key="${c.key}">${c.value}</div>
               </div>
             `).join('')}
           </div>
@@ -975,7 +1136,7 @@
                 </select>
               </div>
               <div class="flex items-center gap-3">
-                <span class="text-xs text-slate-500 tabular-nums">${filtered.length} de ${allTickets.length} solicitações</span>
+                <span id="adminTicketsCountLabel" class="text-xs text-slate-500 tabular-nums">${filtered.length} de ${allTickets.length} solicitações</span>
                 <button id="btnRefreshTickets" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition shadow-sm">
                   <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
                   <span>Atualizar</span>
@@ -1099,7 +1260,7 @@
             ? 'bg-slate-900 text-white shadow-sm'
             : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900';
           const badgeHtml = tab.id === 'support' && openTicketsCount > 0
-            ? `<span class="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${isActive ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-700'}">${openTicketsCount}</span>`
+            ? `<span data-support-badge="1" class="rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${isActive ? 'bg-rose-500 text-white' : 'bg-rose-100 text-rose-700'}">${openTicketsCount}</span>`
             : '';
           return `
             <button type="button" role="tab" data-tab-id="${tab.id}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${cls}">
@@ -1247,6 +1408,7 @@
         }
 
         document.getElementById('btnAdminLogout').addEventListener('click', async () => {
+          teardownAdminSupportRealtime();
           await sb.auth.signOut();
           window.location.replace('/');
         });
@@ -1255,6 +1417,7 @@
         appEl.style.display = 'flex';
         await loadUsers();
         await loadTickets();
+        initAdminSupportRealtime();
       } catch (err) {
         console.error('Admin guard error:', err);
         window.location.replace('/');
