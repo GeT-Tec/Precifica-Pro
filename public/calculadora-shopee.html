@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Taxas Shopee: Calcule Preço de Venda e Margem Real</title>
+  <meta name="description" content="Simule grátis as comissões, taxa fixa por item e o degrau de R$ 80 na Shopee. Descubra o preço ideal para não perder margem nos seus anúncios." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#4F46E5" />
+  <link rel="canonical" href="https://precificamkt.vercel.app/calculadora-shopee" />
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/logo-icon.png" />
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PrecificaMkt" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:url" content="https://precificamkt.vercel.app/calculadora-shopee" />
+  <meta property="og:title" content="Calculadora de Taxas Shopee: Calcule Preço de Venda e Margem Real" />
+  <meta property="og:description" content="Simule grátis as comissões, taxa fixa por item e o degrau de R$ 80 na Shopee. Descubra o preço ideal para não perder margem nos seus anúncios." />
+  <meta property="og:image" content="https://precificamkt.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Calculadora de Taxas e Precificação Shopee — PrecificaMkt" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Calculadora de Taxas Shopee: Calcule Preço de Venda e Margem Real" />
+  <meta name="twitter:description" content="Simule grátis as comissões, taxa fixa por item e o degrau de R$ 80 na Shopee. Descubra o preço ideal para não perder margem nos seus anúncios." />
+  <meta name="twitter:image" content="https://precificamkt.vercel.app/og-image.png" />
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Calculadora de Taxas e Precificação Shopee",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "pt-BR",
+  "url": "https://precificamkt.vercel.app/calculadora-shopee",
+  "description": "Simule grátis as comissões, taxa fixa por item e o degrau de R$ 80 na Shopee. Descubra o preço ideal para não perder margem nos seus anúncios.",
+  "offers": {
+    "@type": "Offer",
+    "price": "29.90",
+    "priceCurrency": "BRL"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Qual é a comissão e a taxa fixa da Shopee por venda?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Na tabela de referência vigente com Frete Grátis incluso, anúncios até R$ 79,99 têm comissão de 20% + taxa fixa de R$ 4,50 por item (com teto de 50% em itens abaixo de R$ 9,00). De R$ 80,00 a R$ 99,99 a comissão passa para 14% + R$ 16,00 fixos; de R$ 100,00 a R$ 199,99 são 14% + R$ 20,00 fixos; e a partir de R$ 200,00 são 14% + R$ 26,00 fixos."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Por que vender a R$ 85 na Shopee pode dar menos lucro que vender a R$ 79,90?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Porque a mudança de faixa aos R$ 80,00 eleva a taxa fixa em R$ 11,50 (de R$ 4,50 para R$ 16,00), enquanto a redução de 6 pontos percentuais na comissão compensa menos da metade disso nessa faixa de preço. Em um produto com custo de R$ 44,00, por exemplo, anunciar a R$ 79,90 gera R$ 15,42 de lucro antes de impostos, contra R$ 13,10 a R$ 85,00."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "A taxa fixa da Shopee é cobrada por pedido ou por unidade vendida?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A taxa fixa é cobrada por unidade (item) vendida no pedido. Se o comprador adicionar duas unidades do mesmo SKU no carrinho, a Shopee desconta duas vezes a taxa fixa da respectiva faixa de preço unitário."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Qual a diferença de taxas entre vender com CPF ou CNPJ na Shopee?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Contas CNPJ e contas CPF com até 450 pedidos nos últimos 90 dias pagam apenas a comissão e a taxa fixa padrão da faixa. Contas CPF que superam 450 pedidos em 90 dias têm acréscimo de R$ 3,00 por item vendido na taxa fixa."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como calcular na Shopee incluindo impostos, embalagem e comparando outros marketplaces?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No simulador gratuito desta página você calcula preço ideal, comissão, taxa fixa e alerta de degrau da Shopee. Ao criar sua conta gratuita no PrecificaMkt (com degustação de 5 minutos sem cartão), você libera o cálculo com imposto (MEI/Simples Nacional), embalagem, frete, histórico salvo na nuvem e comparativo simultâneo com Mercado Livre, TikTok Shop e Shein."
+      }
+    }
+  ]
+}
+  </script>
+
+  <style>
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text: #0F172A;
+  --text-2: #334155;
+  --muted: #475569;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --indigo: #4F46E5;
+  --indigo-hover: #4338CA;
+  --indigo-soft: #EEF2FF;
+  --indigo-border: #C7D2FE;
+  --emerald-text: #047857;
+  --emerald-bright: #34D399;
+  --emerald-soft: #ECFDF5;
+  --emerald-border: #A7F3D0;
+  --amber-text: #78350F;
+  --amber-soft: #FFFBEB;
+  --amber-border: #F59E0B;
+  --rose-text: #BE123C;
+  --rose-soft: #FFF1F2;
+  --rose-border: #FECDD3;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.10), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--indigo);
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus { left: 16px; }
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+@media (min-width: 768px) {
+  .container { padding: 0 24px; }
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+.calc-grid > *, .raiox-list > *, .highlights-grid > *, .footer-grid > * { min-width: 0; }
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(248, 250, 252, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.brand-logo { width: 40px; height: 40px; display: block; flex-shrink: 0; }
+.brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.brand-precifica { color: #1F3762; }
+.brand-mkt { color: #047857; }
+
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.link-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-2);
+  text-decoration: none;
+  border-radius: 10px;
+}
+.link-login:hover { color: var(--text); background: #E2E8F0; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+  text-align: center;
+}
+.btn-primary {
+  background: var(--indigo);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+.btn-primary:hover { background: var(--indigo-hover); }
+.btn-primary:active { transform: translateY(1px); }
+.btn-sm { min-height: 44px; padding: 10px 16px; font-size: 0.9375rem; }
+.btn-full { width: 100%; }
+
+/* Hero + Simulator Section */
+.hero-calc { padding: 24px 0 44px; }
+@media (min-width: 768px) { .hero-calc { padding: 36px 0 56px; } }
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.breadcrumb a { color: var(--indigo); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--indigo-soft);
+  border: 1px solid var(--indigo-border);
+  color: #3730A3;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: var(--text);
+}
+h1 { font-size: clamp(1.625rem, 3.8vw, 2.375rem); font-weight: 800; }
+h2 { font-size: clamp(1.375rem, 3vw, 1.875rem); font-weight: 800; }
+h3 { font-size: 1.0625rem; font-weight: 700; }
+
+.hero-lead {
+  margin: 10px 0 22px;
+  font-size: 1.0625rem;
+  color: var(--text-2);
+  max-width: 68ch;
+}
+
+/* Main Simulator Card */
+.calc-grid {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .calc-grid { grid-template-columns: 1fr 1.05fr; gap: 24px; align-items: start; }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  padding: 20px;
+}
+@media (min-width: 640px) { .panel { padding: 24px; } }
+
+.panel-title {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.field-block { margin-bottom: 18px; }
+.field-block:last-of-type { margin-bottom: 14px; }
+
+.field-label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.input-wrap { position: relative; display: flex; align-items: center; }
+.input-prefix, .input-suffix {
+  position: absolute;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-2);
+  pointer-events: none;
+}
+.input-prefix { left: 14px; }
+.input-suffix { right: 14px; }
+
+.text-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  font-family: inherit;
+}
+.text-input.has-prefix { padding-left: 44px; }
+.text-input.has-suffix { padding-right: 38px; }
+.text-input:focus {
+  outline: none;
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+}
+
+.margin-presets {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.preset-btn {
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.preset-btn:hover { border-color: var(--indigo); }
+.preset-btn.is-active {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #FFFFFF;
+}
+
+fieldset.choice-group {
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+}
+fieldset.choice-group legend {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+  display: block;
+}
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 480px) {
+  .choice-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+}
+.choice-opt { position: relative; }
+.choice-opt input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.choice-opt label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.choice-opt label strong {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+.choice-opt label span {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+.choice-opt input:checked + label {
+  border-color: var(--indigo);
+  background: var(--indigo-soft);
+}
+.choice-opt input:checked + label strong { color: #312E81; }
+.choice-opt input:focus-visible + label { outline: 3px solid var(--indigo); outline-offset: 2px; }
+
+.included-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Result Panel (High-Contrast Dark Header + Clear Breakdown) */
+.result-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.result-hero {
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 20px;
+}
+@media (min-width: 640px) { .result-hero { padding: 24px; } }
+
+.result-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.result-kicker {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #CBD5E1;
+}
+.tier-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.result-price {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--emerald-bright);
+  margin: 0;
+}
+
+.result-body { padding: 20px; }
+@media (min-width: 640px) { .result-body { padding: 22px 24px; } }
+
+.error-msg {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--rose-soft);
+  border: 1px solid var(--rose-border);
+  color: var(--rose-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.error-msg[hidden] { display: none; }
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 480px) {
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.metrics-grid[hidden] { display: none; }
+
+.metric-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.metric-card.full {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.metric-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.metric-val {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+}
+.metric-val.profit { color: var(--emerald-text); }
+.metric-sub {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+.degrau-alert {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--amber-soft);
+  border: 2px solid var(--amber-border);
+  color: var(--amber-text);
+}
+.degrau-alert[hidden] { display: none; }
+.degrau-alert[data-kind="guard"],
+.degrau-alert[data-kind="sweetspot"] {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-text);
+  color: #064E3B;
+}
+.degrau-title {
+  margin: 0 0 4px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+.degrau-text {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.48;
+}
+
+/* Raio-X Conversion Trigger Card */
+.raiox-card {
+  margin-top: 20px;
+  background: var(--surface);
+  border: 2px solid var(--indigo-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.raiox-head {
+  background: var(--indigo-soft);
+  border-bottom: 1px solid var(--indigo-border);
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.raiox-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: #1E1B4B;
+  margin: 0;
+}
+.raiox-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--indigo);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.raiox-body { padding: 18px 20px 22px; }
+.raiox-sub {
+  margin: 0 0 14px;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+.raiox-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: grid;
+  gap: 10px;
+}
+.raiox-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.raiox-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.raiox-lock-ico { color: var(--indigo); flex-shrink: 0; }
+.raiox-blur-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #E2E8F0;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.raiox-blur-val {
+  filter: blur(4.5px);
+  user-select: none;
+}
+.cta-note {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+/* Educational & FAQ Sections */
+.section { padding: 44px 0; }
+.section-alt {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+@media (min-width: 768px) { .section { padding: 60px 0; } }
+
+.section-intro {
+  margin: 12px 0 24px;
+  font-size: 1rem;
+  color: var(--text-2);
+  max-width: 72ch;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.tiers-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 580px;
+  text-align: left;
+  font-size: 0.9375rem;
+}
+.tiers-table th {
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.tiers-table td {
+  padding: 13px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+.tiers-table tbody tr:nth-child(even) td { background: var(--bg); }
+
+.highlights-grid {
+  margin-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .highlights-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+}
+.info-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.info-card p {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+
+.faq-list {
+  margin-top: 24px;
+  display: grid;
+  gap: 10px;
+  max-width: 860px;
+}
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px 18px;
+}
+.faq-item summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+";
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--indigo);
+  flex-shrink: 0;
+}
+.faq-item[open] summary::after { content: "−"; }
+.faq-answer {
+  padding: 0 0 16px;
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+
+/* Footer */
+.site-footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 36px 0;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+.footer-grid { display: grid; gap: 24px; }
+@media (min-width: 768px) {
+  .footer-grid { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
+}
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 6px;
+}
+.footer-links a {
+  color: var(--text-2);
+  text-decoration: none;
+  font-weight: 600;
+}
+.footer-links a:hover { color: var(--indigo); text-decoration: underline; }
+.footer-soon { color: var(--muted); font-weight: 500; }
+.footer-bottom {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/comecar" aria-label="PrecificaMKT — início">
+        <img class="brand-logo" src="/assets/img/logo-icon-96.png" width="40" height="40" alt="" aria-hidden="true" />
+        <span class="brand-name"><span class="brand-precifica">Precifica</span><span class="brand-mkt">MKT</span></span>
+      </a>
+      <nav class="header-actions" aria-label="Navegação principal">
+        <a class="link-login" href="/">Entrar</a>
+        <a class="btn btn-primary btn-sm" href="/?signup=1" data-cta="header">Testar grátis</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero-calc" aria-labelledby="pageTitle">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Caminho da página">
+          <a href="/comecar">PrecificaMkt</a>
+          <span aria-hidden="true">/</span>
+          <span>Calculadora Shopee</span>
+        </nav>
+
+        <span class="eyebrow">Simulador Gratuito · Regras de Referência Vigentes</span>
+        <h1 id="pageTitle">Calculadora de Taxas e Precificação Shopee</h1>
+        <p class="hero-lead">Descubra em segundos por quanto anunciar na Shopee descontando comissão percentual, taxa fixa por unidade e evitando a armadilha do degrau de R$ 80,00.</p>
+
+        <div id="calcApp" class="calc-grid" data-platform="shopee">
+          <!-- Formulário aberto (sem login) -->
+          <form class="panel" id="calcForm" onsubmit="return false;" aria-label="Simulador de precificação Shopee">
+            <h2 class="panel-title">Dados do anúncio na Shopee</h2>
+
+            <div class="field-block">
+              <label class="field-label" for="calcCost">Custo do Produto (R$)</label>
+              <div class="input-wrap">
+                <span class="input-prefix" aria-hidden="true">R$</span>
+                <input id="calcCost" class="text-input has-prefix tabular" type="text" inputmode="decimal" value="44,00" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="field-block">
+              <label class="field-label" for="calcMargin">Margem de Lucro Desejada (%)</label>
+              <div class="margin-presets" role="group" aria-label="Atalhos de margem">
+              <button type="button" class="preset-btn" data-margin-preset="10" aria-pressed="false">10%</button>
+              <button type="button" class="preset-btn" data-margin-preset="15" aria-pressed="false">15%</button>
+              <button type="button" class="preset-btn is-active" data-margin-preset="20" aria-pressed="true">20%</button>
+              <button type="button" class="preset-btn" data-margin-preset="25" aria-pressed="false">25%</button>
+              <button type="button" class="preset-btn" data-margin-preset="30" aria-pressed="false">30%</button>
+              </div>
+              <div class="input-wrap">
+                <input id="calcMargin" class="text-input has-suffix tabular" type="text" inputmode="decimal" value="20" autocomplete="off" />
+                <span class="input-suffix" aria-hidden="true">%</span>
+              </div>
+            </div>
+
+            <fieldset class="choice-group">
+              <legend>Participa do Programa de Frete Grátis / Campanha?</legend>
+              <div class="included-pill" style="margin-bottom:8px;">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span>Programa de Frete Grátis padrão já incluso nas alíquotas da tabela vigente.</span>
+              </div>
+              <div class="choice-grid cols-2">
+                <div class="choice-opt">
+                  <input type="radio" name="calcCampaign" id="campNo" value="0" checked />
+                  <label for="campNo">
+                    <strong>Padrão Frete Grátis</strong>
+                    <span>Sem campanha extra (0%)</span>
+                  </label>
+                </div>
+                <div class="choice-opt">
+                  <input type="radio" name="calcCampaign" id="campYes" value="1" />
+                  <label for="campYes">
+                    <strong>Campanha Destaque</strong>
+                    <span>Adicional de +2,5%</span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="choice-group">
+              <legend>Tipo de Conta</legend>
+              <div class="choice-grid cols-2">
+                <div class="choice-opt">
+                  <input type="radio" name="calcAccount" id="accCnpj" value="cnpj" checked />
+                  <label for="accCnpj">
+                    <strong>CNPJ (ou CPF inicial)</strong>
+                    <span>Até 450 pedidos/90d</span>
+                  </label>
+                </div>
+                <div class="choice-opt">
+                  <input type="radio" name="calcAccount" id="accCpfHigh" value="cpf_high" />
+                  <label for="accCpfHigh">
+                    <strong>CPF &gt; 450 pedidos</strong>
+                    <span>+ R$ 3,00 por item (90d)</span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+          </form>
+
+          <!-- Resultado imediato + Gatilho Raio-X -->
+          <div>
+            <div class="result-panel" aria-live="polite">
+              <div class="result-hero">
+                <div class="result-top-row">
+                  <span class="result-kicker">Preço de Venda Sugerido</span>
+                  <span class="tier-badge" id="resTierBadge">R$ 80,00 a R$ 99,99</span>
+                </div>
+                <p class="result-price tabular" id="resPrice">R$ 90,91</p>
+              </div>
+
+              <div class="result-body">
+                <p class="error-msg" id="resErrorMsg" hidden></p>
+
+                <div class="metrics-grid" id="resMetrics">
+                  <div class="metric-card">
+                    <span class="metric-label">Total de Taxas Shopee</span>
+                    <strong class="metric-val tabular" id="resTotalFee">R$ 28,73</strong>
+                    <span class="metric-sub tabular" id="resFeeDetail">14,0% (R$ 12,73) + R$ 16,00 fixa</span>
+                  </div>
+
+                  <div class="metric-card">
+                    <span class="metric-label">Lucro Bruto Estimado</span>
+                    <strong class="metric-val profit tabular" id="resProfit">R$ 18,18</strong>
+                    <span class="metric-sub tabular" id="resMarginReal">20,0% sobre o preço</span>
+                  </div>
+
+                  <div class="metric-card full">
+                    <span class="metric-label">Repasse líquido estimado da Shopee (antes de custo e impostos)</span>
+                    <strong class="metric-val tabular" id="resNetReceive">R$ 62,18</strong>
+                  </div>
+                </div>
+
+                <div class="degrau-alert" id="resDegrauBox" data-kind="cliff-jump">
+                  <p class="degrau-title" id="resDegrauTitle">⚠️ Alerta de Degrau: Zona Crítica acima de R$ 79,99</p>
+                  <p class="degrau-text" id="resDegrauText">Para atingir 20,0% de margem, o preço precisou saltar para R$ 90,91 porque a partir de R$ 80,00 a taxa fixa sobe para R$ 16,00. Ajustando o preço para R$ 79,90, você economiza R$ 8,25 em taxas Shopee por item (tarifa cai para R$ 20,48) e mantém R$ 15,42 de lucro (19,3%) — evitando a zona crítica de R$ 80,00 (onde sobrariam apenas R$ 8,80).</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloco 4: Gatilho de Conversão -->
+            <aside class="raiox-card" aria-labelledby="raioxTitle">
+              <div class="raiox-head">
+                <h2 class="raiox-head-title" id="raioxTitle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span>Raio-X de Lucro Real e Comparativo</span>
+                </h2>
+                <span class="raiox-badge">Teste grátis 5 min</span>
+              </div>
+              <div class="raiox-body">
+                <p class="raiox-sub">Veja o que ainda falta descontar antes de publicar seu anúncio na Shopee:</p>
+                <ul class="raiox-list">
+              <li class="raiox-item">
+                <span class="raiox-name">
+                  <svg class="raiox-lock-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span>Desconto real de Impostos (Simples Nacional / MEI)</span>
+                </span>
+                <span class="raiox-blur-pill" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span class="raiox-blur-val">− R$ 5,45 (6,0%)</span>
+                </span>
+              </li>
+              <li class="raiox-item">
+                <span class="raiox-name">
+                  <svg class="raiox-lock-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span>Custo de Embalagem, Insumos e Shopee Ads (ROAS)</span>
+                </span>
+                <span class="raiox-blur-pill" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span class="raiox-blur-val">− R$ 3,20 / un.</span>
+                </span>
+              </li>
+              <li class="raiox-item">
+                <span class="raiox-name">
+                  <svg class="raiox-lock-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span>Comparativo lado a lado (Shopee vs. Mercado Livre vs. TikTok Shop vs. Shein)</span>
+                </span>
+                <span class="raiox-blur-pill" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span class="raiox-blur-val">4 preços ideais</span>
+                </span>
+              </li>
+              <li class="raiox-item">
+                <span class="raiox-name">
+                  <svg class="raiox-lock-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span>Salvar precificação no histórico na nuvem</span>
+                </span>
+                <span class="raiox-blur-pill" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span class="raiox-blur-val">Catálogo salvo</span>
+                </span>
+              </li>
+                </ul>
+                <a class="btn btn-primary btn-full" href="/?signup=1" data-cta="raiox">Desbloquear Análise Completa Grátis</a>
+                <p class="cta-note">Cadastro rápido com degustação gratuita de 5 minutos · sem cartão</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloco 5: Conteúdo Educativo -->
+    <section class="section section-alt" aria-labelledby="eduTitle">
+      <div class="container">
+        <h2 id="eduTitle">Como funcionam as taxas e faixas de preço da Shopee</h2>
+        <p class="section-intro">A Shopee utiliza uma estrutura de comissão percentual combinada com uma taxa fixa por unidade vendida, variando conforme a faixa de preço do anúncio. Os valores abaixo seguem a tabela de referência vigente no Brasil e podem ser ajustados manualmente dentro do aplicativo PrecificaMkt.</p>
+
+        <div class="table-wrap">
+          <table class="tiers-table">
+            <thead>
+              <tr>
+                <th scope="col">Faixa de preço do anúncio</th>
+                <th scope="col">Comissão</th>
+                <th scope="col">Taxa fixa por unidade</th>
+                <th scope="col">Observação prática</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Até R$ 79,99</strong></td>
+                <td class="tabular">20%</td>
+                <td>R$ 4,50 por item (abaixo de R$ 9,00, limitada a 50% do preço)</td>
+                <td>Ideal para giro rápido; atenção redobrada ao se aproximar de R$ 80,00.</td>
+              </tr>
+              <tr>
+                <td><strong>R$ 80,00 a R$ 99,99</strong></td>
+                <td class="tabular">14%</td>
+                <td>R$ 16,00 por item</td>
+                <td>Zona crítica de degrau: o salto de R$ 11,50 na taxa fixa reduz o lucro líquido logo acima de R$ 80.</td>
+              </tr>
+              <tr>
+                <td><strong>R$ 100,00 a R$ 199,99</strong></td>
+                <td class="tabular">14%</td>
+                <td>R$ 20,00 por item</td>
+                <td>A comissão de 14% ajuda a diluir a tarifa fixa conforme o ticket sobe.</td>
+              </tr>
+              <tr>
+                <td><strong>R$ 200,00 ou mais</strong></td>
+                <td class="tabular">14%</td>
+                <td>R$ 26,00 por item</td>
+                <td>Maior previsibilidade percentual para produtos de ticket médio e alto.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="highlights-grid">
+          <article class="info-card">
+            <h3>Por que a taxa fixa por unidade pesa tanto</h3>
+            <p>A tarifa fixa é cobrada sobre cada unidade vendida, e não por pedido. Se um cliente compra 3 unidades avulsas de um item de R$ 25,00, a taxa fixa incide 3 vezes — por isso kits bem estruturados mudam a margem real.</p>
+          </article>
+          <article class="info-card">
+            <h3>A armadilha matemática do degrau de R$ 80,00</h3>
+            <p>Ao passar de R$ 79,99 para R$ 80,00, a comissão cai de 20% para 14% (−R$ 4,80), mas a taxa fixa salta de R$ 4,50 para R$ 16,00 (+R$ 11,50). Na prática, entre R$ 80 e R$ 88 o vendedor recebe menos dinheiro no bolso do que vendendo a R$ 79,90.</p>
+          </article>
+          <article class="info-card">
+            <h3>Conta CNPJ vs. CPF de alto volume e Campanhas</h3>
+            <p>Vendedores com CPF que ultrapassam 450 pedidos em 90 dias pagam adicional de R$ 3,00 por item sobre a taxa fixa. Já a participação em campanhas de destaque acrescenta 2,5% sobre o preço de venda.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" aria-labelledby="faqTitle">
+      <div class="container">
+        <h2 id="faqTitle">Perguntas frequentes sobre taxas e precificação na Shopee</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Qual é a comissão e a taxa fixa da Shopee por venda?</summary>
+            <p class="faq-answer">Na tabela de referência vigente com Frete Grátis incluso, anúncios até R$ 79,99 têm comissão de 20% + taxa fixa de R$ 4,50 por item (com teto de 50% em itens abaixo de R$ 9,00). De R$ 80,00 a R$ 99,99 a comissão passa para 14% + R$ 16,00 fixos; de R$ 100,00 a R$ 199,99 são 14% + R$ 20,00 fixos; e a partir de R$ 200,00 são 14% + R$ 26,00 fixos.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Por que vender a R$ 85 na Shopee pode dar menos lucro que vender a R$ 79,90?</summary>
+            <p class="faq-answer">Porque a mudança de faixa aos R$ 80,00 eleva a taxa fixa em R$ 11,50 (de R$ 4,50 para R$ 16,00), enquanto a redução de 6 pontos percentuais na comissão compensa menos da metade disso nessa faixa de preço. Em um produto com custo de R$ 44,00, por exemplo, anunciar a R$ 79,90 gera R$ 15,42 de lucro antes de impostos, contra R$ 13,10 a R$ 85,00.</p>
+          </details>
+          <details class="faq-item">
+            <summary>A taxa fixa da Shopee é cobrada por pedido ou por unidade vendida?</summary>
+            <p class="faq-answer">A taxa fixa é cobrada por unidade (item) vendida no pedido. Se o comprador adicionar duas unidades do mesmo SKU no carrinho, a Shopee desconta duas vezes a taxa fixa da respectiva faixa de preço unitário.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Qual a diferença de taxas entre vender com CPF ou CNPJ na Shopee?</summary>
+            <p class="faq-answer">Contas CNPJ e contas CPF com até 450 pedidos nos últimos 90 dias pagam apenas a comissão e a taxa fixa padrão da faixa. Contas CPF que superam 450 pedidos em 90 dias têm acréscimo de R$ 3,00 por item vendido na taxa fixa.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Como calcular na Shopee incluindo impostos, embalagem e comparando outros marketplaces?</summary>
+            <p class="faq-answer">No simulador gratuito desta página você calcula preço ideal, comissão, taxa fixa e alerta de degrau da Shopee. Ao criar sua conta gratuita no PrecificaMkt (com degustação de 5 minutos sem cartão), você libera o cálculo com imposto (MEI/Simples Nacional), embalagem, frete, histórico salvo na nuvem e comparativo simultâneo com Mercado Livre, TikTok Shop e Shein.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/comecar" aria-label="PrecificaMKT — início">
+            <img class="brand-logo" src="/assets/img/logo-icon-96.png" width="40" height="40" alt="" aria-hidden="true" />
+            <span class="brand-name"><span class="brand-precifica">Precifica</span><span class="brand-mkt">MKT</span></span>
+          </a>
+          <p style="margin:12px 0 0;">© 2026 PrecificaMkt · CNPJ 70.215.202/0001-36</p>
+        </div>
+
+        <div>
+          <strong style="color:var(--text);">Calculadoras</strong>
+          <ul class="footer-links">
+            <li><a href="/comecar">Visão Geral · 4 Marketplaces</a></li>
+            <li><a href="/calculadora-shopee" aria-current="page">Calculadora Shopee</a></li>
+            <li><span class="footer-soon">Calculadora Mercado Livre (em breve)</span></li>
+            <li><span class="footer-soon">Calculadora TikTok Shop (em breve)</span></li>
+            <li><span class="footer-soon">Calculadora Shein (em breve)</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <strong style="color:var(--text);">Legal</strong>
+          <ul class="footer-links">
+            <li><a href="/termos">Termos de Uso</a></li>
+            <li><a href="/termos">Política de Privacidade (LGPD)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <strong style="color:var(--text);">Atendimento</strong>
+          <ul class="footer-links">
+            <li><a href="mailto:rsrv.lake@gmail.com">rsrv.lake@gmail.com</a></li>
+            <li><a href="https://wa.me/5527999993008" target="_blank" rel="noopener">WhatsApp: (27) 99999-3008</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        Mercado Livre, Shopee, TikTok Shop e Shein são marcas de seus respectivos titulares. O PrecificaMkt é uma ferramenta independente, sem afiliação ou endosso dessas empresas. Simulações com base em taxas de referência vigentes, ajustáveis pelo usuário no aplicativo.
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="/assets/js/calculadora-mkt.js"></script>
+</body>
+</html>
