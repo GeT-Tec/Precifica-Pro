@@ -244,7 +244,48 @@
   }
 
   function getDegrauAlert(platformId, cost, marginPct, solved, opts) {
-    if (platformId !== 'shopee' || !solved || !solved.feasible || !solved.price) return null;
+    if (!solved || !solved.feasible || !solved.price) return null;
+
+    if (platformId === 'ml') {
+      var mlFixedOn = !opts || opts.mlFixedUnder79 !== false;
+      if (mlFixedOn && solved.price >= 68.00 && solved.price < 79.00) {
+        var at79 = evaluateAtPrice('ml', cost, 79.00, opts);
+        if (at79.profit > solved.profit + 0.50) {
+          return {
+            kind: 'sweetspot',
+            title: '💡 Oportunidade no Degrau de R$ 79,00',
+            message: 'A partir de R$ 79,00 a taxa fixa por item (' + fmtBRL(solved.fixedFee) + ') cai para R$ 0,00. Testar R$ 79,00 eleva a sobra antes do frete para ' + fmtBRL(at79.profit) + ' (' + fmtPct(at79.marginPct) + ') — lembre-se de simular o custo do Frete Grátis obrigatório no app PrecificaMkt.'
+          };
+        }
+      }
+      if (mlFixedOn && solved.price >= 49.00 && solved.price <= 52.00) {
+        var at4890 = evaluateAtPrice('ml', cost, 48.90, opts);
+        if (at4890.profit > 0 && (solved.fixedFee - at4890.bd.fixedFee) >= 1.0) {
+          return {
+            kind: 'upper-cliff',
+            title: '💡 Degrau de Taxa Fixa aos R$ 49,00',
+            message: 'A partir de R$ 49,00 a taxa fixa sobe de R$ 6,65 para R$ 7,75. Em R$ 48,90 você economiza R$ 1,10 na tarifa fixa e mantém ' + fmtBRL(at4890.profit) + ' de lucro (' + fmtPct(at4890.marginPct) + ').'
+          };
+        }
+      }
+      return null;
+    }
+
+    if (platformId === 'tiktok') {
+      if (solved.price >= 45.00 && solved.price < 50.00) {
+        var at50 = evaluateAtPrice('tiktok', cost, 50.00, opts);
+        if (at50.profit > solved.profit) {
+          return {
+            kind: 'sweetspot',
+            title: '💡 Degrau de R$ 50,00 no TikTok Shop',
+            message: 'A partir de R$ 50,00 a comissão base do TikTok Shop cai de 10% para 6% (+ R$ 6,00 fixos). Posicionando em R$ 50,00, seu lucro sobe para ' + fmtBRL(at50.profit) + ' (' + fmtPct(at50.marginPct) + ').'
+          };
+        }
+      }
+      return null;
+    }
+
+    if (platformId !== 'shopee') return null;
 
     var at7990 = evaluateAtPrice('shopee', cost, 79.90, opts);
     var at8000 = evaluateAtPrice('shopee', cost, 80.00, opts);
@@ -381,6 +422,7 @@
   if (!appEl) return;
 
   var platformId = appEl.getAttribute('data-platform') || 'shopee';
+  var platformName = appEl.getAttribute('data-platform-name') || 'Shopee';
   var costInput = document.getElementById('calcCost');
   var marginInput = document.getElementById('calcMargin');
   var presetBtns = document.querySelectorAll('[data-margin-preset]');
@@ -409,7 +451,45 @@
     }
   }
 
+  function clampPct(raw, fallback) {
+    var n = parseDecimal(raw);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(60, Math.max(0, n));
+  }
+
   function getSelectedOpts() {
+    if (platformId === 'ml') {
+      var mlModeChecked = document.querySelector('input[name="mlMode"]:checked');
+      var mlFixedChecked = document.querySelector('input[name="mlFixedUnder79"]:checked');
+      var mlRateEl = document.getElementById('mlRateInput');
+      var mlMode = mlModeChecked ? mlModeChecked.value : 'classico';
+      var fallbackRate = mlMode === 'premium' ? 17 : 12;
+      return {
+        mlMode: mlMode,
+        mlRate: mlRateEl ? clampPct(mlRateEl.value, fallbackRate) : fallbackRate,
+        mlFixedUnder79: mlFixedChecked ? mlFixedChecked.value === '1' : true
+      };
+    }
+
+    if (platformId === 'tiktok') {
+      var shipChecked = document.querySelector('input[name="tiktokShipProg"]:checked');
+      var affEl = document.getElementById('tiktokAffiliateInput');
+      return {
+        tiktokShippingProg: shipChecked ? shipChecked.value === '1' : false,
+        tiktokAffiliate: affEl ? clampPct(affEl.value, 0) : 0
+      };
+    }
+
+    if (platformId === 'shein') {
+      var shCatChecked = document.querySelector('input[name="sheinCategory"]:checked');
+      var shRateEl = document.getElementById('sheinRateInput');
+      var fallbackSh = shCatChecked && shCatChecked.value === '20' ? 20 : 18;
+      return {
+        sheinRate: shRateEl ? clampPct(shRateEl.value, fallbackSh) : fallbackSh,
+        sheinFixed: 0
+      };
+    }
+
     var campChecked = document.querySelector('input[name="calcCampaign"]:checked');
     var accChecked = document.querySelector('input[name="calcAccount"]:checked');
     return {
@@ -445,7 +525,7 @@
         resErrorMsg.textContent = 'Informe uma margem desejada entre 0% e 79%.';
       } else {
         resTierBadge.textContent = 'Combinação inviável';
-        resErrorMsg.textContent = 'A soma de comissão Shopee + margem desejada atingiu ou superou 100%. Reduza a margem desejada.';
+        resErrorMsg.textContent = 'A soma de comissão ' + platformName + ' + margem desejada atingiu ou superou 100%. Reduza a margem desejada.';
       }
       return;
     }
@@ -487,9 +567,41 @@
   costInput.addEventListener('input', function () { render(true); });
   marginInput.addEventListener('input', function () { render(true); });
 
-  var radios = document.querySelectorAll('input[name="calcCampaign"], input[name="calcAccount"]');
-  for (var rIdx = 0; rIdx < radios.length; rIdx++) {
-    radios[rIdx].addEventListener('change', function () { render(true); });
+  var mlRateInputEl = document.getElementById('mlRateInput');
+  if (mlRateInputEl) {
+    mlRateInputEl.addEventListener('input', function () { render(true); });
+  }
+  var tiktokAffiliateInputEl = document.getElementById('tiktokAffiliateInput');
+  if (tiktokAffiliateInputEl) {
+    tiktokAffiliateInputEl.addEventListener('input', function () { render(true); });
+  }
+  var sheinRateInputEl = document.getElementById('sheinRateInput');
+  if (sheinRateInputEl) {
+    sheinRateInputEl.addEventListener('input', function () { render(true); });
+  }
+
+  var mlModeRadios = document.querySelectorAll('input[name="mlMode"]');
+  for (var mIdx = 0; mIdx < mlModeRadios.length; mIdx++) {
+    mlModeRadios[mIdx].addEventListener('change', function (ev) {
+      var defRate = ev.currentTarget.getAttribute('data-default-rate');
+      if (mlRateInputEl && defRate) {
+        mlRateInputEl.value = defRate;
+      }
+    });
+  }
+
+  var sheinCatRadios = document.querySelectorAll('input[name="sheinCategory"]');
+  for (var sIdx = 0; sIdx < sheinCatRadios.length; sIdx++) {
+    sheinCatRadios[sIdx].addEventListener('change', function (ev) {
+      if (sheinRateInputEl) {
+        sheinRateInputEl.value = ev.currentTarget.value;
+      }
+    });
+  }
+
+  var formRadios = document.querySelectorAll('#calcForm input[type="radio"]');
+  for (var rIdx = 0; rIdx < formRadios.length; rIdx++) {
+    formRadios[rIdx].addEventListener('change', function () { render(true); });
   }
 
   render(false);

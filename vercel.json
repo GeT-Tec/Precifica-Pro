@@ -6,7 +6,10 @@
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/comecar", "destination": "/comecar.html" },
     { "source": "/termos", "destination": "/termos.html" },
-    { "source": "/calculadora-shopee", "destination": "/calculadora-shopee.html" }
+    { "source": "/calculadora-shopee", "destination": "/calculadora-shopee.html" },
+    { "source": "/calculadora-mercado-livre", "destination": "/calculadora-mercado-livre.html" },
+    { "source": "/calculadora-tiktok-shop", "destination": "/calculadora-tiktok-shop.html" },
+    { "source": "/calculadora-shein", "destination": "/calculadora-shein.html" }
   ],
   "headers": [
     {

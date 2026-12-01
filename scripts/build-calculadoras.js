@@ -41,9 +41,186 @@ function buildFooterCalcLinks(currentSlug) {
   return items.join('\n            ');
 }
 
+function buildPlatformControlsHtml(cfg) {
+  const defaults = cfg.defaults || {};
+  const includedHtml = cfg.includedNote
+    ? `<div class="included-pill" style="margin-bottom:14px;">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              <span>${esc(cfg.includedNote)}</span>
+            </div>`
+    : '';
+
+  if (cfg.platformId === 'ml') {
+    const isPremium = defaults.mlMode === 'premium';
+    const rateVal = Number.isFinite(defaults.mlRate) ? defaults.mlRate : (isPremium ? 17 : 12);
+    const fixedUnder79 = defaults.mlFixedUnder79 !== false;
+    return `${includedHtml}
+            <fieldset class="choice-group">
+              <legend>Modalidade do Anúncio</legend>
+              <div class="choice-grid cols-2">
+                <div class="choice-opt">
+                  <input type="radio" name="mlMode" id="mlModeClassico" value="classico" data-default-rate="12"${isPremium ? '' : ' checked'} />
+                  <label for="mlModeClassico">
+                    <strong>Anúncio Clássico</strong>
+                    <span>10% a 14% (sem 12x s/ juros)</span>
+                  </label>
+                </div>
+                <div class="choice-opt">
+                  <input type="radio" name="mlMode" id="mlModePremium" value="premium" data-default-rate="17"${isPremium ? ' checked' : ''} />
+                  <label for="mlModePremium">
+                    <strong>Anúncio Premium</strong>
+                    <span>15% a 19% (até 12x s/ juros)</span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="field-block">
+              <label class="field-label" for="mlRateInput">Alíquota da Categoria (%)</label>
+              <div class="input-wrap">
+                <input id="mlRateInput" class="text-input has-suffix tabular" type="text" inputmode="decimal" value="${esc(String(rateVal))}" autocomplete="off" />
+                <span class="input-suffix" aria-hidden="true">%</span>
+              </div>
+            </div>
+
+            <fieldset class="choice-group">
+              <legend>Taxa Fixa abaixo de R$ 79,00</legend>
+              <div class="choice-grid cols-2">
+                <div class="choice-opt">
+                  <input type="radio" name="mlFixedUnder79" id="mlFixedYes" value="1"${fixedUnder79 ? ' checked' : ''} />
+                  <label for="mlFixedYes">
+                    <strong>Aplicar regra padrão</strong>
+                    <span>R$ 6,25 / R$ 6,65 / R$ 7,75</span>
+                  </label>
+                </div>
+                <div class="choice-opt">
+                  <input type="radio" name="mlFixedUnder79" id="mlFixedNo" value="0"${fixedUnder79 ? '' : ' checked'} />
+                  <label for="mlFixedNo">
+                    <strong>Sem taxa fixa</strong>
+                    <span>Isento ou acima de R$ 79</span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>`;
+  }
+
+  if (cfg.platformId === 'tiktok') {
+    const shipProg = Boolean(defaults.tiktokShippingProg);
+    const affVal = Number.isFinite(defaults.tiktokAffiliate) ? defaults.tiktokAffiliate : 0;
+    return `${includedHtml}
+            <fieldset class="choice-group">
+              <legend>Programa de Taxas de Envio</legend>
+              <div class="choice-grid cols-2">
+                <div class="choice-opt">
+                  <input type="radio" name="tiktokShipProg" id="ttShipNo" value="0"${shipProg ? '' : ' checked'} />
+                  <label for="ttShipNo">
+                    <strong>Padrão (Sem programa)</strong>
+                    <span>Comissão 10% (&lt;R$50) ou 6%</span>
+                  </label>
+                </div>
+                <div class="choice-opt">
+                  <input type="radio" name="tiktokShipProg" id="ttShipYes" value="1"${shipProg ? ' checked' : ''} />
+                  <label for="ttShipYes">
+                    <strong>Programa de Envio</strong>
+                    <span>+6% (teto de R$ 50,00)</span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="field-block">
+              <label class="field-label" for="tiktokAffiliateInput">Comissão de Afiliado / Criador (%)</label>
+              <div class="input-wrap">
+                <input id="tiktokAffiliateInput" class="text-input has-suffix tabular" type="text" inputmode="decimal" value="${esc(String(affVal))}" autocomplete="off" />
+                <span class="input-suffix" aria-hidden="true">%</span>
+              </div>
+            </div>`;
+  }
+
+  if (cfg.platformId === 'shein') {
+    const isModa = defaults.sheinCategory === 'moda' || Number(defaults.sheinRate) === 20;
+    const rateVal = Number.isFinite(defaults.sheinRate) ? defaults.sheinRate : (isModa ? 20 : 18);
+    return `${includedHtml}
+            <fieldset class="choice-group">
+              <legend>Categoria na Shein</legend>
+              <div class="choice-grid cols-2">
+                <div class="choice-opt">
+                  <input type="radio" name="sheinCategory" id="shCatGeral" value="18"${isModa ? '' : ' checked'} />
+                  <label for="shCatGeral">
+                    <strong>Outras Categorias</strong>
+                    <span>Comissão padrão 18%</span>
+                  </label>
+                </div>
+                <div class="choice-opt">
+                  <input type="radio" name="sheinCategory" id="shCatModa" value="20"${isModa ? ' checked' : ''} />
+                  <label for="shCatModa">
+                    <strong>Vestuário Feminino</strong>
+                    <span>Comissão de 20%</span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="field-block">
+              <label class="field-label" for="sheinRateInput">Alíquota Aplicada (%)</label>
+              <div class="input-wrap">
+                <input id="sheinRateInput" class="text-input has-suffix tabular" type="text" inputmode="decimal" value="${esc(String(rateVal))}" autocomplete="off" />
+                <span class="input-suffix" aria-hidden="true">%</span>
+              </div>
+            </div>`;
+  }
+
+  return `
+            <fieldset class="choice-group">
+              <legend>Participa do Programa de Frete Grátis / Campanha?</legend>
+              <div class="included-pill" style="margin-bottom:8px;">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span>${esc(cfg.includedNote)}</span>
+              </div>
+              <div class="choice-grid cols-2">
+                <div class="choice-opt">
+                  <input type="radio" name="calcCampaign" id="campNo" value="0"${defaults.shopeeCampaign ? '' : ' checked'} />
+                  <label for="campNo">
+                    <strong>Padrão Frete Grátis</strong>
+                    <span>Sem campanha extra (0%)</span>
+                  </label>
+                </div>
+                <div class="choice-opt">
+                  <input type="radio" name="calcCampaign" id="campYes" value="1"${defaults.shopeeCampaign ? ' checked' : ''} />
+                  <label for="campYes">
+                    <strong>Campanha Destaque</strong>
+                    <span>Adicional de +2,5%</span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="choice-group">
+              <legend>Tipo de Conta</legend>
+              <div class="choice-grid cols-2">
+                <div class="choice-opt">
+                  <input type="radio" name="calcAccount" id="accCnpj" value="cnpj"${defaults.shopeeCpfHigh ? '' : ' checked'} />
+                  <label for="accCnpj">
+                    <strong>CNPJ (ou CPF inicial)</strong>
+                    <span>Até 450 pedidos/90d</span>
+                  </label>
+                </div>
+                <div class="choice-opt">
+                  <input type="radio" name="calcAccount" id="accCpfHigh" value="cpf_high"${defaults.shopeeCpfHigh ? ' checked' : ''} />
+                  <label for="accCpfHigh">
+                    <strong>CPF &gt; 450 pedidos</strong>
+                    <span>+ R$ 3,00 por item (90d)</span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>`;
+}
+
 function renderCalculatorPage(cfg, cssText) {
   const url = `https://precificamkt.vercel.app/${cfg.slug}`;
   const defaults = cfg.defaults;
+  const inPrep = cfg.inPrep || 'na';
+  const ofPrep = cfg.ofPrep || 'da';
   const solved = engine.solvePrice(cfg.platformId, defaults.cost, defaults.marginPct, defaults);
   const degrau = engine.getDegrauAlert(cfg.platformId, defaults.cost, defaults.marginPct, solved, defaults);
 
@@ -202,10 +379,10 @@ ${cssText}
         <h1 id="pageTitle">${esc(cfg.h1)}</h1>
         <p class="hero-lead">${esc(cfg.heroLead)}</p>
 
-        <div id="calcApp" class="calc-grid" data-platform="${esc(cfg.platformId)}">
+        <div id="calcApp" class="calc-grid" data-platform="${esc(cfg.platformId)}" data-platform-name="${esc(cfg.platformName)}">
           <!-- Formulário aberto (sem login) -->
           <form class="panel" id="calcForm" onsubmit="return false;" aria-label="Simulador de precificação ${esc(cfg.platformName)}">
-            <h2 class="panel-title">Dados do anúncio na ${esc(cfg.platformName)}</h2>
+            <h2 class="panel-title">Dados do anúncio ${esc(inPrep)} ${esc(cfg.platformName)}</h2>
 
             <div class="field-block">
               <label class="field-label" for="calcCost">Custo do Produto (R$)</label>
@@ -226,49 +403,7 @@ ${cssText}
               </div>
             </div>
 
-            <fieldset class="choice-group">
-              <legend>Participa do Programa de Frete Grátis / Campanha?</legend>
-              <div class="included-pill" style="margin-bottom:8px;">
-                <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                <span>${esc(cfg.includedNote)}</span>
-              </div>
-              <div class="choice-grid cols-2">
-                <div class="choice-opt">
-                  <input type="radio" name="calcCampaign" id="campNo" value="0"${defaults.shopeeCampaign ? '' : ' checked'} />
-                  <label for="campNo">
-                    <strong>Padrão Frete Grátis</strong>
-                    <span>Sem campanha extra (0%)</span>
-                  </label>
-                </div>
-                <div class="choice-opt">
-                  <input type="radio" name="calcCampaign" id="campYes" value="1"${defaults.shopeeCampaign ? ' checked' : ''} />
-                  <label for="campYes">
-                    <strong>Campanha Destaque</strong>
-                    <span>Adicional de +2,5%</span>
-                  </label>
-                </div>
-              </div>
-            </fieldset>
-
-            <fieldset class="choice-group">
-              <legend>Tipo de Conta</legend>
-              <div class="choice-grid cols-2">
-                <div class="choice-opt">
-                  <input type="radio" name="calcAccount" id="accCnpj" value="cnpj"${defaults.shopeeCpfHigh ? '' : ' checked'} />
-                  <label for="accCnpj">
-                    <strong>CNPJ (ou CPF inicial)</strong>
-                    <span>Até 450 pedidos/90d</span>
-                  </label>
-                </div>
-                <div class="choice-opt">
-                  <input type="radio" name="calcAccount" id="accCpfHigh" value="cpf_high"${defaults.shopeeCpfHigh ? ' checked' : ''} />
-                  <label for="accCpfHigh">
-                    <strong>CPF &gt; 450 pedidos</strong>
-                    <span>+ R$ 3,00 por item (90d)</span>
-                  </label>
-                </div>
-              </div>
-            </fieldset>
+            ${buildPlatformControlsHtml(cfg)}
           </form>
 
           <!-- Resultado imediato + Gatilho Raio-X -->
@@ -287,7 +422,7 @@ ${cssText}
 
                 <div class="metrics-grid" id="resMetrics">
                   <div class="metric-card">
-                    <span class="metric-label">Total de Taxas Shopee</span>
+                    <span class="metric-label">Total de Taxas ${esc(cfg.platformName)}</span>
                     <strong class="metric-val tabular" id="resTotalFee">${esc(engine.fmtBRL(solved.totalFee))}</strong>
                     <span class="metric-sub tabular" id="resFeeDetail">${esc(feeDetailInitial)}</span>
                   </div>
@@ -299,7 +434,7 @@ ${cssText}
                   </div>
 
                   <div class="metric-card full">
-                    <span class="metric-label">Repasse líquido estimado da Shopee (antes de custo e impostos)</span>
+                    <span class="metric-label">Repasse líquido estimado ${esc(ofPrep)} ${esc(cfg.platformName)} (antes de custo e impostos)</span>
                     <strong class="metric-val tabular" id="resNetReceive">${esc(engine.fmtBRL(solved.netReceive))}</strong>
                   </div>
                 </div>
@@ -365,7 +500,7 @@ ${cssText}
     <!-- FAQ -->
     <section class="section" aria-labelledby="faqTitle">
       <div class="container">
-        <h2 id="faqTitle">Perguntas frequentes sobre taxas e precificação na ${esc(cfg.platformName)}</h2>
+        <h2 id="faqTitle">Perguntas frequentes sobre taxas e precificação ${esc(inPrep)} ${esc(cfg.platformName)}</h2>
         <div class="faq-list">
           ${faqItems}
         </div>

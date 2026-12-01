@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Taxas TikTok Shop: Comissão, Afiliados e Margem</title>
+  <meta name="description" content="Simule grátis o preço ideal no TikTok Shop considerando a faixa de R$ 50, Programa de Taxas de Envio (+6%) e comissão de afiliados/criadores." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#4F46E5" />
+  <link rel="canonical" href="https://precificamkt.vercel.app/calculadora-tiktok-shop" />
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/logo-icon.png" />
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PrecificaMkt" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:url" content="https://precificamkt.vercel.app/calculadora-tiktok-shop" />
+  <meta property="og:title" content="Calculadora de Taxas TikTok Shop: Comissão, Afiliados e Margem" />
+  <meta property="og:description" content="Simule grátis o preço ideal no TikTok Shop considerando a faixa de R$ 50, Programa de Taxas de Envio (+6%) e comissão de afiliados/criadores." />
+  <meta property="og:image" content="https://precificamkt.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Calculadora de Taxas e Precificação TikTok Shop — PrecificaMkt" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Calculadora de Taxas TikTok Shop: Comissão, Afiliados e Margem" />
+  <meta name="twitter:description" content="Simule grátis o preço ideal no TikTok Shop considerando a faixa de R$ 50, Programa de Taxas de Envio (+6%) e comissão de afiliados/criadores." />
+  <meta name="twitter:image" content="https://precificamkt.vercel.app/og-image.png" />
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Calculadora de Taxas e Precificação TikTok Shop",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "pt-BR",
+  "url": "https://precificamkt.vercel.app/calculadora-tiktok-shop",
+  "description": "Simule grátis o preço ideal no TikTok Shop considerando a faixa de R$ 50, Programa de Taxas de Envio (+6%) e comissão de afiliados/criadores.",
+  "offers": {
+    "@type": "Offer",
+    "price": "29.90",
+    "priceCurrency": "BRL"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Quais são as taxas do TikTok Shop por venda hoje?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Para produtos abaixo de R$ 50,00, a taxa padrão é de 10% de comissão + R$ 4,00 fixos por item. Para produtos de R$ 50,00 ou mais, a comissão cai para 6% + R$ 6,00 fixos por item."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como funciona o Programa de Taxas de Envio do TikTok Shop?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "É um programa opcional que acrescenta 6% sobre o preço do item (com teto máximo de R$ 50,00 por produto) em troca de subsídios e benefícios de frete para aumentar a taxa de conversão nos vídeos e lives."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como calcular o preço incluindo comissão de afiliado no TikTok Shop?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Basta digitar o percentual que você oferece aos criadores no campo Comissão de Afiliado / Criador (%) nesta calculadora. O simulador soma automaticamente a comissão da plataforma, o programa de envio (se ativo) e o afiliado na fórmula de margem."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Vale a pena vender produtos abaixo de R$ 50,00 no TikTok Shop?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sim para itens de alto giro viral, desde que o custo de aquisição comporte a taxa fixa de R$ 4,00 e a comissão de 10%. Sempre que o preço calculado ficar entre R$ 45 e R$ 49, teste simular R$ 50,00 para comparar o lucro."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como simular também impostos e embalagem no TikTok Shop?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Esta página gratuita calcula preço sugerido, taxas da plataforma, envio e afiliado. Ao criar sua conta gratuita no PrecificaMkt (5 minutos de degustação sem cartão), você inclui imposto, embalagem, frete próprio e compara com Shopee, Mercado Livre e Shein."
+      }
+    }
+  ]
+}
+  </script>
+
+  <style>
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text: #0F172A;
+  --text-2: #334155;
+  --muted: #475569;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --indigo: #4F46E5;
+  --indigo-hover: #4338CA;
+  --indigo-soft: #EEF2FF;
+  --indigo-border: #C7D2FE;
+  --emerald-text: #047857;
+  --emerald-bright: #34D399;
+  --emerald-soft: #ECFDF5;
+  --emerald-border: #A7F3D0;
+  --amber-text: #78350F;
+  --amber-soft: #FFFBEB;
+  --amber-border: #F59E0B;
+  --rose-text: #BE123C;
+  --rose-soft: #FFF1F2;
+  --rose-border: #FECDD3;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.10), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--indigo);
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus { left: 16px; }
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+@media (min-width: 768px) {
+  .container { padding: 0 24px; }
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+.calc-grid > *, .raiox-list > *, .highlights-grid > *, .footer-grid > * { min-width: 0; }
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(248, 250, 252, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.brand-logo { width: 40px; height: 40px; display: block; flex-shrink: 0; }
+.brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.brand-precifica { color: #1F3762; }
+.brand-mkt { color: #047857; }
+
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.link-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-2);
+  text-decoration: none;
+  border-radius: 10px;
+}
+.link-login:hover { color: var(--text); background: #E2E8F0; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+  text-align: center;
+}
+.btn-primary {
+  background: var(--indigo);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+.btn-primary:hover { background: var(--indigo-hover); }
+.btn-primary:active { transform: translateY(1px); }
+.btn-sm { min-height: 44px; padding: 10px 16px; font-size: 0.9375rem; }
+.btn-full { width: 100%; }
+
+/* Hero + Simulator Section */
+.hero-calc { padding: 24px 0 44px; }
+@media (min-width: 768px) { .hero-calc { padding: 36px 0 56px; } }
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.breadcrumb a { color: var(--indigo); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--indigo-soft);
+  border: 1px solid var(--indigo-border);
+  color: #3730A3;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: var(--text);
+}
+h1 { font-size: clamp(1.625rem, 3.8vw, 2.375rem); font-weight: 800; }
+h2 { font-size: clamp(1.375rem, 3vw, 1.875rem); font-weight: 800; }
+h3 { font-size: 1.0625rem; font-weight: 700; }
+
+.hero-lead {
+  margin: 10px 0 22px;
+  font-size: 1.0625rem;
+  color: var(--text-2);
+  max-width: 68ch;
+}
+
+/* Main Simulator Card */
+.calc-grid {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .calc-grid { grid-template-columns: 1fr 1.05fr; gap: 24px; align-items: start; }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  padding: 20px;
+}
+@media (min-width: 640px) { .panel { padding: 24px; } }
+
+.panel-title {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.field-block { margin-bottom: 18px; }
+.field-block:last-of-type { margin-bottom: 14px; }
+
+.field-label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.input-wrap { position: relative; display: flex; align-items: center; }
+.input-prefix, .input-suffix {
+  position: absolute;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-2);
+  pointer-events: none;
+}
+.input-prefix { left: 14px; }
+.input-suffix { right: 14px; }
+
+.text-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  font-family: inherit;
+}
+.text-input.has-prefix { padding-left: 44px; }
+.text-input.has-suffix { padding-right: 38px; }
+.text-input:focus {
+  outline: none;
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+}
+
+.margin-presets {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.preset-btn {
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.preset-btn:hover { border-color: var(--indigo); }
+.preset-btn.is-active {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #FFFFFF;
+}
+
+fieldset.choice-group {
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+}
+fieldset.choice-group legend {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+  display: block;
+}
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 480px) {
+  .choice-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+}
+.choice-opt { position: relative; }
+.choice-opt input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.choice-opt label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.choice-opt label strong {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+.choice-opt label span {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+.choice-opt input:checked + label {
+  border-color: var(--indigo);
+  background: var(--indigo-soft);
+}
+.choice-opt input:checked + label strong { color: #312E81; }
+.choice-opt input:focus-visible + label { outline: 3px solid var(--indigo); outline-offset: 2px; }
+
+.included-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Result Panel (High-Contrast Dark Header + Clear Breakdown) */
+.result-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.result-hero {
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 20px;
+}
+@media (min-width: 640px) { .result-hero { padding: 24px; } }
+
+.result-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.result-kicker {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #CBD5E1;
+}
+.tier-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.result-price {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--emerald-bright);
+  margin: 0;
+}
+
+.result-body { padding: 20px; }
+@media (min-width: 640px) { .result-body { padding: 22px 24px; } }
+
+.error-msg {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--rose-soft);
+  border: 1px solid var(--rose-border);
+  color: var(--rose-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.error-msg[hidden] { display: none; }
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 480px) {
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.metrics-grid[hidden] { display: none; }
+
+.metric-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.metric-card.full {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.metric-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.metric-val {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+}
+.metric-val.profit { color: var(--emerald-text); }
+.metric-sub {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+.degrau-alert {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--amber-soft);
+  border: 2px solid var(--amber-border);
+  color: var(--amber-text);
+}
+.degrau-alert[hidden] { display: none; }
+.degrau-alert[data-kind="guard"],
+.degrau-alert[data-kind="sweetspot"] {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-text);
+  color: #064E3B;
+}
+.degrau-title {
+  margin: 0 0 4px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+.degrau-text {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.48;
+}
+
+/* Raio-X Conversion Trigger Card */
+.raiox-card {
+  margin-top: 20px;
+  background: var(--surface);
+  border: 2px solid var(--indigo-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.raiox-head {
+  background: var(--indigo-soft);
+  border-bottom: 1px solid var(--indigo-border);
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.raiox-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: #1E1B4B;
+  margin: 0;
+}
+.raiox-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--indigo);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.raiox-body { padding: 18px 20px 22px; }
+.raiox-sub {
+  margin: 0 0 14px;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+.raiox-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: grid;
+  gap: 10px;
+}
+.raiox-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.raiox-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.raiox-lock-ico { color: var(--indigo); flex-shrink: 0; }
+.raiox-blur-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #E2E8F0;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.raiox-blur-val {
+  filter: blur(4.5px);
+  user-select: none;
+}
+.cta-note {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+/* Educational & FAQ Sections */
+.section { padding: 44px 0; }
+.section-alt {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+@media (min-width: 768px) { .section { padding: 60px 0; } }
+
+.section-intro {
+  margin: 12px 0 24px;
+  font-size: 1rem;
+  color: var(--text-2);
+  max-width: 72ch;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.tiers-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 580px;
+  text-align: left;
+  font-size: 0.9375rem;
+}
+.tiers-table th {
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.tiers-table td {
+  padding: 13px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+.tiers-table tbody tr:nth-child(even) td { background: var(--bg); }
+
+.highlights-grid {
+  margin-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .highlights-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+}
+.info-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.info-card p {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+
+.faq-list {
+  margin-top: 24px;
+  display: grid;
+  gap: 10px;
+  max-width: 860px;
+}
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px 18px;
+}
+.faq-item summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+";
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--indigo);
+  flex-shrink: 0;
+}
+.faq-item[open] summary::after { content: "−"; }
+.faq-answer {
+  padding: 0 0 16px;
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+
+/* Footer */
+.site-footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 36px 0;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+.footer-grid { display: grid; gap: 24px; }
+@media (min-width: 768px) {
+  .footer-grid { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
+}
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 6px;
+}
+.footer-links a {
+  color: var(--text-2);
+  text-decoration: none;
+  font-weight: 600;
+}
+.footer-links a:hover { color: var(--indigo); text-decoration: underline; }
+.footer-soon { color: var(--muted); font-weight: 500; }
+.footer-bottom {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/comecar" aria-label="PrecificaMKT — início">
+        <img class="brand-logo" src="/assets/img/logo-icon-96.png" width="40" height="40" alt="" aria-hidden="true" />
+        <span class="brand-name"><span class="brand-precifica">Precifica</span><span class="brand-mkt">MKT</span></span>
+      </a>
+      <nav class="header-actions" aria-label="Navegação principal">
+        <a class="link-login" href="/">Entrar</a>
+        <a class="btn btn-primary btn-sm" href="/?signup=1" data-cta="header">Testar grátis</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero-calc" aria-labelledby="pageTitle">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Caminho da página">
+          <a href="/comecar">PrecificaMkt</a>
+          <span aria-hidden="true">/</span>
+          <span>Calculadora TikTok Shop</span>
+        </nav>
+
+        <span class="eyebrow">Simulador Gratuito · Regras TikTok Shop Brasil</span>
+        <h1 id="pageTitle">Calculadora de Taxas e Precificação TikTok Shop</h1>
+        <p class="hero-lead">Calcule por quanto vender no TikTok Shop considerando a virada de 10% para 6% aos R$ 50,00, comissão de afiliados/criadores e o Programa de Taxas de Envio.</p>
+
+        <div id="calcApp" class="calc-grid" data-platform="tiktok" data-platform-name="TikTok Shop">
+          <!-- Formulário aberto (sem login) -->
+          <form class="panel" id="calcForm" onsubmit="return false;" aria-label="Simulador de precificação TikTok Shop">
+            <h2 class="panel-title">Dados do anúncio no TikTok Shop</h2>
+
+            <div class="field-block">
+              <label class="field-label" for="calcCost">Custo do Produto (R$)</label>
+              <div class="input-wrap">
+                <span class="input-prefix" aria-hidden="true">R$</span>
+                <input id="calcCost" class="text-input has-prefix tabular" type="text" inputmode="decimal" value="28,00" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="field-block">
+              <label class="field-label" for="calcMargin">Margem de Lucro Desejada (%)</label>
+              <div class="margin-presets" role="group" aria-label="Atalhos de margem">
+              <button type="button" class="preset-btn" data-margin-preset="10" aria-pressed="false">10%</button>
+              <button type="button" class="preset-btn" data-margin-preset="15" aria-pressed="false">15%</button>
+              <button type="button" class="preset-btn is-active" data-margin-preset="20" aria-pressed="true">20%</button>
+              <button type="button" class="preset-btn" data-margin-preset="25" aria-pressed="false">25%</button>
+              <button type="button" class="preset-btn" data-margin-preset="30" aria-pressed="false">30%</button>
+              </div>
+              <div class="input-wrap">
+                <input id="calcMargin" class="text-input has-suffix tabular" type="text" inputmode="decimal" value="20" autocomplete="off" />
+                <span class="input-suffix" aria-hidden="true">%</span>
+              </div>
+            </div>
+
+            <div class="included-pill" style="margin-bottom:14px;">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              <span>Regras vigentes no Brasil: 10% + R$ 4,00 (&lt; R$ 50) e 6% + R$ 6,00 (&gt;= R$ 50).</span>
+            </div>
+            <fieldset class="choice-group">
+              <legend>Programa de Taxas de Envio</legend>
+              <div class="choice-grid cols-2">
+                <div class="choice-opt">
+                  <input type="radio" name="tiktokShipProg" id="ttShipNo" value="0" checked />
+                  <label for="ttShipNo">
+                    <strong>Padrão (Sem programa)</strong>
+                    <span>Comissão 10% (&lt;R$50) ou 6%</span>
+                  </label>
+                </div>
+                <div class="choice-opt">
+                  <input type="radio" name="tiktokShipProg" id="ttShipYes" value="1" />
+                  <label for="ttShipYes">
+                    <strong>Programa de Envio</strong>
+                    <span>+6% (teto de R$ 50,00)</span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="field-block">
+              <label class="field-label" for="tiktokAffiliateInput">Comissão de Afiliado / Criador (%)</label>
+              <div class="input-wrap">
+                <input id="tiktokAffiliateInput" class="text-input has-suffix tabular" type="text" inputmode="decimal" value="0" autocomplete="off" />
+                <span class="input-suffix" aria-hidden="true">%</span>
+              </div>
+            </div>
+          </form>
+
+          <!-- Resultado imediato + Gatilho Raio-X -->
+          <div>
+            <div class="result-panel" aria-live="polite">
+              <div class="result-hero">
+                <div class="result-top-row">
+                  <span class="result-kicker">Preço de Venda Sugerido</span>
+                  <span class="tier-badge" id="resTierBadge">Abaixo de R$ 50,00</span>
+                </div>
+                <p class="result-price tabular" id="resPrice">R$ 45,72</p>
+              </div>
+
+              <div class="result-body">
+                <p class="error-msg" id="resErrorMsg" hidden></p>
+
+                <div class="metrics-grid" id="resMetrics">
+                  <div class="metric-card">
+                    <span class="metric-label">Total de Taxas TikTok Shop</span>
+                    <strong class="metric-val tabular" id="resTotalFee">R$ 8,57</strong>
+                    <span class="metric-sub tabular" id="resFeeDetail">10,0% (R$ 4,57) + R$ 4,00 fixa</span>
+                  </div>
+
+                  <div class="metric-card">
+                    <span class="metric-label">Lucro Bruto Estimado</span>
+                    <strong class="metric-val profit tabular" id="resProfit">R$ 9,15</strong>
+                    <span class="metric-sub tabular" id="resMarginReal">20,0% sobre o preço</span>
+                  </div>
+
+                  <div class="metric-card full">
+                    <span class="metric-label">Repasse líquido estimado do TikTok Shop (antes de custo e impostos)</span>
+                    <strong class="metric-val tabular" id="resNetReceive">R$ 37,15</strong>
+                  </div>
+                </div>
+
+                <div class="degrau-alert" id="resDegrauBox" data-kind="sweetspot">
+                  <p class="degrau-title" id="resDegrauTitle">💡 Degrau de R$ 50,00 no TikTok Shop</p>
+                  <p class="degrau-text" id="resDegrauText">A partir de R$ 50,00 a comissão base do TikTok Shop cai de 10% para 6% (+ R$ 6,00 fixos). Posicionando em R$ 50,00, seu lucro sobe para R$ 13,00 (26,0%).</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloco 4: Gatilho de Conversão -->
+            <aside class="raiox-card" aria-labelledby="raioxTitle">
+              <div class="raiox-head">
+                <h2 class="raiox-head-title" id="raioxTitle">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span>Raio-X de Lucro Real e Afiliados</span>
+                </h2>
+                <span class="raiox-badge">Teste grátis 5 min</span>
+              </div>
+              <div class="raiox-body">
+                <p class="raiox-sub">Veja o que ainda falta descontar antes de escalar um vídeo no TikTok Shop:</p>
+                <ul class="raiox-list">
+              <li class="raiox-item">
+                <span class="raiox-name">
+                  <svg class="raiox-lock-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span>Desconto real de Impostos (Simples Nacional / MEI)</span>
+                </span>
+                <span class="raiox-blur-pill" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span class="raiox-blur-val">− R$ 3,60 (6,0%)</span>
+                </span>
+              </li>
+              <li class="raiox-item">
+                <span class="raiox-name">
+                  <svg class="raiox-lock-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span>Custo de Embalagem, Amostras enviadas a Criadores e Frete</span>
+                </span>
+                <span class="raiox-blur-pill" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span class="raiox-blur-val">− R$ 4,50 / un.</span>
+                </span>
+              </li>
+              <li class="raiox-item">
+                <span class="raiox-name">
+                  <svg class="raiox-lock-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span>Comparativo lado a lado (TikTok Shop vs. Shopee vs. Mercado Livre vs. Shein)</span>
+                </span>
+                <span class="raiox-blur-pill" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span class="raiox-blur-val">4 preços ideais</span>
+                </span>
+              </li>
+              <li class="raiox-item">
+                <span class="raiox-name">
+                  <svg class="raiox-lock-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span>Salvar precificação e grade de margens (10% a 30%) na nuvem</span>
+                </span>
+                <span class="raiox-blur-pill" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <span class="raiox-blur-val">Catálogo salvo</span>
+                </span>
+              </li>
+                </ul>
+                <a class="btn btn-primary btn-full" href="/?signup=1" data-cta="raiox">Desbloquear Análise Completa Grátis</a>
+                <p class="cta-note">Cadastro rápido com degustação gratuita de 5 minutos · sem cartão</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloco 5: Conteúdo Educativo -->
+    <section class="section section-alt" aria-labelledby="eduTitle">
+      <div class="container">
+        <h2 id="eduTitle">Como funcionam as taxas do TikTok Shop no Brasil</h2>
+        <p class="section-intro">O TikTok Shop trabalha com uma estrutura de taxas bastante competitiva para acelerar vendas por vídeo curto e live commerce, mas exige atenção especial quando o lojista combina a comissão base com comissões agressivas para criadores/afiliados e o Programa de Taxas de Envio.</p>
+
+        <div class="table-wrap">
+          <table class="tiers-table">
+            <thead>
+              <tr>
+                <th scope="col">Faixa de preço do anúncio</th>
+                <th scope="col">Comissão</th>
+                <th scope="col">Taxa fixa por unidade</th>
+                <th scope="col">Observação prática</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Abaixo de R$ 50,00</strong></td>
+                <td class="tabular">10%</td>
+                <td>R$ 4,00 por item</td>
+                <td>Comissão base maior para itens de entrada; atenção à margem quando há afiliado.</td>
+              </tr>
+              <tr>
+                <td><strong>R$ 50,00 ou mais</strong></td>
+                <td class="tabular">6%</td>
+                <td>R$ 6,00 por item</td>
+                <td>Redução de 4 pontos percentuais na comissão base favorece tickets a partir de R$ 50.</td>
+              </tr>
+              <tr>
+                <td><strong>Programa de Taxas de Envio (opcional)</strong></td>
+                <td class="tabular">+6% sobre o preço</td>
+                <td>Teto de R$ 50,00 por produto</td>
+                <td>Aumenta conversão com benefícios de frete ao comprador; precisa estar embutido no preço.</td>
+              </tr>
+              <tr>
+                <td><strong>Afiliados / Criadores (opcional)</strong></td>
+                <td class="tabular">Livre (comum 10% a 20%)</td>
+                <td>R$ 0,00</td>
+                <td>Incide sobre o preço de venda quando a venda vem pelo conteúdo de um criador.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="highlights-grid">
+          <article class="info-card">
+            <h3>Não deixe a comissão de afiliado comer seu lucro</h3>
+            <p>É muito comum definir 15% ou 20% para atrair criadores no TikTok Shop sem recalcular o preço de venda. Somando 6% ou 10% da plataforma + 6% do Programa de Envio + 15% de afiliado + imposto, as deduções passam de 30% fácil.</p>
+          </article>
+          <article class="info-card">
+            <h3>A vantagem da faixa a partir de R$ 50,00</h3>
+            <p>Quando um produto custa perto de R$ 46–R$ 49, subir o ticket para R$ 50,00 (ou montar um kit simples) reduz a comissão base do TikTok Shop de 10% para 6%, compensando a diferença de R$ 2,00 na taxa fixa.</p>
+          </article>
+          <article class="info-card">
+            <h3>Teto de R$ 50,00 no Programa de Envio</h3>
+            <p>Se você participa do Programa de Taxas de Envio (+6%), o valor máximo cobrado por unidade é limitado a R$ 50,00 (atingido em produtos acima de R$ 833,33), ajudando na previsibilidade de itens de alto valor.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" aria-labelledby="faqTitle">
+      <div class="container">
+        <h2 id="faqTitle">Perguntas frequentes sobre taxas e precificação no TikTok Shop</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Quais são as taxas do TikTok Shop por venda hoje?</summary>
+            <p class="faq-answer">Para produtos abaixo de R$ 50,00, a taxa padrão é de 10% de comissão + R$ 4,00 fixos por item. Para produtos de R$ 50,00 ou mais, a comissão cai para 6% + R$ 6,00 fixos por item.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Como funciona o Programa de Taxas de Envio do TikTok Shop?</summary>
+            <p class="faq-answer">É um programa opcional que acrescenta 6% sobre o preço do item (com teto máximo de R$ 50,00 por produto) em troca de subsídios e benefícios de frete para aumentar a taxa de conversão nos vídeos e lives.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Como calcular o preço incluindo comissão de afiliado no TikTok Shop?</summary>
+            <p class="faq-answer">Basta digitar o percentual que você oferece aos criadores no campo Comissão de Afiliado / Criador (%) nesta calculadora. O simulador soma automaticamente a comissão da plataforma, o programa de envio (se ativo) e o afiliado na fórmula de margem.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Vale a pena vender produtos abaixo de R$ 50,00 no TikTok Shop?</summary>
+            <p class="faq-answer">Sim para itens de alto giro viral, desde que o custo de aquisição comporte a taxa fixa de R$ 4,00 e a comissão de 10%. Sempre que o preço calculado ficar entre R$ 45 e R$ 49, teste simular R$ 50,00 para comparar o lucro.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Como simular também impostos e embalagem no TikTok Shop?</summary>
+            <p class="faq-answer">Esta página gratuita calcula preço sugerido, taxas da plataforma, envio e afiliado. Ao criar sua conta gratuita no PrecificaMkt (5 minutos de degustação sem cartão), você inclui imposto, embalagem, frete próprio e compara com Shopee, Mercado Livre e Shein.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/comecar" aria-label="PrecificaMKT — início">
+            <img class="brand-logo" src="/assets/img/logo-icon-96.png" width="40" height="40" alt="" aria-hidden="true" />
+            <span class="brand-name"><span class="brand-precifica">Precifica</span><span class="brand-mkt">MKT</span></span>
+          </a>
+          <p style="margin:12px 0 0;">© 2026 PrecificaMkt · CNPJ 70.215.202/0001-36</p>
+        </div>
+
+        <div>
+          <strong style="color:var(--text);">Calculadoras</strong>
+          <ul class="footer-links">
+            <li><a href="/comecar">Visão Geral · 4 Marketplaces</a></li>
+            <li><a href="/calculadora-shopee">Calculadora Shopee</a></li>
+            <li><a href="/calculadora-mercado-livre">Calculadora Mercado Livre</a></li>
+            <li><a href="/calculadora-tiktok-shop" aria-current="page">Calculadora TikTok Shop</a></li>
+            <li><a href="/calculadora-shein">Calculadora Shein</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <strong style="color:var(--text);">Legal</strong>
+          <ul class="footer-links">
+            <li><a href="/termos">Termos de Uso</a></li>
+            <li><a href="/termos">Política de Privacidade (LGPD)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <strong style="color:var(--text);">Atendimento</strong>
+          <ul class="footer-links">
+            <li><a href="mailto:rsrv.lake@gmail.com">rsrv.lake@gmail.com</a></li>
+            <li><a href="https://wa.me/5527999993008" target="_blank" rel="noopener">WhatsApp: (27) 99999-3008</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        Mercado Livre, Shopee, TikTok Shop e Shein são marcas de seus respectivos titulares. O PrecificaMkt é uma ferramenta independente, sem afiliação ou endosso dessas empresas. Simulações com base em taxas de referência vigentes, ajustáveis pelo usuário no aplicativo.
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="/assets/js/calculadora-mkt.js"></script>
+</body>
+</html>

@@ -13,6 +13,24 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://precificamkt.vercel.app/calculadora-mercado-livre</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://precificamkt.vercel.app/calculadora-tiktok-shop</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://precificamkt.vercel.app/calculadora-shein</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://precificamkt.vercel.app/termos</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>yearly</changefreq>
