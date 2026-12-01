@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /confirm
+Disallow: /api/
+
+Sitemap: https://precificamkt.vercel.app/sitemap.xml
