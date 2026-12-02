@@ -233,6 +233,61 @@
         courtesy: 'Cortesia'
       };
 
+      function isTrialExpiredUnpaid(p) {
+        const st = deriveStatus(p);
+        return st === 'expired' && p.plan_type === 'trial' && p.subscription_status !== 'active' && !p.access_exempt && !p.is_master && p.role !== 'admin';
+      }
+
+      function formatOriginCell(p) {
+        const ft = p.first_touch && typeof p.first_touch === 'object' ? p.first_touch : null;
+        const lt = p.last_touch && typeof p.last_touch === 'object' ? p.last_touch : null;
+        if (!ft && !lt) {
+          return '<span class="text-[11px] text-slate-400">Sem atribuição</span>';
+        }
+        const primary = (lt && (lt.type === 'paid' || lt.utm_campaign)) ? lt : (ft || lt);
+        const tType = primary.type || (primary.utm_campaign || primary.gclid || primary.fbclid || primary.ttclid ? 'paid' : 'organic');
+        const badgeMeta = tType === 'paid'
+          ? { label: 'Pago', cls: 'border-indigo-200 bg-indigo-50 text-indigo-700' }
+          : tType === 'direct'
+            ? { label: 'Direto', cls: 'border-slate-200 bg-slate-100 text-slate-600' }
+            : { label: 'Orgânico', cls: 'border-emerald-200 bg-emerald-50 text-emerald-700' };
+
+        const srcMed = [primary.utm_source, primary.utm_medium].filter(Boolean).join(' / ') || (tType === 'direct' ? 'direto' : 'web');
+        const camp = primary.utm_campaign || '';
+        const landing = primary.landing || (ft && ft.landing) || '';
+
+        const tipParts = [];
+        if (ft) tipParts.push('1º toque: ' + ([ft.utm_source, ft.utm_medium, ft.utm_campaign, ft.landing].filter(Boolean).join(' | ') || 'direto'));
+        if (lt) tipParts.push('Último toque: ' + ([lt.utm_source, lt.utm_medium, lt.utm_campaign, lt.landing].filter(Boolean).join(' | ') || 'direto'));
+
+        return `
+          <div class="space-y-0.5 max-w-[190px]" title="${escapeHtml(tipParts.join(' | '))}">
+            <div class="flex items-center gap-1 flex-wrap">
+              <span class="inline-flex rounded-full border px-1.5 py-0.5 text-[10px] font-bold ${badgeMeta.cls}">${badgeMeta.label}</span>
+              <span class="text-[11px] font-semibold text-slate-700 truncate">${escapeHtml(srcMed)}</span>
+            </div>
+            ${camp ? `<div class="text-[11px] text-slate-500 truncate">Camp: ${escapeHtml(camp)}</div>` : ''}
+            ${landing ? `<div class="text-[10px] text-slate-400 truncate">${escapeHtml(landing)}</div>` : ''}
+          </div>
+        `;
+      }
+
+      function buildWhatsAppRecoveryBtn(p) {
+        const digits = String(p.phone || '').replace(/\D/g, '');
+        if (digits.length < 10) return '';
+        const waPhone = (digits.startsWith('55') && digits.length >= 12) ? digits : ('55' + digits);
+        const firstName = String(p.full_name || '').trim().split(/\s+/)[0] || 'tudo bem';
+        const trialExpired = isTrialExpiredUnpaid(p);
+        const msg = trialExpired
+          ? `Olá, ${firstName}! Vi que você testou o PrecificaMkt agora há pouco para simular suas margens nos marketplaces. Ficou alguma dúvida sobre as taxas ou quer ajuda para precificar seus anúncios? Posso te ajudar por aqui!`
+          : `Olá, ${firstName}! Aqui é do suporte do PrecificaMkt. Posso te ajudar com alguma dúvida sobre a precificação dos seus anúncios?`;
+        const href = 'https://wa.me/' + encodeURIComponent(waPhone) + '?text=' + encodeURIComponent(msg);
+        const btnCls = trialExpired
+          ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
+          : 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100';
+        return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="Chamar no WhatsApp" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${btnCls}"><i data-lucide="message-circle" class="h-3.5 w-3.5"></i><span>WhatsApp</span></a>`;
+      }
+
       function formatRelativeTime(iso) {
         if (!iso) return '—';
         const diffMs = Date.now() - Date.parse(iso);
@@ -471,6 +526,7 @@
           if (statusFilter === 'trial' && st !== 'trial') return false;
           if (statusFilter === 'pending' && st !== 'pending') return false;
           if (statusFilter === 'expired' && st !== 'expired') return false;
+          if (statusFilter === 'trial_expired' && !isTrialExpiredUnpaid(u)) return false;
           if (statusFilter === 'admins' && st !== 'admin' && st !== 'master') return false;
 
           if (!q) return true;
@@ -478,7 +534,9 @@
           const emailMatch = (u.email || '').toLowerCase().includes(q);
           const phoneMatch = (u.phone || '').toLowerCase().includes(q);
           const cpfMatch = qDigits ? (u.cpf || '').includes(qDigits) : false;
-          return nameMatch || emailMatch || phoneMatch || cpfMatch;
+          const originMatch = JSON.stringify(u.first_touch || '').toLowerCase().includes(q)
+            || JSON.stringify(u.last_touch || '').toLowerCase().includes(q);
+          return nameMatch || emailMatch || phoneMatch || cpfMatch || originMatch;
         });
       }
 
@@ -486,7 +544,7 @@
         if (!filtered.length) {
           return `
             <tr>
-              <td colspan="8" class="px-4 py-10 text-center text-xs text-slate-500">
+              <td colspan="9" class="px-4 py-10 text-center text-xs text-slate-500">
                 Nenhum usuário encontrado com os filtros aplicados.
               </td>
             </tr>
@@ -511,6 +569,9 @@
               <td class="px-4 py-3 align-top whitespace-nowrap text-xs text-slate-600" title="${escapeHtml(formatFullDate(p.created_at))}">
                 ${escapeHtml(formatRelativeTime(p.created_at))}
               </td>
+              <td class="px-4 py-3 align-top text-xs">
+                ${formatOriginCell(p)}
+              </td>
               <td class="px-4 py-3 align-top whitespace-nowrap">
                 <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${meta.classes}">${meta.label}</span>
               </td>
@@ -527,7 +588,10 @@
                 ${formatExpiration(p, st)}
               </td>
               <td class="px-4 py-3 align-top text-right">
-                ${buildActionSelect(p)}
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  ${buildWhatsAppRecoveryBtn(p)}
+                  ${buildActionSelect(p)}
+                </div>
               </td>
             </tr>
           `;
@@ -536,15 +600,16 @@
 
       function renderUsersTab(container) {
         const filtered = getFilteredUsers();
+        const trialExpiredCount = allUsers.filter(isTrialExpiredUnpaid).length;
         container.innerHTML = `
           ${renderSummaryCards(allUsers)}
 
           <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div class="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
-                <div class="relative flex-1 max-w-md">
+              <div class="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center flex-wrap">
+                <div class="relative flex-1 min-w-[220px] max-w-md">
                   <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-                  <input id="adminSearchInput" type="text" value="${escapeHtml(searchTerm)}" placeholder="Buscar por nome, e-mail, telefone ou CPF..." class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-xs focus:border-indigo-500 focus:outline-none" />
+                  <input id="adminSearchInput" type="text" value="${escapeHtml(searchTerm)}" placeholder="Buscar por nome, e-mail, telefone, CPF ou origem/UTM..." class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-xs focus:border-indigo-500 focus:outline-none" />
                 </div>
                 <select id="adminStatusFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
                   <option value="all" ${statusFilter === 'all' ? 'selected' : ''}>Todos os status</option>
@@ -553,8 +618,13 @@
                   <option value="trial" ${statusFilter === 'trial' ? 'selected' : ''}>Degustação</option>
                   <option value="pending" ${statusFilter === 'pending' ? 'selected' : ''}>Pendentes</option>
                   <option value="expired" ${statusFilter === 'expired' ? 'selected' : ''}>Expirados</option>
+                  <option value="trial_expired" ${statusFilter === 'trial_expired' ? 'selected' : ''}>Trial expirado sem assinatura</option>
                   <option value="admins" ${statusFilter === 'admins' ? 'selected' : ''}>Admins</option>
                 </select>
+                <button id="btnQuickTrialExpired" type="button" class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${statusFilter === 'trial_expired' ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm' : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">
+                  <i data-lucide="message-circle" class="h-3.5 w-3.5"></i>
+                  <span>Trial expirado s/ assinatura (${trialExpiredCount})</span>
+                </button>
               </div>
               <div class="flex items-center gap-3">
                 <span id="adminFilteredCount" class="text-xs text-slate-500 tabular-nums">${filtered.length} de ${allUsers.length} usuários</span>
@@ -571,6 +641,7 @@
                   <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <th class="px-4 py-3">Usuário</th>
                     <th class="px-4 py-3">Cadastro</th>
+                    <th class="px-4 py-3">Origem</th>
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3">Plano</th>
                     <th class="px-4 py-3">CPF</th>
@@ -589,8 +660,18 @@
 
         const searchEl = document.getElementById('adminSearchInput');
         const filterEl = document.getElementById('adminStatusFilter');
+        const quickTrialBtn = document.getElementById('btnQuickTrialExpired');
         const tbodyEl = document.getElementById('usersTableBody');
         const countEl = document.getElementById('adminFilteredCount');
+
+        function syncQuickTrialBtnStyle() {
+          if (!quickTrialBtn) return;
+          if (statusFilter === 'trial_expired') {
+            quickTrialBtn.className = 'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition border-emerald-600 bg-emerald-600 text-white shadow-sm';
+          } else {
+            quickTrialBtn.className = 'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100';
+          }
+        }
 
         function refreshRowsOnly() {
           const list = getFilteredUsers();
@@ -606,8 +687,18 @@
 
         filterEl.addEventListener('change', e => {
           statusFilter = e.target.value;
+          syncQuickTrialBtnStyle();
           refreshRowsOnly();
         });
+
+        if (quickTrialBtn) {
+          quickTrialBtn.addEventListener('click', () => {
+            statusFilter = statusFilter === 'trial_expired' ? 'all' : 'trial_expired';
+            filterEl.value = statusFilter;
+            syncQuickTrialBtnStyle();
+            refreshRowsOnly();
+          });
+        }
 
         document.getElementById('btnRefreshUsers').addEventListener('click', async () => {
           await loadUsers();
@@ -1288,7 +1379,7 @@
       async function loadUsers() {
         const { data, error } = await sb
           .from('user_profiles')
-          .select('id,email,full_name,phone,cpf,role,is_master,subscription_status,plan_type,mp_preapproval_id,expires_at,trial_started_at,access_exempt,terms_accepted_at,terms_version,subscription_updated_at,created_at')
+          .select('id,email,full_name,phone,cpf,role,is_master,subscription_status,plan_type,mp_preapproval_id,expires_at,trial_started_at,access_exempt,terms_accepted_at,terms_version,subscription_updated_at,created_at,first_touch,last_touch')
           .order('created_at', { ascending: false });
 
         if (error) {

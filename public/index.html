@@ -361,6 +361,10 @@
         <div>✓ Margens líquidas de 10% a 30% + Alerta de Degrau</div>
         <div>✓ Produtos salvos na nuvem + futuros treinamentos e tutoriais</div>
       </div>
+      <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 text-left text-xs text-emerald-950 flex items-start gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+        <span><strong>Garantia Incondicional de 7 Dias (CDC)</strong> + <strong>Suporte humano no app</strong> para tirar dúvidas ou solicitar reembolso integral sem burocracia.</span>
+      </div>
       <p id="paywallErrorMsg" class="hidden mb-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
       <div class="space-y-2">
         <button id="btnStartSubscription" type="button" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition shadow-sm">
@@ -2213,6 +2217,198 @@
       };
       let selectedPlanKey = 'monthly';
 
+      const ALLOWED_MKT_IDS = new Set(['ml', 'shopee', 'tiktok', 'shein']);
+      const ALLOWED_TOUCH_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'ttclid', 'type', 'landing', 'referrer', 'ts'];
+
+      function sanitizeTouchVal(v) {
+        return typeof v === 'string' ? v.replace(/[\r\n<>]/g, ' ').trim().slice(0, 120) : '';
+      }
+
+      function sanitizeTouchObj(rawObj) {
+        if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return null;
+        const clean = {};
+        for (const k of ALLOWED_TOUCH_KEYS) {
+          const val = sanitizeTouchVal(rawObj[k]);
+          if (val) clean[k] = val;
+        }
+        if (Object.keys(clean).length === 0) return null;
+        if (JSON.stringify(clean).length > 2000) return null;
+        return clean;
+      }
+
+      function parseStoredTouch(storageKey) {
+        try {
+          const raw = window.localStorage.getItem(storageKey);
+          if (!raw) return null;
+          return sanitizeTouchObj(JSON.parse(raw));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function inferAppOrganicSource(ref) {
+        if (!ref) return 'direct';
+        try {
+          const host = new URL(ref).hostname.toLowerCase();
+          if (host.includes('google.')) return 'google';
+          if (host.includes('bing.')) return 'bing';
+          if (host.includes('instagram.')) return 'instagram';
+          if (host.includes('facebook.') || host.includes('fb.')) return 'facebook';
+          if (host.includes('tiktok.')) return 'tiktok';
+          if (host.includes('youtube.') || host.includes('youtu.be')) return 'youtube';
+          return sanitizeTouchVal(host) || 'referral';
+        } catch (e) {
+          return 'referral';
+        }
+      }
+
+      function captureAttributionTouch() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const paidKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'ttclid'];
+          const touch = {};
+          let hasPaid = false;
+          for (const k of paidKeys) {
+            const val = sanitizeTouchVal(params.get(k) || '');
+            if (val) {
+              touch[k] = val;
+              hasPaid = true;
+            }
+          }
+          const existingFirst = parseStoredTouch('pm_utm_first');
+          const existingLast = parseStoredTouch('pm_utm_last');
+          const refStr = sanitizeTouchVal(document.referrer || '');
+          let sameHost = false;
+          if (refStr) {
+            try { sameHost = new URL(refStr).hostname === window.location.hostname; } catch (e) {}
+          }
+          const landingPath = sanitizeTouchVal(window.location.pathname || '/') || '/';
+
+          if (hasPaid) {
+            touch.type = 'paid';
+            touch.landing = landingPath;
+            touch.ts = new Date().toISOString();
+            const cleanPaid = sanitizeTouchObj(touch);
+            if (cleanPaid) {
+              window.localStorage.setItem('pm_utm_last', JSON.stringify(cleanPaid));
+              if (!existingFirst) window.localStorage.setItem('pm_utm_first', JSON.stringify(cleanPaid));
+            }
+          } else {
+            const orgSrc = inferAppOrganicSource(sameHost ? '' : refStr);
+            const orgTouch = sanitizeTouchObj({
+              type: orgSrc === 'direct' ? 'direct' : 'organic',
+              utm_source: orgSrc,
+              utm_medium: orgSrc === 'direct' ? 'none' : 'referral',
+              landing: landingPath,
+              referrer: (refStr && !sameHost) ? refStr : '',
+              ts: new Date().toISOString()
+            });
+            if (orgTouch) {
+              if (!existingFirst) window.localStorage.setItem('pm_utm_first', JSON.stringify(orgTouch));
+              if (!existingLast || (existingLast.type !== 'paid' && !existingLast.utm_campaign)) {
+                window.localStorage.setItem('pm_utm_last', JSON.stringify(orgTouch));
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      function getAttributionTouches() {
+        return {
+          first_touch: parseStoredTouch('pm_utm_first'),
+          last_touch: parseStoredTouch('pm_utm_last')
+        };
+      }
+
+      function readOnboardingCtx() {
+        const ctx = { signup: false, plan: '', mkt: '', cost: 0 };
+        try {
+          const rawStored = window.localStorage.getItem('pm_onboarding_ctx');
+          if (rawStored) {
+            const parsed = JSON.parse(rawStored);
+            const ageMs = Date.now() - Number(parsed && parsed.ts ? parsed.ts : 0);
+            if (Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= 86400000) {
+              if (parsed.plan && plansCatalog[parsed.plan]) ctx.plan = parsed.plan;
+              if (parsed.mkt && ALLOWED_MKT_IDS.has(parsed.mkt)) ctx.mkt = parsed.mkt;
+              const sc = Number(parsed.cost);
+              if (Number.isFinite(sc) && sc > 0 && sc <= 1000000) ctx.cost = sc;
+            } else {
+              window.localStorage.removeItem('pm_onboarding_ctx');
+            }
+          }
+          const params = new URLSearchParams(window.location.search);
+          const s = params.get('signup');
+          if (s === '1' || s === 'true') ctx.signup = true;
+          const p = sanitizeTouchVal(params.get('plan') || '').toLowerCase();
+          if (p && plansCatalog[p]) ctx.plan = p;
+          const m = sanitizeTouchVal(params.get('mkt') || '').toLowerCase();
+          if (m && ALLOWED_MKT_IDS.has(m)) ctx.mkt = m;
+          const rawCost = params.get('cost');
+          const c = rawCost ? Number(rawCost.replace(',', '.')) : NaN;
+          if (Number.isFinite(c) && c > 0 && c <= 1000000) ctx.cost = c;
+
+          if (ctx.plan || ctx.mkt || ctx.cost > 0) {
+            window.localStorage.setItem('pm_onboarding_ctx', JSON.stringify({
+              plan: ctx.plan || undefined,
+              mkt: ctx.mkt || undefined,
+              cost: ctx.cost > 0 ? ctx.cost : undefined,
+              ts: Date.now()
+            }));
+          }
+        } catch (e) {}
+        return ctx;
+      }
+
+      let onboardingCtx = readOnboardingCtx();
+      let onboardingSimApplied = false;
+
+      function applyOnboardingSimIfNeeded() {
+        if (onboardingSimApplied) return;
+        if (!onboardingCtx || (!onboardingCtx.cost && !onboardingCtx.mkt)) return;
+        onboardingSimApplied = true;
+        let changed = false;
+        if (onboardingCtx.cost > 0 && state.cost !== onboardingCtx.cost) {
+          state.cost = onboardingCtx.cost;
+          changed = true;
+        }
+        if (onboardingCtx.mkt && ALLOWED_MKT_IDS.has(onboardingCtx.mkt) && state.detailPlatform !== onboardingCtx.mkt) {
+          state.detailPlatform = onboardingCtx.mkt;
+          changed = true;
+        }
+        if (changed && typeof syncControlsFromState === 'function' && typeof renderAll === 'function') {
+          syncControlsFromState();
+          renderAll();
+        }
+        try {
+          if (onboardingCtx.plan) {
+            window.localStorage.setItem('pm_onboarding_ctx', JSON.stringify({ plan: onboardingCtx.plan, ts: Date.now() }));
+          } else {
+            window.localStorage.removeItem('pm_onboarding_ctx');
+          }
+        } catch (e) {}
+      }
+
+      async function syncAttributionToProfile(profile) {
+        if (!sbClient || !currentUser || !profile) return;
+        try {
+          const { first_touch, last_touch } = getAttributionTouches();
+          const updatePayload = {};
+          if (!profile.first_touch && first_touch) {
+            updatePayload.first_touch = first_touch;
+          }
+          const existingLastTs = profile.last_touch && profile.last_touch.ts ? profile.last_touch.ts : '';
+          if (last_touch && (!profile.last_touch || (last_touch.ts && last_touch.ts !== existingLastTs && (last_touch.type === 'paid' || !profile.last_touch || profile.last_touch.type !== 'paid')))) {
+            updatePayload.last_touch = last_touch;
+          }
+          if (Object.keys(updatePayload).length > 0) {
+            await sbClient
+              .from('user_profiles')
+              .update(updatePayload)
+              .eq('id', currentUser.id);
+          }
+        } catch (e) {}
+      }
+
       function hasActiveTrialNow(profile = currentProfile) {
         if (!profile || profile.plan_type !== 'trial' || !profile.expires_at) return false;
         const expiresMs = new Date(profile.expires_at).getTime();
@@ -2577,11 +2773,13 @@
           }
           currentProfile = profile;
           updateAdminHeaderButton(profile);
+          await syncAttributionToProfile(profile);
 
           const isAdmin = profile.role === 'admin' || profile.is_master === true;
           if (isAdmin) {
             stopTrialCountdown();
             setOverlayState('app');
+            applyOnboardingSimIfNeeded();
             await syncSavedFromSupabase();
             return;
           }
@@ -2615,6 +2813,7 @@
           if (hasPaidAccess || hasCourtesyAccess) {
             stopTrialCountdown();
             setOverlayState('app');
+            applyOnboardingSimIfNeeded();
             await syncSavedFromSupabase();
             return;
           }
@@ -2622,6 +2821,7 @@
           if (hasActiveTrial) {
             trialCleanupExecuted = false;
             setOverlayState('app');
+            applyOnboardingSimIfNeeded();
             startTrialCountdown(profile.expires_at, profile);
             await syncSavedFromSupabase();
             return;
@@ -2641,6 +2841,7 @@
               currentProfile = profile;
               trialCleanupExecuted = false;
               setOverlayState('app');
+              applyOnboardingSimIfNeeded();
               startTrialCountdown(profile.expires_at, profile);
               showToast('Degustação gratuita de 5 minutos iniciada! Aproveite o PrecificaMkt.');
               await syncSavedFromSupabase();
@@ -2728,6 +2929,11 @@
 
           syncServerClock(cfg.serverNow);
           syncPaywallPlansUI(cfg.plans, cfg.planAmount);
+          captureAttributionTouch();
+          onboardingCtx = readOnboardingCtx();
+          if (onboardingCtx.plan && plansCatalog[onboardingCtx.plan]) {
+            selectPaywallPlan(onboardingCtx.plan);
+          }
 
           sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
             auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
@@ -2760,6 +2966,9 @@
           }
           tabLogin.addEventListener('click', () => switchAuthTab('login'));
           tabSignup.addEventListener('click', () => switchAuthTab('signup'));
+          if (onboardingCtx && onboardingCtx.signup) {
+            switchAuthTab('signup');
+          }
 
           document.getElementById('btnGoogleAuth').addEventListener('click', async () => {
             errBox.classList.add('hidden');
@@ -2803,17 +3012,22 @@
                   return;
                 }
 
+                const { first_touch, last_touch } = getAttributionTouches();
+                const signupMetadata = {
+                  full_name: fullName,
+                  phone: phone,
+                  cpf: cpfDigits,
+                  terms_accepted: true,
+                  terms_version: TERMS_VERSION
+                };
+                if (first_touch) signupMetadata.first_touch = first_touch;
+                if (last_touch) signupMetadata.last_touch = last_touch;
+
                 const { error } = await sbClient.auth.signUp({
                   email,
                   password,
                   options: {
-                    data: {
-                      full_name: fullName,
-                      phone: phone,
-                      cpf: cpfDigits,
-                      terms_accepted: true,
-                      terms_version: TERMS_VERSION
-                    }
+                    data: signupMetadata
                   }
                 });
                 if (error) {

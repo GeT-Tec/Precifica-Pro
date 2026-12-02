@@ -186,6 +186,15 @@
     }
     .btn-secondary:hover { background: #F1F5F9; border-color: #94A3B8; }
 
+    .btn-emerald {
+      background: #10B981;
+      color: #06152D;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+    .btn-emerald:hover { background: #34D399; }
+    .btn-emerald:active { transform: translateY(1px); }
+
     .btn-sm {
       min-height: 44px;
       padding: 10px 16px;
@@ -273,9 +282,20 @@
     }
     .section-head.center .lead { margin-left: auto; margin-right: auto; }
 
-    /* Hero */
-    .hero { padding: 36px 0 48px; }
+    /* Hero (Azul-marinho escuro + Esmeralda AAA) */
+    .hero {
+      padding: 36px 0 48px;
+      background: linear-gradient(135deg, #091B3A 0%, #0B1F44 55%, #102A56 100%);
+      color: #FFFFFF;
+    }
     @media (min-width: 1024px) { .hero { padding: 56px 0 64px; } }
+    .hero .eyebrow {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.42);
+      color: #6EE7B7;
+    }
+    .hero h1 { color: #FFFFFF; }
+    .hero .lead { color: #CBD5E1; }
     .hero-grid {
       display: grid;
       gap: 28px;
@@ -293,9 +313,10 @@
       gap: 10px 18px;
       font-size: 0.9375rem;
       font-weight: 600;
-      color: var(--text);
+      color: #F1F5F9;
     }
     .hero-bullets li { display: inline-flex; align-items: center; gap: 6px; }
+    .hero .check-ico { color: #34D399; }
     .check-ico { color: var(--emerald-deco); flex-shrink: 0; }
     .hero-cta-wrap {
       margin-top: 24px;
@@ -320,6 +341,7 @@
       font-size: 0.875rem;
       color: var(--muted);
     }
+    .hero .microcopy { color: #CBD5E1; }
     .anchor-link {
       display: inline-flex;
       align-items: center;
@@ -329,6 +351,7 @@
       color: var(--indigo);
       text-decoration: none;
     }
+    .hero .anchor-link { color: #6EE7B7; }
     .anchor-link:hover { text-decoration: underline; }
 
     /* Mockup card */
@@ -584,6 +607,80 @@
     .result-banner.is-loss .result-headline { color: var(--rose-text); }
     .result-banner.is-empty .result-headline { font-size: 1.0625rem; color: var(--text); }
 
+    /* Barra proporcional Custo x Taxas x Lucro */
+    .sim-bar-wrap { margin: 0 0 14px; }
+    .sim-bar-wrap[hidden] { display: none; }
+    .sim-bar {
+      display: flex;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #E2E8F0;
+      gap: 2px;
+    }
+    .sim-bar-seg { height: 100%; transition: width 0.2s ease; }
+    .sim-bar-seg.cost { background: #334155; }
+    .sim-bar-seg.fee { background: #D97706; }
+    .sim-bar-seg.profit { background: #059669; }
+    .sim-bar-seg.loss { background: #BE123C; }
+    .sim-bar-legend {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.78125rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .sim-leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .sim-dot { width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0; }
+
+    /* Showcase real da calculadora */
+    .app-showcase {
+      margin: 0 0 28px;
+      border-radius: var(--radius-xl);
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .app-showcase-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #0B1F44;
+      color: #FFFFFF;
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .app-showcase-dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .app-showcase-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .app-showcase img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .app-showcase-cap {
+      padding: 12px 16px;
+      background: #F8FAFC;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
     .breakdown {
       list-style: none;
       padding: 0;
@@ -761,12 +858,25 @@
       font-size: 0.9375rem;
     }
 
-    /* Pricing & Anchoring */
+    /* Pricing & Anchoring (Faixa Azul-marinho) */
+    .section-offer {
+      background: linear-gradient(135deg, #091B3A 0%, #0B1F44 55%, #102A56 100%);
+      color: #FFFFFF;
+    }
+    .section-offer .eyebrow {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.42);
+      color: #6EE7B7;
+    }
+    .section-offer .section-head h2 { color: #FFFFFF; }
+    .section-offer .section-head .lead { color: #CBD5E1; }
+    .section-offer .microcopy { color: #CBD5E1; }
+
     .anchor-grid { display: grid; gap: 16px; margin-bottom: 28px; }
     @media (min-width: 768px) { .anchor-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
     .anchor-card-highlight {
-      border: 2px solid var(--indigo);
-      background: var(--indigo-soft);
+      border: 2px solid #10B981;
+      background: #ECFDF5;
     }
     .card .anchor-num {
       font-size: 1.5rem;
@@ -780,16 +890,24 @@
     @media (min-width: 768px) { .plans-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
     .plan-card {
       background: var(--surface);
-      border: 1.5px solid var(--border);
+      border: 2px solid #CBD5E1;
       border-radius: var(--radius-lg);
       padding: 22px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .plan-card:hover {
+      transform: translateY(-2px);
+      border-color: #10B981;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
     }
     .plan-card.best {
-      border-color: var(--indigo);
-      box-shadow: var(--shadow-md);
+      border-color: #10B981;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
     }
     .plan-top {
       display: flex;
@@ -821,7 +939,33 @@
       line-height: 1.15;
     }
     .plan-price small { font-size: 0.9375rem; font-weight: 600; color: var(--muted); }
-    .plan-sub { font-size: 0.875rem; color: var(--muted); margin: 0; }
+    .plan-sub { font-size: 0.875rem; color: var(--muted); margin: 0; flex: 1; }
+    .plan-cta-hint {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+    .plan-card.best .plan-cta-hint { color: var(--emerald-text); }
+
+    .trust-banner {
+      margin: 22px auto 0;
+      max-width: 780px;
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      color: #F8FAFC;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    .trust-banner strong { color: #6EE7B7; }
+
     .offer-cta-wrap {
       margin-top: 24px;
       text-align: center;
@@ -885,7 +1029,7 @@
 
     /* Final CTA */
     .final-cta {
-      background: #0F172A;
+      background: linear-gradient(135deg, #091B3A 0%, #0B1F44 55%, #102A56 100%);
       color: #FFFFFF;
       padding: 56px 0;
       text-align: center;
@@ -991,7 +1135,7 @@
           </ul>
           <div class="hero-cta-wrap">
             <div class="hero-cta-row">
-              <a class="btn btn-primary" href="/?signup=1" data-cta="hero">Quero calcular meu lucro</a>
+              <a class="btn btn-emerald" href="/?signup=1" data-cta="hero">Quero calcular meu lucro</a>
             </div>
             <p class="microcopy">Teste grátis de 5 minutos · sem cartão</p>
             <a class="anchor-link" href="#teste">Fazer o teste do prejuízo oculto ↓</a>
@@ -1135,6 +1279,19 @@
               <p class="result-headline tabular" id="simHeadline">Sobram R$ 17,10 por venda (20,1%)</p>
             </div>
 
+            <div class="sim-bar-wrap" id="simBarWrap">
+              <div class="sim-bar" role="img" aria-label="Composição proporcional entre custo, taxas e lucro">
+                <div class="sim-bar-seg cost" id="barCost" style="width:47.1%"></div>
+                <div class="sim-bar-seg fee" id="barFee" style="width:32.8%"></div>
+                <div class="sim-bar-seg profit" id="barProfit" style="width:20.1%"></div>
+              </div>
+              <div class="sim-bar-legend tabular">
+                <span class="sim-leg-item"><span class="sim-dot" style="background:#334155"></span><span id="legCost">Custo 47,1%</span></span>
+                <span class="sim-leg-item"><span class="sim-dot" style="background:#D97706"></span><span id="legFee">Taxas 32,8%</span></span>
+                <span class="sim-leg-item"><span class="sim-dot" id="legProfitDot" style="background:#059669"></span><span id="legProfit">Lucro 20,1%</span></span>
+              </div>
+            </div>
+
             <ul class="breakdown tabular" id="simBreakdown">
               <li><span>Preço de venda</span><strong id="outPrice">R$ 85,00</strong></li>
               <li><span id="outCommLabel">− Comissão (14%)</span><strong id="outComm">− R$ 11,90</strong></li>
@@ -1153,7 +1310,7 @@
             </p>
 
             <div class="result-actions">
-              <a class="btn btn-primary btn-sm" href="/?signup=1" data-cta="simulador">Descobrir meu preço ideal</a>
+              <a class="btn btn-primary btn-sm" id="btnSimCta" href="/?signup=1&mkt=shopee&cost=40" data-cta="simulador">Descobrir meu preço ideal</a>
               <button class="btn btn-secondary btn-sm" type="button" id="btnShareSim">Compartilhar resultado</button>
             </div>
             <p class="share-status" id="shareStatus" aria-live="polite"></p>
@@ -1208,9 +1365,18 @@
           <span class="eyebrow">O que o PrecificaMkt faz por você</span>
           <h2 id="solTitle">Antes de vender, faça as contas.</h2>
           <p class="lead">
-            Conheça o PrecificaMkt, uma ferramenta pensada para simplificar a precificação e ajudar você a enxergar o resultado estimado de cada venda.
+            Conheça o PrecificaMkt, uma ferramenta pensada para simplificar a precificação e ajudar você a enxergar e calcular o resultado estimado de cada venda.
           </p>
         </div>
+
+        <figure class="app-showcase">
+          <div class="app-showcase-bar">
+            <div class="app-showcase-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span>Visão real da calculadora — PrecificaMkt</span>
+          </div>
+          <img src="/assets/img/app-real-preview.webp" width="1120" height="860" loading="lazy" alt="Tela real da calculadora PrecificaMkt comparando Mercado Livre, Shopee, TikTok Shop e Shein lado a lado" />
+          <figcaption class="app-showcase-cap">Comparação instantânea dos 4 marketplaces em uma única tela, já com tarifas por faixa de preço, impostos e margem.</figcaption>
+        </figure>
 
         <ul class="feature-list">
           <li class="feature-item">
@@ -1341,7 +1507,7 @@
     </section>
 
     <!-- 8. ANCORAGEM E OFERTA -->
-    <section class="section section-alt" id="oferta" aria-labelledby="offerTitle">
+    <section class="section section-offer" id="oferta" aria-labelledby="offerTitle">
       <div class="container">
         <div class="section-head center">
           <span class="eyebrow">Investimento transparente</span>
@@ -1374,35 +1540,46 @@
         </div>
 
         <div class="plans-grid" aria-label="Planos disponíveis após a degustação">
-          <article class="plan-card">
+          <a class="plan-card" href="/?signup=1&plan=monthly" data-cta="plan-monthly">
             <div class="plan-top">
               <h3>Mensal</h3>
             </div>
             <div class="plan-price tabular">R$ 29,90 <small>/mês</small></div>
             <p class="plan-sub">Menos de R$ 1 por dia · assinatura recorrente no cartão ou Pix avulso.</p>
-          </article>
+            <span class="plan-cta-hint">Testar grátis e escolher Mensal →</span>
+          </a>
 
-          <article class="plan-card">
+          <a class="plan-card" href="/?signup=1&plan=quarterly" data-cta="plan-quarterly">
             <div class="plan-top">
               <h3>Trimestral</h3>
               <span class="plan-badge-save">Economize 11%</span>
             </div>
             <div class="plan-price tabular">R$ 79,90 <small>/trimestre</small></div>
             <p class="plan-sub">Equivalente a R$ 26,63/mês · cobrança a cada 3 meses.</p>
-          </article>
+            <span class="plan-cta-hint">Testar grátis e escolher Trimestral →</span>
+          </a>
 
-          <article class="plan-card best">
+          <a class="plan-card best" href="/?signup=1&plan=annual" data-cta="plan-annual">
             <div class="plan-top">
               <h3>Anual</h3>
               <span class="plan-badge">Mais vantajoso · −25%</span>
             </div>
             <div class="plan-price tabular">R$ 269,90 <small>/ano</small></div>
             <p class="plan-sub">Equivalente a R$ 22,49/mês · cobrança a cada 12 meses.</p>
-          </article>
+            <span class="plan-cta-hint">Testar grátis e escolher Anual →</span>
+          </a>
+        </div>
+
+        <div class="trust-banner" role="note" aria-label="Garantia de 7 dias e suporte humano">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.2" aria-hidden="true" style="flex-shrink:0;margin-top:2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          <div>
+            <strong>Garantia Incondicional de 7 Dias (CDC Art. 49) + Suporte Humano no App:</strong>
+            <span> se você assinar e decidir não continuar dentro de 7 dias, basta abrir um chamado dentro da própria plataforma para solicitar o cancelamento e reembolso integral, sem burocracia.</span>
+          </div>
         </div>
 
         <div class="offer-cta-wrap">
-          <a class="btn btn-primary" href="/?signup=1" data-cta="oferta">Quero começar agora</a>
+          <a class="btn btn-emerald" href="/?signup=1" data-cta="oferta">Quero começar agora</a>
           <p class="microcopy" style="max-width:62ch;">
             Você escolhe o plano depois do teste grátis de 5 minutos. Cartão: renovação automática. Pix ou Saldo Mercado Pago: acesso pelo período contratado, sem renovação automática.
           </p>
@@ -1473,8 +1650,8 @@
           </details>
 
           <details class="faq-item">
-            <summary>Como funciona a assinatura e o cancelamento?</summary>
-            <p class="faq-answer">Assinaturas no cartão podem ser canceladas a qualquer momento diretamente na sua conta do Mercado Pago, sem fidelidade; pagamentos via Pix ou Saldo liberam o acesso pelo período contratado sem renovação automática.</p>
+            <summary>Como funciona a assinatura, a garantia de 7 dias e o cancelamento?</summary>
+            <p class="faq-answer">Você tem garantia incondicional de 7 dias corridos (CDC Art. 49) com reembolso integral solicitado diretamente pelo suporte humano dentro do app. Assinaturas no cartão podem ser canceladas a qualquer momento sem fidelidade; pagamentos via Pix ou Saldo Mercado Pago liberam o acesso pelo período contratado sem renovação automática.</p>
           </details>
 
           <details class="faq-item">
@@ -1505,7 +1682,7 @@
       <div class="container">
         <h2 id="finalTitle">Não comece a vender no escuro.</h2>
         <p>Descubra quanto realmente sobra em cada venda.</p>
-        <a class="btn btn-primary" href="/?signup=1" data-cta="final">Quero conhecer o PrecificaMkt</a>
+        <a class="btn btn-emerald" href="/?signup=1" data-cta="final">Quero conhecer o PrecificaMkt</a>
       </div>
     </section>
   </main>
@@ -1711,40 +1888,96 @@
         } catch (e) {}
       }
 
-      // Captura de UTMs em localStorage (sem dados pessoais)
+      // Captura de UTMs + atribuição orgânica em localStorage (sem dados pessoais)
+      function safeTouchVal(v) {
+        return typeof v === 'string' ? v.replace(/[\r\n<>]/g, ' ').trim().slice(0, 120) : '';
+      }
+      function inferOrganicSource(ref) {
+        if (!ref) return 'direct';
+        try {
+          var host = (new URL(ref)).hostname.toLowerCase();
+          if (host.indexOf('google.') !== -1) return 'google';
+          if (host.indexOf('bing.') !== -1) return 'bing';
+          if (host.indexOf('instagram.') !== -1) return 'instagram';
+          if (host.indexOf('facebook.') !== -1 || host.indexOf('fb.') !== -1) return 'facebook';
+          if (host.indexOf('tiktok.') !== -1) return 'tiktok';
+          if (host.indexOf('youtube.') !== -1 || host.indexOf('youtu.be') !== -1) return 'youtube';
+          return safeTouchVal(host) || 'referral';
+        } catch (e) {
+          return 'referral';
+        }
+      }
       try {
         var params = new URLSearchParams(window.location.search);
-        var utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
-        var utmObj = {};
-        var hasUtm = false;
-        for (var i = 0; i < utmKeys.length; i++) {
-          var k = utmKeys[i];
-          var val = params.get(k);
+        var paidKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'ttclid'];
+        var touch = {};
+        var hasPaid = false;
+        for (var i = 0; i < paidKeys.length; i++) {
+          var k = paidKeys[i];
+          var val = safeTouchVal(params.get(k) || '');
           if (val) {
-            val = val.trim().slice(0, 100);
-            if (val) {
-              utmObj[k] = val;
-              hasUtm = true;
-            }
+            touch[k] = val;
+            hasPaid = true;
           }
         }
-        if (hasUtm) {
-          utmObj.landing = '/comecar';
-          utmObj.ts = new Date().toISOString();
-          var serialized = JSON.stringify(utmObj);
-          window.localStorage.setItem('pm_utm_last', serialized);
-          if (!window.localStorage.getItem('pm_utm_first')) {
-            window.localStorage.setItem('pm_utm_first', serialized);
+        var existingFirst = window.localStorage.getItem('pm_utm_first');
+        var existingLast = null;
+        try {
+          var rawLast = window.localStorage.getItem('pm_utm_last');
+          existingLast = rawLast ? JSON.parse(rawLast) : null;
+        } catch (e) {}
+
+        var refStr = safeTouchVal(document.referrer || '');
+        var sameHost = false;
+        if (refStr) {
+          try { sameHost = (new URL(refStr)).hostname === window.location.hostname; } catch (e) {}
+        }
+
+        if (hasPaid) {
+          touch.type = 'paid';
+          touch.landing = '/comecar';
+          touch.ts = new Date().toISOString();
+          var serializedPaid = JSON.stringify(touch);
+          window.localStorage.setItem('pm_utm_last', serializedPaid);
+          if (!existingFirst) window.localStorage.setItem('pm_utm_first', serializedPaid);
+        } else {
+          var orgSrc = inferOrganicSource(sameHost ? '' : refStr);
+          var orgTouch = {
+            type: orgSrc === 'direct' ? 'direct' : 'organic',
+            utm_source: orgSrc,
+            utm_medium: orgSrc === 'direct' ? 'none' : 'referral',
+            landing: '/comecar',
+            ts: new Date().toISOString()
+          };
+          if (refStr && !sameHost) orgTouch.referrer = refStr.slice(0, 120);
+          var serializedOrg = JSON.stringify(orgTouch);
+          if (!existingFirst) window.localStorage.setItem('pm_utm_first', serializedOrg);
+          if (!existingLast || (existingLast.type !== 'paid' && !existingLast.utm_campaign)) {
+            window.localStorage.setItem('pm_utm_last', serializedOrg);
           }
         }
       } catch (e) {}
 
-      // Delegação de cliques de CTA
+      // Delegação de cliques de CTA + continuidade do simulador/plano
       document.addEventListener('click', function (ev) {
         var el = ev.target && ev.target.closest ? ev.target.closest('[data-cta]') : null;
-        if (el) {
-          trackEvent('cta_click', { position: el.getAttribute('data-cta') || 'unknown' });
-        }
+        if (!el) return;
+        var pos = el.getAttribute('data-cta') || 'unknown';
+        trackEvent('cta_click', { position: pos, page: '/comecar' });
+        try {
+          var href = el.getAttribute('href') || '';
+          if (href.indexOf('signup=1') !== -1) {
+            var q = new URL(href, window.location.origin).searchParams;
+            var ctx = { ts: Date.now() };
+            var p = q.get('plan');
+            var m = q.get('mkt') || (pos === 'simulador' ? getSelectedPlat() : '');
+            var c = q.get('cost') || (pos === 'simulador' && costInput ? String(parseBRL(costInput.value) || '') : '');
+            if (p) ctx.plan = p;
+            if (m) ctx.mkt = m;
+            if (c && Number(c) > 0) ctx.cost = Number(c);
+            window.localStorage.setItem('pm_onboarding_ctx', JSON.stringify(ctx));
+          }
+        } catch (e) {}
       });
 
       // Sticky CTA no mobile após sair do hero
@@ -1801,6 +2034,15 @@
       var simDegrau = document.getElementById('simDegrau');
       var btnShare = document.getElementById('btnShareSim');
       var shareStatus = document.getElementById('shareStatus');
+      var btnSimCta = document.getElementById('btnSimCta');
+      var simBarWrap = document.getElementById('simBarWrap');
+      var barCost = document.getElementById('barCost');
+      var barFee = document.getElementById('barFee');
+      var barProfit = document.getElementById('barProfit');
+      var legCost = document.getElementById('legCost');
+      var legFee = document.getElementById('legFee');
+      var legProfit = document.getElementById('legProfit');
+      var legProfitDot = document.getElementById('legProfitDot');
       var simTracked = false;
       var lastSummary = 'Sobram R$ 17,10 por venda (20,1%) na Shopee';
 
@@ -1815,6 +2057,14 @@
         var cost = parseBRL(costInput.value);
         var price = parseBRL(priceInput.value);
 
+        if (btnSimCta) {
+          var nextHref = '/?signup=1&mkt=' + encodeURIComponent(plat);
+          if (Number.isFinite(cost) && cost > 0) {
+            nextHref += '&cost=' + encodeURIComponent(cost.toFixed(2));
+          }
+          btnSimCta.setAttribute('href', nextHref);
+        }
+
         if (fromUser && !simTracked) {
           simTracked = true;
           trackEvent('simulator_used', { platform: plat });
@@ -1825,6 +2075,7 @@
           simBanner.classList.add('is-empty');
           simKicker.textContent = 'Diagnóstico ' + platName;
           simHeadline.textContent = 'Informe custo e preço para ver o diagnóstico';
+          if (simBarWrap) simBarWrap.hidden = true;
           simBreakdown.hidden = true;
           simDegrau.hidden = true;
           lastSummary = 'Diagnóstico rápido no Teste do Prejuízo Oculto';
@@ -1833,6 +2084,24 @@
 
         var r = window.PMFees.profitAt(plat, cost, price);
         var alertObj = window.PMFees.degrauAlert(plat, cost, price);
+
+        if (simBarWrap) {
+          var costPct = Math.max(0, (r.cost / r.price) * 100);
+          var feePct = Math.max(0, ((r.comm + r.fixed) / r.price) * 100);
+          var absProfitPct = (Math.abs(r.profit) / r.price) * 100;
+          var totalSpan = r.profit >= 0 ? Math.max(100, costPct + feePct + absProfitPct) : Math.max(100, costPct + feePct + absProfitPct);
+          if (barCost) barCost.style.width = ((costPct / totalSpan) * 100).toFixed(1) + '%';
+          if (barFee) barFee.style.width = ((feePct / totalSpan) * 100).toFixed(1) + '%';
+          if (barProfit) {
+            barProfit.style.width = ((absProfitPct / totalSpan) * 100).toFixed(1) + '%';
+            barProfit.className = 'sim-bar-seg ' + (r.profit >= 0 ? 'profit' : 'loss');
+          }
+          if (legCost) legCost.textContent = 'Custo ' + fmtPct(costPct);
+          if (legFee) legFee.textContent = 'Taxas ' + fmtPct(feePct);
+          if (legProfit) legProfit.textContent = (r.profit >= 0 ? 'Lucro ' : 'Prejuízo −') + fmtPct(absProfitPct);
+          if (legProfitDot) legProfitDot.style.background = r.profit >= 0 ? '#059669' : '#BE123C';
+          simBarWrap.hidden = false;
+        }
 
         simBreakdown.hidden = false;
         simBanner.classList.remove('is-empty');
