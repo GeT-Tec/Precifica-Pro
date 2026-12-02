@@ -451,6 +451,7 @@
     }
   } catch (e) {}
 
+  var ALLOWED_MKT = { ml: true, shopee: true, tiktok: true, shein: true };
   document.addEventListener('click', function (ev) {
     var el = ev.target && ev.target.closest ? ev.target.closest('[data-cta]') : null;
     if (!el) return;
@@ -464,9 +465,13 @@
         var q = new URL(href, window.location.origin).searchParams;
         var ctx = { ts: Date.now() };
         var m = q.get('mkt');
-        var c = q.get('cost');
-        if (m) ctx.mkt = m;
-        if (c && Number(c) > 0) ctx.cost = Number(c);
+        var c = Number(q.get('cost'));
+        var pr = Number(q.get('price'));
+        var mg = q.get('margin') !== null ? Number(q.get('margin')) : NaN;
+        if (m && ALLOWED_MKT[m]) ctx.mkt = m;
+        if (Number.isFinite(c) && c > 0 && c <= 1000000) ctx.cost = c;
+        if (Number.isFinite(pr) && pr > 0 && pr <= 1000000) ctx.price = pr;
+        if (Number.isFinite(mg) && mg >= 0 && mg <= 79) ctx.margin = mg;
         window.localStorage.setItem('pm_onboarding_ctx', JSON.stringify(ctx));
       }
     } catch (e) {}
@@ -475,24 +480,20 @@
   var appEl = document.getElementById('calcApp');
   if (!appEl) return;
 
-  var platformId = appEl.getAttribute('data-platform') || 'shopee';
+  var rawPlatId = appEl.getAttribute('data-platform') || 'shopee';
+  var platformId = ALLOWED_MKT[rawPlatId] ? rawPlatId : 'shopee';
   var platformName = appEl.getAttribute('data-platform-name') || 'Shopee';
+  var calcForm = document.getElementById('calcForm');
   var costInput = document.getElementById('calcCost');
+  var priceInput = document.getElementById('calcPrice');
   var marginInput = document.getElementById('calcMargin');
   var presetBtns = document.querySelectorAll('[data-margin-preset]');
-  var resPrice = document.getElementById('resPrice');
-  var resTierBadge = document.getElementById('resTierBadge');
-  var resTotalFee = document.getElementById('resTotalFee');
-  var resFeeDetail = document.getElementById('resFeeDetail');
-  var resNetReceive = document.getElementById('resNetReceive');
-  var resProfit = document.getElementById('resProfit');
-  var resMarginReal = document.getElementById('resMarginReal');
   var resErrorMsg = document.getElementById('resErrorMsg');
-  var resMetrics = document.getElementById('resMetrics');
-  var resDegrauBox = document.getElementById('resDegrauBox');
-  var resDegrauTitle = document.getElementById('resDegrauTitle');
-  var resDegrauText = document.getElementById('resDegrauText');
-  var calcTracked = false;
+  var resTeaserGate = document.getElementById('resTeaserGate');
+  var resTeaserPill = document.getElementById('resTeaserPill');
+  var resTeaserTitle = document.getElementById('resTeaserTitle');
+  var resTeaserDesc = document.getElementById('resTeaserDesc');
+  var calcSubmitted = false;
 
   function syncPresetActive(marginVal) {
     for (var i = 0; i < presetBtns.length; i++) {
@@ -505,116 +506,70 @@
     }
   }
 
-  function clampPct(raw, fallback) {
-    var n = parseDecimal(raw);
-    if (!Number.isFinite(n)) return fallback;
-    return Math.min(60, Math.max(0, n));
-  }
-
-  function getSelectedOpts() {
-    if (platformId === 'ml') {
-      var mlModeChecked = document.querySelector('input[name="mlMode"]:checked');
-      var mlFixedChecked = document.querySelector('input[name="mlFixedUnder79"]:checked');
-      var mlRateEl = document.getElementById('mlRateInput');
-      var mlMode = mlModeChecked ? mlModeChecked.value : 'classico';
-      var fallbackRate = mlMode === 'premium' ? 17 : 12;
-      return {
-        mlMode: mlMode,
-        mlRate: mlRateEl ? clampPct(mlRateEl.value, fallbackRate) : fallbackRate,
-        mlFixedUnder79: mlFixedChecked ? mlFixedChecked.value === '1' : true
-      };
-    }
-
-    if (platformId === 'tiktok') {
-      var shipChecked = document.querySelector('input[name="tiktokShipProg"]:checked');
-      var affEl = document.getElementById('tiktokAffiliateInput');
-      return {
-        tiktokShippingProg: shipChecked ? shipChecked.value === '1' : false,
-        tiktokAffiliate: affEl ? clampPct(affEl.value, 0) : 0
-      };
-    }
-
-    if (platformId === 'shein') {
-      var shCatChecked = document.querySelector('input[name="sheinCategory"]:checked');
-      var shRateEl = document.getElementById('sheinRateInput');
-      var fallbackSh = shCatChecked && shCatChecked.value === '20' ? 20 : 18;
-      return {
-        sheinRate: shRateEl ? clampPct(shRateEl.value, fallbackSh) : fallbackSh,
-        sheinFixed: 0
-      };
-    }
-
-    var campChecked = document.querySelector('input[name="calcCampaign"]:checked');
-    var accChecked = document.querySelector('input[name="calcAccount"]:checked');
-    return {
-      shopeeCampaign: campChecked ? campChecked.value === '1' : false,
-      shopeeCpfHigh: accChecked ? accChecked.value === 'cpf_high' : false
-    };
-  }
-
-  function render(fromUser) {
+  function syncTeaserLinks(fromSubmit) {
     var cost = parseDecimal(costInput.value);
+    var price = priceInput ? parseDecimal(priceInput.value) : NaN;
     var marginPct = parseDecimal(marginInput.value);
-    var opts = getSelectedOpts();
 
     syncPresetActive(marginPct);
 
-    if (fromUser && !calcTracked) {
-      calcTracked = true;
-      trackEvent('calc_mkt_used', { platform: platformId });
-    }
+    var safeCost = (Number.isFinite(cost) && cost > 0 && cost <= 1000000) ? cost : NaN;
+    var safePrice = (Number.isFinite(price) && price > 0 && price <= 1000000) ? price : NaN;
+    var safeMargin = (Number.isFinite(marginPct) && marginPct >= 0 && marginPct <= 79) ? marginPct : NaN;
 
-    var solved = solvePrice(platformId, cost, marginPct, opts);
-
-    if (!solved.feasible) {
-      resMetrics.hidden = true;
-      resDegrauBox.hidden = true;
-      resErrorMsg.hidden = false;
-      resPrice.textContent = '—';
-      if (solved.reason === 'empty') {
-        resTierBadge.textContent = 'Aguardando custo';
-        resErrorMsg.textContent = 'Informe o custo do produto (maior que R$ 0,00) para calcular o preço ideal.';
-      } else if (solved.reason === 'margin') {
-        resTierBadge.textContent = 'Margem fora da faixa';
-        resErrorMsg.textContent = 'Informe uma margem desejada entre 0% e 79%.';
-      } else {
-        resTierBadge.textContent = 'Combinação inviável';
-        resErrorMsg.textContent = 'A soma de comissão ' + platformName + ' + margem desejada atingiu ou superou 100%. Reduza a margem desejada.';
-      }
-      return;
-    }
-
-    resErrorMsg.hidden = true;
-    resMetrics.hidden = false;
-    resPrice.textContent = fmtBRL(solved.price);
-    resTierBadge.textContent = solved.tierLabel;
-    resTotalFee.textContent = fmtBRL(solved.totalFee);
-    resFeeDetail.textContent =
-      fmtPct(solved.totalPct) +
-      ' (' + fmtBRL(solved.commissionVal) + ') + ' +
-      fmtBRL(solved.fixedFee) + ' fixa';
-    resNetReceive.textContent = fmtBRL(solved.netReceive);
-    resProfit.textContent = fmtBRL(solved.profit);
-    resMarginReal.textContent = fmtPct(solved.actualMarginPct) + ' sobre o preço';
-
-    var degrau = getDegrauAlert(platformId, cost, marginPct, solved, opts);
-    if (degrau) {
-      resDegrauBox.hidden = false;
-      resDegrauBox.setAttribute('data-kind', degrau.kind);
-      resDegrauTitle.textContent = degrau.title;
-      resDegrauText.textContent = degrau.message;
-    } else {
-      resDegrauBox.hidden = true;
-      resDegrauTitle.textContent = '';
-      resDegrauText.textContent = '';
-    }
+    var ctaHref = '/?signup=1&mkt=' + encodeURIComponent(platformId);
+    if (Number.isFinite(safeCost)) ctaHref += '&cost=' + encodeURIComponent(safeCost.toFixed(2));
+    if (Number.isFinite(safePrice)) ctaHref += '&price=' + encodeURIComponent(safePrice.toFixed(2));
+    if (Number.isFinite(safeMargin)) ctaHref += '&margin=' + encodeURIComponent(String(Number(safeMargin.toFixed(1))));
 
     var ctaLinks = document.querySelectorAll('[data-cta]');
-    var ctaHref = '/?signup=1&mkt=' + encodeURIComponent(platformId) + '&cost=' + encodeURIComponent(cost.toFixed(2));
     for (var cIdx = 0; cIdx < ctaLinks.length; cIdx++) {
       if (ctaLinks[cIdx].tagName === 'A') {
         ctaLinks[cIdx].setAttribute('href', ctaHref);
       }
+    }
+
+    if (!fromSubmit) return;
+
+    if (!Number.isFinite(safeCost)) {
+      if (resErrorMsg) {
+        resErrorMsg.textContent = 'Informe um Custo do Produto válido maior que R$ 0,00 para calcular.';
+        resErrorMsg.hidden = false;
+      }
+      return;
+    }
+
+    if (!Number.isFinite(safeMargin)) {
+      if (resErrorMsg) {
+        resErrorMsg.textContent = 'Informe uma margem desejada entre 0% e 79%.';
+        resErrorMsg.hidden = false;
+      }
+      return;
+    }
+
+    if (resErrorMsg) {
+      resErrorMsg.hidden = true;
+      resErrorMsg.textContent = '';
+    }
+    calcSubmitted = true;
+
+    if (resTeaserPill) resTeaserPill.textContent = '✓ Cálculo pronto · ' + platformName;
+    if (resTeaserTitle) {
+      resTeaserTitle.textContent = 'Cálculo pronto para Custo ' + fmtBRL(safeCost)
+        + (Number.isFinite(safePrice) ? ' e Preço ' + fmtBRL(safePrice) : '') + '!';
+    }
+    if (resTeaserDesc) {
+      resTeaserDesc.textContent = 'Crie sua conta grátis em 10s para ver seu lucro real, o Alerta de Degrau e ganhar 5 minutos de acesso completo.';
+    }
+    if (resTeaserGate) resTeaserGate.classList.add('is-ready');
+
+    trackEvent('teaser_calculate_click', {
+      platform: platformId,
+      page: window.location.pathname || '/'
+    });
+
+    if (window.innerWidth < 900 && resTeaserGate && resTeaserGate.scrollIntoView) {
+      resTeaserGate.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
 
@@ -622,24 +577,25 @@
     presetBtns[pIdx].addEventListener('click', function (ev) {
       var val = ev.currentTarget.getAttribute('data-margin-preset');
       marginInput.value = val;
-      render(true);
+      syncTeaserLinks(false);
     });
   }
 
-  costInput.addEventListener('input', function () { render(true); });
-  marginInput.addEventListener('input', function () { render(true); });
+  costInput.addEventListener('input', function () { syncTeaserLinks(false); });
+  if (priceInput) priceInput.addEventListener('input', function () { syncTeaserLinks(false); });
+  marginInput.addEventListener('input', function () { syncTeaserLinks(false); });
 
   var mlRateInputEl = document.getElementById('mlRateInput');
   if (mlRateInputEl) {
-    mlRateInputEl.addEventListener('input', function () { render(true); });
+    mlRateInputEl.addEventListener('input', function () { syncTeaserLinks(false); });
   }
   var tiktokAffiliateInputEl = document.getElementById('tiktokAffiliateInput');
   if (tiktokAffiliateInputEl) {
-    tiktokAffiliateInputEl.addEventListener('input', function () { render(true); });
+    tiktokAffiliateInputEl.addEventListener('input', function () { syncTeaserLinks(false); });
   }
   var sheinRateInputEl = document.getElementById('sheinRateInput');
   if (sheinRateInputEl) {
-    sheinRateInputEl.addEventListener('input', function () { render(true); });
+    sheinRateInputEl.addEventListener('input', function () { syncTeaserLinks(false); });
   }
 
   var mlModeRadios = document.querySelectorAll('input[name="mlMode"]');
@@ -663,8 +619,15 @@
 
   var formRadios = document.querySelectorAll('#calcForm input[type="radio"]');
   for (var rIdx = 0; rIdx < formRadios.length; rIdx++) {
-    formRadios[rIdx].addEventListener('change', function () { render(true); });
+    formRadios[rIdx].addEventListener('change', function () { syncTeaserLinks(false); });
   }
 
-  render(false);
+  if (calcForm) {
+    calcForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      syncTeaserLinks(true);
+    });
+  }
+
+  syncTeaserLinks(false);
 })(typeof window !== 'undefined' ? window : null);
