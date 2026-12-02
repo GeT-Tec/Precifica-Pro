@@ -380,42 +380,96 @@
     } catch (e) {}
   }
 
-  // Captura de UTMs em localStorage (sem dados pessoais)
+  // Captura de UTMs + atribuição orgânica em localStorage (sem dados pessoais)
+  function safeTouchVal(v) {
+    return typeof v === 'string' ? v.replace(/[\r\n<>]/g, ' ').trim().slice(0, 120) : '';
+  }
+  function inferOrganicSource(ref) {
+    if (!ref) return 'direct';
+    try {
+      var host = (new URL(ref)).hostname.toLowerCase();
+      if (host.indexOf('google.') !== -1) return 'google';
+      if (host.indexOf('bing.') !== -1) return 'bing';
+      if (host.indexOf('instagram.') !== -1) return 'instagram';
+      if (host.indexOf('facebook.') !== -1 || host.indexOf('fb.') !== -1) return 'facebook';
+      if (host.indexOf('tiktok.') !== -1) return 'tiktok';
+      if (host.indexOf('youtube.') !== -1 || host.indexOf('youtu.be') !== -1) return 'youtube';
+      return safeTouchVal(host) || 'referral';
+    } catch (e) {
+      return 'referral';
+    }
+  }
   try {
     var params = new URLSearchParams(window.location.search);
-    var utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
-    var utmObj = {};
-    var hasUtm = false;
-    for (var uIdx = 0; uIdx < utmKeys.length; uIdx++) {
-      var k = utmKeys[uIdx];
-      var val = params.get(k);
+    var paidKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'ttclid'];
+    var touch = {};
+    var hasPaid = false;
+    for (var uIdx = 0; uIdx < paidKeys.length; uIdx++) {
+      var k = paidKeys[uIdx];
+      var val = safeTouchVal(params.get(k) || '');
       if (val) {
-        val = val.trim().slice(0, 100);
-        if (val) {
-          utmObj[k] = val;
-          hasUtm = true;
-        }
+        touch[k] = val;
+        hasPaid = true;
       }
     }
-    if (hasUtm) {
-      utmObj.landing = window.location.pathname || '/calculadora-shopee';
-      utmObj.ts = new Date().toISOString();
-      var serialized = JSON.stringify(utmObj);
-      window.localStorage.setItem('pm_utm_last', serialized);
-      if (!window.localStorage.getItem('pm_utm_first')) {
-        window.localStorage.setItem('pm_utm_first', serialized);
+    var landingPath = safeTouchVal(window.location.pathname || '/calculadora-shopee') || '/calculadora-shopee';
+    var existingFirst = window.localStorage.getItem('pm_utm_first');
+    var existingLast = null;
+    try {
+      var rawLast = window.localStorage.getItem('pm_utm_last');
+      existingLast = rawLast ? JSON.parse(rawLast) : null;
+    } catch (e) {}
+
+    var refStr = safeTouchVal(document.referrer || '');
+    var sameHost = false;
+    if (refStr) {
+      try { sameHost = (new URL(refStr)).hostname === window.location.hostname; } catch (e) {}
+    }
+
+    if (hasPaid) {
+      touch.type = 'paid';
+      touch.landing = landingPath;
+      touch.ts = new Date().toISOString();
+      var serializedPaid = JSON.stringify(touch);
+      window.localStorage.setItem('pm_utm_last', serializedPaid);
+      if (!existingFirst) window.localStorage.setItem('pm_utm_first', serializedPaid);
+    } else {
+      var orgSrc = inferOrganicSource(sameHost ? '' : refStr);
+      var orgTouch = {
+        type: orgSrc === 'direct' ? 'direct' : 'organic',
+        utm_source: orgSrc,
+        utm_medium: orgSrc === 'direct' ? 'none' : 'seo',
+        landing: landingPath,
+        ts: new Date().toISOString()
+      };
+      if (refStr && !sameHost) orgTouch.referrer = refStr.slice(0, 120);
+      var serializedOrg = JSON.stringify(orgTouch);
+      if (!existingFirst) window.localStorage.setItem('pm_utm_first', serializedOrg);
+      if (!existingLast || (existingLast.type !== 'paid' && !existingLast.utm_campaign)) {
+        window.localStorage.setItem('pm_utm_last', serializedOrg);
       }
     }
   } catch (e) {}
 
   document.addEventListener('click', function (ev) {
     var el = ev.target && ev.target.closest ? ev.target.closest('[data-cta]') : null;
-    if (el) {
-      trackEvent('cta_click', {
-        position: el.getAttribute('data-cta') || 'unknown',
-        page: window.location.pathname || '/'
-      });
-    }
+    if (!el) return;
+    trackEvent('cta_click', {
+      position: el.getAttribute('data-cta') || 'unknown',
+      page: window.location.pathname || '/'
+    });
+    try {
+      var href = el.getAttribute('href') || '';
+      if (href.indexOf('signup=1') !== -1) {
+        var q = new URL(href, window.location.origin).searchParams;
+        var ctx = { ts: Date.now() };
+        var m = q.get('mkt');
+        var c = q.get('cost');
+        if (m) ctx.mkt = m;
+        if (c && Number(c) > 0) ctx.cost = Number(c);
+        window.localStorage.setItem('pm_onboarding_ctx', JSON.stringify(ctx));
+      }
+    } catch (e) {}
   });
 
   var appEl = document.getElementById('calcApp');
@@ -553,6 +607,14 @@
       resDegrauBox.hidden = true;
       resDegrauTitle.textContent = '';
       resDegrauText.textContent = '';
+    }
+
+    var ctaLinks = document.querySelectorAll('[data-cta]');
+    var ctaHref = '/?signup=1&mkt=' + encodeURIComponent(platformId) + '&cost=' + encodeURIComponent(cost.toFixed(2));
+    for (var cIdx = 0; cIdx < ctaLinks.length; cIdx++) {
+      if (ctaLinks[cIdx].tagName === 'A') {
+        ctaLinks[cIdx].setAttribute('href', ctaHref);
+      }
     }
   }
 

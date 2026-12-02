@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PrecificaMkt — Calculadora de Margem Líquida para Marketplaces</title>
+  <meta name="theme-color" content="#0B1F44" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/logo-icon.png" />
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -51,8 +55,8 @@
   <div id="initialLoadingOverlay" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#f8fafc;padding:16px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;">
     <div style="width:100%;max-width:360px;background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,0.06);">
       <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;">
-        <span style="width:38px;height:38px;border-radius:11px;background:#4f46e5;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;">PM</span>
-        <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">PrecificaMkt</span>
+        <img src="/assets/img/logo-circular.webp" width="48" height="48" alt="" style="width:48px;height:48px;border-radius:9999px;display:block;box-shadow:0 4px 12px rgba(9,27,58,0.18);" />
+        <span style="font-size:19px;font-weight:800;letter-spacing:-0.02em;"><span style="color:#1F3762;">Precifica</span><span style="color:#047857;">MKT</span></span>
       </div>
       <div id="initialLoaderSpinner" style="width:38px;height:38px;margin:0 auto 14px;border-radius:9999px;border:4px solid #e0e7ff;border-top-color:#4f46e5;animation:pmSpin 0.8s linear infinite;"></div>
       <div id="initialLoaderTitle" style="font-size:14px;font-weight:700;color:#0f172a;">Verificando sua sessão no PrecificaMkt...</div>
@@ -64,10 +68,8 @@
   <div id="authGateOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl my-auto">
       <div class="mb-5 text-center">
-        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-          <i data-lucide="calculator" class="h-6 w-6"></i>
-        </div>
-        <h2 class="text-lg font-extrabold text-slate-900">PrecificaMkt</h2>
+        <img src="/assets/img/logo-circular.webp" width="68" height="68" alt="PrecificaMKT" class="mx-auto mb-3 h-[68px] w-[68px] rounded-full shadow-md" />
+        <h2 class="text-lg font-extrabold tracking-tight"><span class="text-[#1F3762]">Precifica</span><span class="text-[#047857]">MKT</span></h2>
         <p class="mt-1 text-xs text-slate-500">Entre com sua conta Google ou crie seu cadastro para acessar o painel.</p>
       </div>
 
@@ -130,9 +132,7 @@
   <div id="completeProfileOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl my-auto">
       <div class="mb-4 text-center">
-        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
-          <i data-lucide="user-check" class="h-6 w-6"></i>
-        </div>
+        <img src="/assets/img/logo-circular.webp" width="60" height="60" alt="PrecificaMKT" class="mx-auto mb-3 h-[60px] w-[60px] rounded-full shadow-md" />
         <h2 class="text-lg font-extrabold text-slate-900">Complete seu cadastro</h2>
         <p id="completeProfileSubtitle" class="mt-1 text-xs text-slate-500">Informe seus dados para liberar seus 5 minutos gratuitos de degustação no PrecificaMkt.</p>
       </div>
@@ -288,9 +288,7 @@
   <!-- Paywall Overlay (Assinatura Mercado Pago) -->
   <div id="paywallOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl text-center my-auto">
-      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-        <i data-lucide="crown" class="h-6 w-6"></i>
-      </div>
+      <img src="/assets/img/logo-circular.webp" width="60" height="60" alt="PrecificaMKT" class="mx-auto mb-3 h-[60px] w-[60px] rounded-full shadow-md" />
       <h2 id="paywallTitle" class="text-lg font-extrabold text-slate-900">Ative sua assinatura PrecificaMkt</h2>
       <p id="paywallUserInfo" class="mt-1.5 text-xs text-slate-600 leading-relaxed">Sua conta está registrada, mas ainda não possui assinatura ativa.</p>
       <div id="paywallPlansGrid" class="my-4 space-y-2 text-left" role="radiogroup" aria-label="Escolha seu plano">
@@ -361,6 +359,10 @@
         <div>✓ Margens líquidas de 10% a 30% + Alerta de Degrau</div>
         <div>✓ Produtos salvos na nuvem + futuros treinamentos e tutoriais</div>
       </div>
+      <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 text-left text-xs text-emerald-950 flex items-start gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+        <span><strong>Garantia Incondicional de 7 Dias (CDC)</strong> + <strong>Suporte humano no app</strong> para tirar dúvidas ou solicitar reembolso integral sem burocracia.</span>
+      </div>
       <p id="paywallErrorMsg" class="hidden mb-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"></p>
       <div class="space-y-2">
         <button id="btnStartSubscription" type="button" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition shadow-sm">
@@ -395,11 +397,9 @@
   <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-          <i data-lucide="calculator" class="h-5 w-5"></i>
-        </div>
+        <img src="/assets/img/logo-icon-96.png" width="40" height="40" alt="" aria-hidden="true" class="h-10 w-10 shrink-0 object-contain" />
         <div class="min-w-0">
-          <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">PrecificaMkt</h1>
+          <h1 class="truncate text-base font-extrabold tracking-tight sm:text-lg"><span class="text-[#1F3762]">Precifica</span><span class="text-[#047857]">MKT</span></h1>
           <p class="truncate text-xs text-slate-500">Margem líquida 10% a 30% • ML, Shopee, TikTok Shop e Shein</p>
         </div>
       </div>
@@ -2213,6 +2213,198 @@
       };
       let selectedPlanKey = 'monthly';
 
+      const ALLOWED_MKT_IDS = new Set(['ml', 'shopee', 'tiktok', 'shein']);
+      const ALLOWED_TOUCH_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'ttclid', 'type', 'landing', 'referrer', 'ts'];
+
+      function sanitizeTouchVal(v) {
+        return typeof v === 'string' ? v.replace(/[\r\n<>]/g, ' ').trim().slice(0, 120) : '';
+      }
+
+      function sanitizeTouchObj(rawObj) {
+        if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return null;
+        const clean = {};
+        for (const k of ALLOWED_TOUCH_KEYS) {
+          const val = sanitizeTouchVal(rawObj[k]);
+          if (val) clean[k] = val;
+        }
+        if (Object.keys(clean).length === 0) return null;
+        if (JSON.stringify(clean).length > 2000) return null;
+        return clean;
+      }
+
+      function parseStoredTouch(storageKey) {
+        try {
+          const raw = window.localStorage.getItem(storageKey);
+          if (!raw) return null;
+          return sanitizeTouchObj(JSON.parse(raw));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function inferAppOrganicSource(ref) {
+        if (!ref) return 'direct';
+        try {
+          const host = new URL(ref).hostname.toLowerCase();
+          if (host.includes('google.')) return 'google';
+          if (host.includes('bing.')) return 'bing';
+          if (host.includes('instagram.')) return 'instagram';
+          if (host.includes('facebook.') || host.includes('fb.')) return 'facebook';
+          if (host.includes('tiktok.')) return 'tiktok';
+          if (host.includes('youtube.') || host.includes('youtu.be')) return 'youtube';
+          return sanitizeTouchVal(host) || 'referral';
+        } catch (e) {
+          return 'referral';
+        }
+      }
+
+      function captureAttributionTouch() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const paidKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'ttclid'];
+          const touch = {};
+          let hasPaid = false;
+          for (const k of paidKeys) {
+            const val = sanitizeTouchVal(params.get(k) || '');
+            if (val) {
+              touch[k] = val;
+              hasPaid = true;
+            }
+          }
+          const existingFirst = parseStoredTouch('pm_utm_first');
+          const existingLast = parseStoredTouch('pm_utm_last');
+          const refStr = sanitizeTouchVal(document.referrer || '');
+          let sameHost = false;
+          if (refStr) {
+            try { sameHost = new URL(refStr).hostname === window.location.hostname; } catch (e) {}
+          }
+          const landingPath = sanitizeTouchVal(window.location.pathname || '/') || '/';
+
+          if (hasPaid) {
+            touch.type = 'paid';
+            touch.landing = landingPath;
+            touch.ts = new Date().toISOString();
+            const cleanPaid = sanitizeTouchObj(touch);
+            if (cleanPaid) {
+              window.localStorage.setItem('pm_utm_last', JSON.stringify(cleanPaid));
+              if (!existingFirst) window.localStorage.setItem('pm_utm_first', JSON.stringify(cleanPaid));
+            }
+          } else {
+            const orgSrc = inferAppOrganicSource(sameHost ? '' : refStr);
+            const orgTouch = sanitizeTouchObj({
+              type: orgSrc === 'direct' ? 'direct' : 'organic',
+              utm_source: orgSrc,
+              utm_medium: orgSrc === 'direct' ? 'none' : 'referral',
+              landing: landingPath,
+              referrer: (refStr && !sameHost) ? refStr : '',
+              ts: new Date().toISOString()
+            });
+            if (orgTouch) {
+              if (!existingFirst) window.localStorage.setItem('pm_utm_first', JSON.stringify(orgTouch));
+              if (!existingLast || (existingLast.type !== 'paid' && !existingLast.utm_campaign)) {
+                window.localStorage.setItem('pm_utm_last', JSON.stringify(orgTouch));
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      function getAttributionTouches() {
+        return {
+          first_touch: parseStoredTouch('pm_utm_first'),
+          last_touch: parseStoredTouch('pm_utm_last')
+        };
+      }
+
+      function readOnboardingCtx() {
+        const ctx = { signup: false, plan: '', mkt: '', cost: 0 };
+        try {
+          const rawStored = window.localStorage.getItem('pm_onboarding_ctx');
+          if (rawStored) {
+            const parsed = JSON.parse(rawStored);
+            const ageMs = Date.now() - Number(parsed && parsed.ts ? parsed.ts : 0);
+            if (Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= 86400000) {
+              if (parsed.plan && plansCatalog[parsed.plan]) ctx.plan = parsed.plan;
+              if (parsed.mkt && ALLOWED_MKT_IDS.has(parsed.mkt)) ctx.mkt = parsed.mkt;
+              const sc = Number(parsed.cost);
+              if (Number.isFinite(sc) && sc > 0 && sc <= 1000000) ctx.cost = sc;
+            } else {
+              window.localStorage.removeItem('pm_onboarding_ctx');
+            }
+          }
+          const params = new URLSearchParams(window.location.search);
+          const s = params.get('signup');
+          if (s === '1' || s === 'true') ctx.signup = true;
+          const p = sanitizeTouchVal(params.get('plan') || '').toLowerCase();
+          if (p && plansCatalog[p]) ctx.plan = p;
+          const m = sanitizeTouchVal(params.get('mkt') || '').toLowerCase();
+          if (m && ALLOWED_MKT_IDS.has(m)) ctx.mkt = m;
+          const rawCost = params.get('cost');
+          const c = rawCost ? Number(rawCost.replace(',', '.')) : NaN;
+          if (Number.isFinite(c) && c > 0 && c <= 1000000) ctx.cost = c;
+
+          if (ctx.plan || ctx.mkt || ctx.cost > 0) {
+            window.localStorage.setItem('pm_onboarding_ctx', JSON.stringify({
+              plan: ctx.plan || undefined,
+              mkt: ctx.mkt || undefined,
+              cost: ctx.cost > 0 ? ctx.cost : undefined,
+              ts: Date.now()
+            }));
+          }
+        } catch (e) {}
+        return ctx;
+      }
+
+      let onboardingCtx = readOnboardingCtx();
+      let onboardingSimApplied = false;
+
+      function applyOnboardingSimIfNeeded() {
+        if (onboardingSimApplied) return;
+        if (!onboardingCtx || (!onboardingCtx.cost && !onboardingCtx.mkt)) return;
+        onboardingSimApplied = true;
+        let changed = false;
+        if (onboardingCtx.cost > 0 && state.cost !== onboardingCtx.cost) {
+          state.cost = onboardingCtx.cost;
+          changed = true;
+        }
+        if (onboardingCtx.mkt && ALLOWED_MKT_IDS.has(onboardingCtx.mkt) && state.detailPlatform !== onboardingCtx.mkt) {
+          state.detailPlatform = onboardingCtx.mkt;
+          changed = true;
+        }
+        if (changed && typeof syncControlsFromState === 'function' && typeof renderAll === 'function') {
+          syncControlsFromState();
+          renderAll();
+        }
+        try {
+          if (onboardingCtx.plan) {
+            window.localStorage.setItem('pm_onboarding_ctx', JSON.stringify({ plan: onboardingCtx.plan, ts: Date.now() }));
+          } else {
+            window.localStorage.removeItem('pm_onboarding_ctx');
+          }
+        } catch (e) {}
+      }
+
+      async function syncAttributionToProfile(profile) {
+        if (!sbClient || !currentUser || !profile) return;
+        try {
+          const { first_touch, last_touch } = getAttributionTouches();
+          const updatePayload = {};
+          if (!profile.first_touch && first_touch) {
+            updatePayload.first_touch = first_touch;
+          }
+          const existingLastTs = profile.last_touch && profile.last_touch.ts ? profile.last_touch.ts : '';
+          if (last_touch && (!profile.last_touch || (last_touch.ts && last_touch.ts !== existingLastTs && (last_touch.type === 'paid' || !profile.last_touch || profile.last_touch.type !== 'paid')))) {
+            updatePayload.last_touch = last_touch;
+          }
+          if (Object.keys(updatePayload).length > 0) {
+            await sbClient
+              .from('user_profiles')
+              .update(updatePayload)
+              .eq('id', currentUser.id);
+          }
+        } catch (e) {}
+      }
+
       function hasActiveTrialNow(profile = currentProfile) {
         if (!profile || profile.plan_type !== 'trial' || !profile.expires_at) return false;
         const expiresMs = new Date(profile.expires_at).getTime();
@@ -2577,11 +2769,13 @@
           }
           currentProfile = profile;
           updateAdminHeaderButton(profile);
+          await syncAttributionToProfile(profile);
 
           const isAdmin = profile.role === 'admin' || profile.is_master === true;
           if (isAdmin) {
             stopTrialCountdown();
             setOverlayState('app');
+            applyOnboardingSimIfNeeded();
             await syncSavedFromSupabase();
             return;
           }
@@ -2615,6 +2809,7 @@
           if (hasPaidAccess || hasCourtesyAccess) {
             stopTrialCountdown();
             setOverlayState('app');
+            applyOnboardingSimIfNeeded();
             await syncSavedFromSupabase();
             return;
           }
@@ -2622,6 +2817,7 @@
           if (hasActiveTrial) {
             trialCleanupExecuted = false;
             setOverlayState('app');
+            applyOnboardingSimIfNeeded();
             startTrialCountdown(profile.expires_at, profile);
             await syncSavedFromSupabase();
             return;
@@ -2641,6 +2837,7 @@
               currentProfile = profile;
               trialCleanupExecuted = false;
               setOverlayState('app');
+              applyOnboardingSimIfNeeded();
               startTrialCountdown(profile.expires_at, profile);
               showToast('Degustação gratuita de 5 minutos iniciada! Aproveite o PrecificaMkt.');
               await syncSavedFromSupabase();
@@ -2728,6 +2925,11 @@
 
           syncServerClock(cfg.serverNow);
           syncPaywallPlansUI(cfg.plans, cfg.planAmount);
+          captureAttributionTouch();
+          onboardingCtx = readOnboardingCtx();
+          if (onboardingCtx.plan && plansCatalog[onboardingCtx.plan]) {
+            selectPaywallPlan(onboardingCtx.plan);
+          }
 
           sbClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
             auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
@@ -2760,6 +2962,9 @@
           }
           tabLogin.addEventListener('click', () => switchAuthTab('login'));
           tabSignup.addEventListener('click', () => switchAuthTab('signup'));
+          if (onboardingCtx && onboardingCtx.signup) {
+            switchAuthTab('signup');
+          }
 
           document.getElementById('btnGoogleAuth').addEventListener('click', async () => {
             errBox.classList.add('hidden');
@@ -2803,17 +3008,22 @@
                   return;
                 }
 
+                const { first_touch, last_touch } = getAttributionTouches();
+                const signupMetadata = {
+                  full_name: fullName,
+                  phone: phone,
+                  cpf: cpfDigits,
+                  terms_accepted: true,
+                  terms_version: TERMS_VERSION
+                };
+                if (first_touch) signupMetadata.first_touch = first_touch;
+                if (last_touch) signupMetadata.last_touch = last_touch;
+
                 const { error } = await sbClient.auth.signUp({
                   email,
                   password,
                   options: {
-                    data: {
-                      full_name: fullName,
-                      phone: phone,
-                      cpf: cpfDigits,
-                      terms_accepted: true,
-                      terms_version: TERMS_VERSION
-                    }
+                    data: signupMetadata
                   }
                 });
                 if (error) {

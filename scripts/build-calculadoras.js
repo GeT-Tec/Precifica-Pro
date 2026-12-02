@@ -361,7 +361,7 @@ ${cssText}
       </a>
       <nav class="header-actions" aria-label="Navegação principal">
         <a class="link-login" href="/">Entrar</a>
-        <a class="btn btn-primary btn-sm" href="/?signup=1" data-cta="header">Testar grátis</a>
+        <a class="btn btn-primary btn-sm" href="/?signup=1&mkt=${esc(cfg.platformId)}" data-cta="header">Testar grátis</a>
       </nav>
     </div>
   </header>
@@ -460,8 +460,12 @@ ${cssText}
                 <ul class="raiox-list">
               ${lockedRows}
                 </ul>
-                <a class="btn btn-primary btn-full" href="/?signup=1" data-cta="raiox">${esc(cfg.lockedCtaLabel)}</a>
+                <a class="btn btn-primary btn-full" href="/?signup=1&mkt=${esc(cfg.platformId)}&cost=${esc(String(defaults.cost))}" data-cta="raiox">${esc(cfg.lockedCtaLabel)}</a>
                 <p class="cta-note">Cadastro rápido com degustação gratuita de 5 minutos · sem cartão</p>
+                <div class="trust-strip" role="note" aria-label="Garantia de 7 dias e suporte humano">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" aria-hidden="true" style="flex-shrink:0;margin-top:2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                  <span><strong>Garantia Incondicional de 7 Dias (CDC)</strong> + <strong>Suporte humano no app</strong> após assinar.</span>
+                </div>
               </div>
             </aside>
           </div>
