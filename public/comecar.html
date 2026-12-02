@@ -1028,6 +1028,55 @@
     }
 
     /* Final CTA */
+    .mkt-banner-figure {
+      max-width: 920px;
+      margin: 22px auto 16px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      background: #FFFFFF;
+    }
+    .mkt-banner-figure img { display: block; width: 100%; height: auto; }
+
+    .who-split {
+      display: grid;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (min-width: 900px) {
+      .who-split { grid-template-columns: minmax(280px, 410px) 1fr; gap: 36px; }
+    }
+    .who-visual {
+      margin: 0 auto;
+      max-width: 410px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+    .who-visual img { display: block; width: 100%; height: auto; }
+    @media (min-width: 640px) {
+      .who-split .check-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .who-split .check-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .brand-seal {
+      display: block;
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(9, 27, 58, 0.16);
+    }
+    .brand-seal-dark {
+      width: 88px;
+      height: 88px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
     .final-cta {
       background: linear-gradient(135deg, #091B3A 0%, #0B1F44 55%, #102A56 100%);
       color: #FFFFFF;
@@ -1210,8 +1259,11 @@
           <span class="mkt-chip" role="listitem">TikTok Shop</span>
           <span class="mkt-chip" role="listitem">Shein</span>
         </div>
+        <figure class="mkt-banner-figure">
+          <img src="/assets/img/banner-visao-geral.webp" srcset="/assets/img/banner-visao-geral-640.webp 640w, /assets/img/banner-visao-geral.webp 956w" sizes="(max-width: 680px) 92vw, 920px" width="956" height="533" loading="lazy" decoding="async" alt="Visão ilustrativa do PrecificaMKT: descubra quanto realmente sobra em cada venda no Mercado Livre, Shopee, TikTok Shop e Shein" />
+        </figure>
         <p class="legal-note">
-          Mercado Livre, Shopee, TikTok Shop e Shein são marcas de seus respectivos titulares. O PrecificaMkt é uma ferramenta independente, sem afiliação ou endosso dessas empresas.
+          Arte ilustrativa de proposta de valor (a tela real da calculadora aparece logo abaixo). Mercado Livre, Shopee, TikTok Shop e Shein são marcas de seus respectivos titulares; o PrecificaMkt é uma ferramenta independente, sem afiliação ou endosso dessas empresas.
         </p>
       </div>
     </section>
@@ -1477,32 +1529,42 @@
           <h2 id="whoTitle">Seu negócio merece começar com planejamento.</h2>
           <p class="lead">O PrecificaMkt é indicado para quem:</p>
         </div>
-        <ul class="check-grid">
-          <li>
-            <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-            Está começando a vender pela internet
-          </li>
-          <li>
-            <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-            Pretende iniciar em marketplaces
-          </li>
-          <li>
-            <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-            Tem dúvidas sobre como calcular preços
-          </li>
-          <li>
-            <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-            Quer evitar vender abaixo do custo
-          </li>
-          <li>
-            <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-            Deseja entender melhor suas margens
-          </li>
-          <li>
-            <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-            Quer organizar a precificação dos produtos
-          </li>
-        </ul>
+        <div class="who-split">
+          <figure class="who-visual">
+            <img src="/assets/img/card-quatro-marketplaces.webp" width="532" height="532" loading="lazy" decoding="async" alt="Um só lugar, quatro marketplaces: Mercado Livre, Shopee, Shein e TikTok Shop" />
+          </figure>
+          <div>
+            <ul class="check-grid">
+              <li>
+                <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                Está começando a vender pela internet
+              </li>
+              <li>
+                <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                Pretende iniciar em marketplaces
+              </li>
+              <li>
+                <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                Tem dúvidas sobre como calcular preços
+              </li>
+              <li>
+                <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                Quer evitar vender abaixo do custo
+              </li>
+              <li>
+                <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                Deseja entender melhor suas margens
+              </li>
+              <li>
+                <svg class="check-ico" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                Quer organizar a precificação dos produtos
+              </li>
+            </ul>
+            <div style="margin-top:20px;">
+              <a class="btn btn-primary" href="/?signup=1" data-cta="para-quem">Começar meu teste grátis de 5 min</a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1591,6 +1653,7 @@
     <section class="section" id="comunidade" aria-labelledby="socialTitle">
       <div class="container">
         <div class="honest-box">
+          <img class="brand-seal" src="/assets/img/logo-circular.webp" width="84" height="84" loading="lazy" decoding="async" alt="Logo circular oficial PrecificaMKT" />
           <h2 id="socialTitle">Estamos começando — e queremos construir com você.</h2>
           <p class="lead" style="margin:12px auto 0;">
             Não inventamos números nem depoimentos. Faça o teste gratuito de 5 minutos, confira as fórmulas com seus próprios produtos e conte para nós o que achou.
@@ -1680,6 +1743,7 @@
     <!-- 11. CTA FINAL -->
     <section class="final-cta" aria-labelledby="finalTitle">
       <div class="container">
+        <img class="brand-seal brand-seal-dark" src="/assets/img/logo-circular.webp" width="88" height="88" loading="lazy" decoding="async" alt="" aria-hidden="true" />
         <h2 id="finalTitle">Não comece a vender no escuro.</h2>
         <p>Descubra quanto realmente sobra em cada venda.</p>
         <a class="btn btn-emerald" href="/?signup=1" data-cta="final">Quero conhecer o PrecificaMkt</a>

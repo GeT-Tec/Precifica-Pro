@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PrecificaMkt — Calculadora de Margem Líquida para Marketplaces</title>
+  <meta name="theme-color" content="#0B1F44" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/logo-icon.png" />
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -51,8 +55,8 @@
   <div id="initialLoadingOverlay" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#f8fafc;padding:16px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;">
     <div style="width:100%;max-width:360px;background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,0.06);">
       <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;">
-        <span style="width:38px;height:38px;border-radius:11px;background:#4f46e5;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;">PM</span>
-        <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">PrecificaMkt</span>
+        <img src="/assets/img/logo-circular.webp" width="48" height="48" alt="" style="width:48px;height:48px;border-radius:9999px;display:block;box-shadow:0 4px 12px rgba(9,27,58,0.18);" />
+        <span style="font-size:19px;font-weight:800;letter-spacing:-0.02em;"><span style="color:#1F3762;">Precifica</span><span style="color:#047857;">MKT</span></span>
       </div>
       <div id="initialLoaderSpinner" style="width:38px;height:38px;margin:0 auto 14px;border-radius:9999px;border:4px solid #e0e7ff;border-top-color:#4f46e5;animation:pmSpin 0.8s linear infinite;"></div>
       <div id="initialLoaderTitle" style="font-size:14px;font-weight:700;color:#0f172a;">Verificando sua sessão no PrecificaMkt...</div>
@@ -64,10 +68,8 @@
   <div id="authGateOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl my-auto">
       <div class="mb-5 text-center">
-        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-          <i data-lucide="calculator" class="h-6 w-6"></i>
-        </div>
-        <h2 class="text-lg font-extrabold text-slate-900">PrecificaMkt</h2>
+        <img src="/assets/img/logo-circular.webp" width="68" height="68" alt="PrecificaMKT" class="mx-auto mb-3 h-[68px] w-[68px] rounded-full shadow-md" />
+        <h2 class="text-lg font-extrabold tracking-tight"><span class="text-[#1F3762]">Precifica</span><span class="text-[#047857]">MKT</span></h2>
         <p class="mt-1 text-xs text-slate-500">Entre com sua conta Google ou crie seu cadastro para acessar o painel.</p>
       </div>
 
@@ -130,9 +132,7 @@
   <div id="completeProfileOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl my-auto">
       <div class="mb-4 text-center">
-        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
-          <i data-lucide="user-check" class="h-6 w-6"></i>
-        </div>
+        <img src="/assets/img/logo-circular.webp" width="60" height="60" alt="PrecificaMKT" class="mx-auto mb-3 h-[60px] w-[60px] rounded-full shadow-md" />
         <h2 class="text-lg font-extrabold text-slate-900">Complete seu cadastro</h2>
         <p id="completeProfileSubtitle" class="mt-1 text-xs text-slate-500">Informe seus dados para liberar seus 5 minutos gratuitos de degustação no PrecificaMkt.</p>
       </div>
@@ -288,9 +288,7 @@
   <!-- Paywall Overlay (Assinatura Mercado Pago) -->
   <div id="paywallOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl text-center my-auto">
-      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-        <i data-lucide="crown" class="h-6 w-6"></i>
-      </div>
+      <img src="/assets/img/logo-circular.webp" width="60" height="60" alt="PrecificaMKT" class="mx-auto mb-3 h-[60px] w-[60px] rounded-full shadow-md" />
       <h2 id="paywallTitle" class="text-lg font-extrabold text-slate-900">Ative sua assinatura PrecificaMkt</h2>
       <p id="paywallUserInfo" class="mt-1.5 text-xs text-slate-600 leading-relaxed">Sua conta está registrada, mas ainda não possui assinatura ativa.</p>
       <div id="paywallPlansGrid" class="my-4 space-y-2 text-left" role="radiogroup" aria-label="Escolha seu plano">
@@ -399,11 +397,9 @@
   <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-          <i data-lucide="calculator" class="h-5 w-5"></i>
-        </div>
+        <img src="/assets/img/logo-icon-96.png" width="40" height="40" alt="" aria-hidden="true" class="h-10 w-10 shrink-0 object-contain" />
         <div class="min-w-0">
-          <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">PrecificaMkt</h1>
+          <h1 class="truncate text-base font-extrabold tracking-tight sm:text-lg"><span class="text-[#1F3762]">Precifica</span><span class="text-[#047857]">MKT</span></h1>
           <p class="truncate text-xs text-slate-500">Margem líquida 10% a 30% • ML, Shopee, TikTok Shop e Shein</p>
         </div>
       </div>
