@@ -173,18 +173,19 @@
       <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
         <div>
           <h3 class="text-sm font-extrabold text-slate-900">Termos de Uso e Privacidade (LGPD)</h3>
-          <p class="text-[11px] text-slate-500">PrecificaMkt • Versão 1.0</p>
+          <p class="text-[11px] text-slate-500">PrecificaMkt • Versão 1.1</p>
         </div>
         <button id="btnCloseTermsTop" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition" aria-label="Fechar">
           <i data-lucide="x" class="h-4 w-4"></i>
         </button>
       </div>
       <div class="overflow-y-auto px-5 py-4 text-xs text-slate-600 space-y-3 leading-relaxed">
-        <p><strong>1. Finalidade dos Dados (LGPD — Lei nº 13.709/2018):</strong> Ao criar sua conta no <strong>PrecificaMkt</strong>, você autoriza o tratamento de seus dados cadastrais (Nome completo, E-mail, Telefone/WhatsApp e CPF) exclusivamente para autenticação, controle de acesso, prevenção a fraudes, gestão de assinatura recorrente (Mercado Pago), comunicações operacionais e futuras integrações autorizadas com marketplaces (como Mercado Livre).</p>
-        <p><strong>2. Segurança e Sigilo:</strong> Seus dados são armazenados em infraestrutura em nuvem segura com controle de acesso restrito por usuário (Row Level Security). Não comercializamos nem compartilhamos seus dados pessoais com terceiros para fins alheios à operação da plataforma.</p>
-        <p><strong>3. Degustação Gratuita (5 minutos):</strong> Cada conta/CPF tem direito a uma única degustação gratuita de 5 minutos após o cadastro completo. Caso a assinatura não seja ativada ao término da degustação, os produtos simulados durante o teste são removidos automaticamente, preservando seu registro cadastral para eventual ativação futura.</p>
-        <p><strong>4. Responsabilidade sobre Precificação:</strong> As simulações, margens e tabelas de taxas apresentadas no PrecificaMkt têm caráter de apoio à decisão gerencial e dependem dos custos, alíquotas e regras informados pelo usuário. É responsabilidade do vendedor conferir as tarifas oficiais vigentes em cada marketplace antes de publicar seus anúncios.</p>
-        <p><strong>5. Direitos do Titular:</strong> Você pode solicitar a confirmação de tratamento, correção de dados ou exclusão da sua conta a qualquer momento pelos canais de suporte do PrecificaMkt, ressalvadas as obrigações legais de guarda.</p>
+        <p><strong>1. Objeto da Plataforma:</strong> O <strong>PrecificaMkt</strong> oferece programa de capacitação contínua, guias práticos e comunidade de apoio em precificação para marketplaces, disponibilizando o simulador web como ferramenta didática complementar aos alunos com acesso ativo.</p>
+        <p><strong>2. Finalidade dos Dados (LGPD — Lei nº 13.709/2018):</strong> Ao criar sua conta no <strong>PrecificaMkt</strong>, você autoriza o tratamento de seus dados cadastrais (Nome completo, E-mail, Telefone/WhatsApp e CPF) exclusivamente para autenticação, controle de acesso, prevenção a fraudes, gestão de assinatura recorrente (Mercado Pago), comunicações operacionais e futuras integrações autorizadas com marketplaces (como Mercado Livre).</p>
+        <p><strong>3. Segurança e Sigilo:</strong> Seus dados são armazenados em infraestrutura em nuvem segura com controle de acesso restrito por usuário (Row Level Security). Não comercializamos nem compartilhamos seus dados pessoais com terceiros para fins alheios à operação da plataforma.</p>
+        <p><strong>4. Degustação Gratuita (5 minutos):</strong> Cada conta/CPF tem direito a uma única degustação gratuita de 5 minutos após o cadastro completo. Caso a assinatura não seja ativada ao término da degustação, os produtos simulados durante o teste são removidos automaticamente, preservando seu registro cadastral para eventual ativação futura.</p>
+        <p><strong>5. Responsabilidade sobre Precificação:</strong> As simulações, margens e tabelas de taxas apresentadas no simulador do PrecificaMkt têm caráter didático e de estimativa de apoio à decisão gerencial, dependendo dos custos, alíquotas e regras informados pelo usuário. É responsabilidade do vendedor conferir as tarifas oficiais vigentes em cada marketplace antes de publicar seus anúncios.</p>
+        <p><strong>6. Direitos do Titular:</strong> Você pode solicitar a confirmação de tratamento, correção de dados ou exclusão da sua conta a qualquer momento pelos canais de suporte do PrecificaMkt, ressalvadas as obrigações legais de guarda.</p>
       </div>
       <div class="border-t border-slate-200 px-5 py-3 flex justify-end">
         <button id="btnCloseTermsBottom" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition">
@@ -355,9 +356,9 @@
           <span id="paywallPlanLabel" class="font-bold text-slate-900">Plano Pro Mensal</span>
           <span id="paywallPriceDisplay" class="text-sm font-extrabold text-indigo-700 tabular-nums">R$ 29,90/mês</span>
         </div>
-        <div>✓ Taxas vigentes atualizadas (ML, Shopee, TikTok Shop e Shein)</div>
-        <div>✓ Margens líquidas de 10% a 30% + Alerta de Degrau</div>
-        <div>✓ Produtos salvos na nuvem + futuros treinamentos e tutoriais</div>
+        <div>✓ <strong>Aulas &amp; Guias práticos</strong> sobre margem líquida, degraus de taxa e gestão de preços</div>
+        <div>✓ <strong>Comunidade de Alunos</strong> com apoio do instrutor e tira-dúvidas dentro da plataforma</div>
+        <div>✓ <strong>Simulador prático de apoio</strong> (Mercado Livre, Shopee, TikTok Shop e Shein) com Alerta de Degrau e catálogo salvo na nuvem</div>
       </div>
       <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 text-left text-xs text-emerald-950 flex items-start gap-2">
         <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
@@ -2840,7 +2841,7 @@
         await sbClient.from('saved_products').delete().eq('id', id).eq('user_id', currentUser.id);
       }
 
-      const TERMS_VERSION = '1.0';
+      const TERMS_VERSION = '1.1';
       let trialTimerInterval = null;
       let isCheckingGate = false;
       let trialCleanupExecuted = false;
@@ -3751,7 +3752,7 @@
           if (options.trialExpired) {
             titleEl.textContent = 'Sua degustação de 5 minutos chegou ao fim!';
             infoEl.textContent =
-              'Ficamos muito felizes que você chegou até aqui e conheceu o PrecificaMkt na prática! Ative sua assinatura agora para manter acesso contínuo à plataforma, preservar seus produtos salvos na nuvem e receber todos os futuros treinamentos e tutoriais de precificação para marketplaces.';
+              'Ficamos muito felizes que você chegou até aqui e conheceu o PrecificaMkt na prática! Ative sua assinatura agora para manter acesso contínuo às Aulas & Guias práticos, à Comunidade de Alunos e ao simulador prático com seus produtos salvos na nuvem.';
           } else if (canContinueTrial) {
             titleEl.textContent = 'Assine agora o PrecificaMkt Pro';
             infoEl.textContent =
