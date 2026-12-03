@@ -469,6 +469,10 @@
         <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>
         <span>Aulas &amp; Guias</span>
       </button>
+      <button type="button" role="tab" aria-selected="false" data-ws-tab="community" class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+        <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+        <span>Comunidade</span>
+      </button>
     </div>
   </nav>
 
@@ -1181,7 +1185,7 @@
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div class="max-w-2xl">
             <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-200">
-              <span>Guia Prático · Precifica PRO</span>
+              <span>Guia Prático · PrecificaMKT</span>
             </div>
             <h2 class="mt-2.5 text-xl sm:text-2xl font-extrabold tracking-tight text-white">
               Aulas &amp; Guias para Lucrar com Segurança nos Marketplaces
@@ -1426,6 +1430,94 @@
             </button>
           </div>
         </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMUNIDADE DE ALUNOS (ÁREA AUTENTICADA, FORA DE <main>) -->
+  <section id="communityWorkspace" class="hidden mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-6" aria-label="Comunidade de Alunos">
+    <div class="space-y-5">
+      <!-- Header Banner -->
+      <div class="rounded-2xl bg-[#0B1F44] p-5 sm:p-6 text-white shadow-sm">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+              <span>Comunidade · PrecificaMKT</span>
+            </div>
+            <h2 class="mt-2.5 text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              Comunidade de Alunos &amp; Vendedores
+            </h2>
+            <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">
+              Tire dúvidas sobre precificação, compartilhe mudanças de taxas nos marketplaces e troque estratégias com outros assinantes ativos.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button id="btnCommToggleCreate" type="button" class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition">
+              <span>+ Novo Tópico</span>
+            </button>
+            <button id="btnCommBackOverview" type="button" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition">
+              <span>Voltar à Calculadora →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulário de Novo Tópico -->
+      <form id="communityCreateForm" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Criar novo tópico</h3>
+            <p class="text-[11px] text-slate-500">Seu primeiro nome será exibido publicamente para os membros ativos.</p>
+          </div>
+          <button id="btnCommCancelCreate" type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+            Cancelar
+          </button>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label for="commPostCategory" class="block text-xs font-bold text-slate-700 mb-1">Categoria</label>
+            <select id="commPostCategory" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-slate-900">
+              <option value="duvidas">Dúvidas</option>
+              <option value="taxas">Taxas &amp; Regras</option>
+              <option value="dicas">Dicas Práticas</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="commPostTitle" class="block text-xs font-bold text-slate-700 mb-1">Título do tópico</label>
+            <input id="commPostTitle" type="text" maxlength="140" required placeholder="Ex.: Como precificar kit com 2 unidades na Shopee acima de R$ 80?" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-900" />
+          </div>
+        </div>
+        <div>
+          <label for="commPostBody" class="block text-xs font-bold text-slate-700 mb-1">Descrição</label>
+          <textarea id="commPostBody" rows="4" maxlength="3000" required placeholder="Explique seu cenário (custo, marketplace, comissão ou dúvida)..." class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-900"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span id="commCreateFeedback" class="text-xs font-semibold text-slate-500"></span>
+          <button id="btnCommSubmitPost" type="submit" class="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition">
+            Publicar tópico
+          </button>
+        </div>
+      </form>
+
+      <!-- Barra de Filtros -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <div id="communityCategoryFilters" class="flex flex-wrap items-center gap-2">
+          <button type="button" data-comm-cat="all" class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white transition">Todas</button>
+          <button type="button" data-comm-cat="duvidas" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Dúvidas</button>
+          <button type="button" data-comm-cat="taxas" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Taxas &amp; Regras</button>
+          <button type="button" data-comm-cat="dicas" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Dicas</button>
+          <button type="button" data-comm-cat="avisos" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Avisos</button>
+        </div>
+        <button id="btnCommRefresh" type="button" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
+          Atualizar
+        </button>
+      </div>
+
+      <!-- Feed de Tópicos -->
+      <div id="communityFeedList" class="space-y-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs font-semibold text-slate-500">
+          Carregando tópicos da comunidade...
+        </div>
       </div>
     </div>
   </section>
@@ -2951,6 +3043,7 @@
       const wsNavEl = document.getElementById('saasWorkspaceNav');
       const dedWorkspaceEl = document.getElementById('dedicatedPlatformWorkspace');
       const eduWorkspaceEl = document.getElementById('educationWorkspace');
+      const commWorkspaceEl = document.getElementById('communityWorkspace');
 
       const DED_PLAT_META = {
         ml: { prep: 'no', name: 'Mercado Livre' },
@@ -2965,15 +3058,18 @@
           wsNavEl.classList.add('hidden');
           dedWorkspaceEl.classList.add('hidden');
           if (eduWorkspaceEl) eduWorkspaceEl.classList.add('hidden');
+          if (commWorkspaceEl) commWorkspaceEl.classList.add('hidden');
           overviewMainEl.classList.remove('hidden');
           return;
         }
         wsNavEl.classList.remove('hidden');
         const showOverview = activeWorkspaceView === 'overview';
         const showEducation = activeWorkspaceView === 'education';
+        const showCommunity = activeWorkspaceView === 'community';
         overviewMainEl.classList.toggle('hidden', !showOverview);
         if (eduWorkspaceEl) eduWorkspaceEl.classList.toggle('hidden', !showEducation);
-        dedWorkspaceEl.classList.toggle('hidden', showOverview || showEducation);
+        if (commWorkspaceEl) commWorkspaceEl.classList.toggle('hidden', !showCommunity);
+        dedWorkspaceEl.classList.toggle('hidden', showOverview || showEducation || showCommunity);
 
         document.querySelectorAll('[data-ws-tab]').forEach((btn) => {
           const tab = btn.getAttribute('data-ws-tab');
@@ -2986,7 +3082,7 @@
       }
 
       function switchWorkspaceView(view) {
-        if (view !== 'overview' && view !== 'education' && !ALLOWED_MKT_IDS.has(view)) view = 'overview';
+        if (view !== 'overview' && view !== 'education' && view !== 'community' && !ALLOWED_MKT_IDS.has(view)) view = 'overview';
         activeWorkspaceView = view;
         if (ALLOWED_MKT_IDS.has(view)) {
           state.detailPlatform = view;
@@ -2994,6 +3090,9 @@
         syncWorkspaceVisibility();
         if (ALLOWED_MKT_IDS.has(view)) {
           renderDedicatedWorkspace();
+        }
+        if (view === 'community' && typeof window.__pmLoadCommunityFeed === 'function') {
+          window.__pmLoadCommunityFeed();
         }
       }
 
@@ -4653,6 +4752,242 @@
           const btnEduSidebarSupportEl = document.getElementById('btnEduSidebarSupport');
           if (btnEduSidebarSupportEl) {
             btnEduSidebarSupportEl.addEventListener('click', () => openSupportModal('list'));
+          }
+
+          // =====================================================================
+          // COMUNIDADE DE ALUNOS (Aba Comunidade no SaaS)
+          // =====================================================================
+          let communityPostsCache = [];
+          let communityRepliesMap = new Map();
+          let communityCategoryFilter = 'all';
+          const COMM_CAT_META = {
+            duvidas: { label: 'Dúvidas', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+            taxas: { label: 'Taxas & Regras', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+            dicas: { label: 'Dicas', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+            avisos: { label: 'Avisos', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
+          };
+
+          function getCommunityFirstName() {
+            const raw = String(currentProfile?.full_name || '').trim();
+            if (!raw || raw.includes('@') || /\d{4,}/.test(raw)) return 'Vendedor';
+            const first = raw.split(/\s+/)[0] || '';
+            return first ? first.slice(0, 30) : 'Vendedor';
+          }
+
+          function formatCommunityDate(iso) {
+            if (!iso) return '';
+            try {
+              return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            } catch (_) {
+              return '';
+            }
+          }
+
+          function renderCommunityFeed() {
+            const listEl = document.getElementById('communityFeedList');
+            if (!listEl) return;
+            const filtered = communityCategoryFilter === 'all'
+              ? communityPostsCache
+              : communityPostsCache.filter(p => p.category === communityCategoryFilter);
+
+            if (!filtered.length) {
+              listEl.innerHTML = '<div class="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs font-semibold text-slate-500">Nenhum tópico nesta categoria ainda. Seja o primeiro a publicar!</div>';
+              return;
+            }
+
+            const isAdmin = currentProfile?.role === 'admin' || currentProfile?.is_master === true;
+            const myId = currentUser?.id || '';
+
+            listEl.innerHTML = filtered.map((post) => {
+              const cat = COMM_CAT_META[post.category] || COMM_CAT_META.duvidas;
+              const replies = communityRepliesMap.get(post.id) || [];
+              const canDeletePost = isAdmin || (myId && post.user_id === myId);
+              const pinnedBadge = post.is_pinned
+                ? '<span class="inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-800">Fixado</span>'
+                : '';
+
+              const repliesHtml = replies.map((rep) => {
+                const isInstructor = rep.author_role === 'admin';
+                const canDeleteRep = isAdmin || (myId && rep.user_id === myId);
+                return `
+                  <div class="rounded-xl border ${isInstructor ? 'border-indigo-200 bg-indigo-50/50' : 'border-slate-200 bg-slate-50/70'} p-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span class="font-extrabold text-slate-900">${escapeHtml(rep.author_name || 'Vendedor')}</span>
+                        ${isInstructor ? '<span class="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold text-white">Instrutor</span>' : ''}
+                        <span class="text-slate-400">· ${escapeHtml(formatCommunityDate(rep.created_at))}</span>
+                      </div>
+                      ${canDeleteRep ? `<button type="button" data-comm-del-reply="${escapeHtml(rep.id)}" class="text-[11px] font-bold text-rose-600 hover:underline">Excluir</button>` : ''}
+                    </div>
+                    <p class="mt-1.5 whitespace-pre-wrap text-xs text-slate-700 leading-relaxed">${escapeHtml(rep.body)}</p>
+                  </div>
+                `;
+              }).join('');
+
+              return `
+                <article class="rounded-2xl border ${post.is_pinned ? 'border-amber-300 bg-amber-50/20' : 'border-slate-200 bg-white'} p-5 shadow-sm">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${pinnedBadge}
+                      <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold ${cat.cls}">${escapeHtml(cat.label)}</span>
+                      <span class="text-xs font-bold text-slate-800">${escapeHtml(post.author_name || 'Vendedor')}</span>
+                      <span class="text-[11px] text-slate-400">· ${escapeHtml(formatCommunityDate(post.created_at))}</span>
+                    </div>
+                    ${canDeletePost ? `<button type="button" data-comm-del-post="${escapeHtml(post.id)}" class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition">Excluir</button>` : ''}
+                  </div>
+                  <h3 class="mt-2 text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(post.title)}</h3>
+                  <p class="mt-1.5 whitespace-pre-wrap text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(post.body)}</p>
+
+                  <div class="mt-4 border-t border-slate-100 pt-3 space-y-2.5">
+                    <div class="text-[11px] font-bold text-slate-500">${replies.length} ${replies.length === 1 ? 'resposta' : 'respostas'}</div>
+                    ${repliesHtml}
+                    <form data-comm-reply-form="${escapeHtml(post.id)}" class="flex flex-col sm:flex-row gap-2 pt-1">
+                      <input type="text" maxlength="2000" required placeholder="Escreva uma resposta..." class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-slate-900" />
+                      <button type="submit" class="shrink-0 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition">Responder</button>
+                    </form>
+                  </div>
+                </article>
+              `;
+            }).join('');
+          }
+
+          async function loadCommunityFeed() {
+            const listEl = document.getElementById('communityFeedList');
+            if (!sbClient || !currentUser || !listEl) return;
+            const [{ data: posts, error: pErr }, { data: replies, error: rErr }] = await Promise.all([
+              sbClient.from('community_posts').select('id, user_id, author_name, category, title, body, is_pinned, created_at').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }).limit(80),
+              sbClient.from('community_replies').select('id, post_id, user_id, author_name, author_role, body, created_at').order('created_at', { ascending: true }).limit(400)
+            ]);
+            if (pErr || rErr) {
+              listEl.innerHTML = '<div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700">Não foi possível carregar os tópicos agora. Tente atualizar.</div>';
+              return;
+            }
+            communityPostsCache = posts || [];
+            communityRepliesMap = new Map();
+            (replies || []).forEach((rep) => {
+              if (!communityRepliesMap.has(rep.post_id)) communityRepliesMap.set(rep.post_id, []);
+              communityRepliesMap.get(rep.post_id).push(rep);
+            });
+            renderCommunityFeed();
+          }
+          window.__pmLoadCommunityFeed = loadCommunityFeed;
+
+          const commCreateFormEl = document.getElementById('communityCreateForm');
+          const btnCommToggleCreateEl = document.getElementById('btnCommToggleCreate');
+          const btnCommCancelCreateEl = document.getElementById('btnCommCancelCreate');
+          const btnCommBackOverviewEl = document.getElementById('btnCommBackOverview');
+          const btnCommRefreshEl = document.getElementById('btnCommRefresh');
+          const commFiltersEl = document.getElementById('communityCategoryFilters');
+          const commFeedListEl = document.getElementById('communityFeedList');
+
+          if (btnCommToggleCreateEl && commCreateFormEl) {
+            btnCommToggleCreateEl.addEventListener('click', () => {
+              commCreateFormEl.classList.toggle('hidden');
+            });
+          }
+          if (btnCommCancelCreateEl && commCreateFormEl) {
+            btnCommCancelCreateEl.addEventListener('click', () => {
+              commCreateFormEl.classList.add('hidden');
+            });
+          }
+          if (btnCommBackOverviewEl) {
+            btnCommBackOverviewEl.addEventListener('click', () => {
+              switchWorkspaceView('overview');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          }
+          if (btnCommRefreshEl) {
+            btnCommRefreshEl.addEventListener('click', loadCommunityFeed);
+          }
+          if (commFiltersEl) {
+            commFiltersEl.addEventListener('click', (e) => {
+              const btn = e.target.closest('[data-comm-cat]');
+              if (!btn) return;
+              communityCategoryFilter = btn.getAttribute('data-comm-cat') || 'all';
+              commFiltersEl.querySelectorAll('[data-comm-cat]').forEach((b) => {
+                const active = b.getAttribute('data-comm-cat') === communityCategoryFilter;
+                b.className = active
+                  ? 'rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white transition'
+                  : 'rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition';
+              });
+              renderCommunityFeed();
+            });
+          }
+          if (commCreateFormEl) {
+            commCreateFormEl.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              if (!sbClient || !currentUser) return;
+              const feedbackEl = document.getElementById('commCreateFeedback');
+              const submitBtn = document.getElementById('btnCommSubmitPost');
+              const cat = document.getElementById('commPostCategory').value || 'duvidas';
+              const title = String(document.getElementById('commPostTitle').value || '').trim();
+              const body = String(document.getElementById('commPostBody').value || '').trim();
+              if (title.length < 3 || body.length < 3) {
+                if (feedbackEl) feedbackEl.textContent = 'Preencha título e descrição (mínimo 3 caracteres).';
+                return;
+              }
+              if (submitBtn) submitBtn.disabled = true;
+              if (feedbackEl) feedbackEl.textContent = 'Publicando...';
+              const { error } = await sbClient.from('community_posts').insert({
+                user_id: currentUser.id,
+                author_name: getCommunityFirstName(),
+                category: cat,
+                title,
+                body,
+                is_pinned: false
+              });
+              if (submitBtn) submitBtn.disabled = false;
+              if (error) {
+                if (feedbackEl) feedbackEl.textContent = 'Erro ao publicar tópico. Verifique sua assinatura.';
+                return;
+              }
+              commCreateFormEl.reset();
+              commCreateFormEl.classList.add('hidden');
+              if (feedbackEl) feedbackEl.textContent = '';
+              await loadCommunityFeed();
+            });
+          }
+          if (commFeedListEl) {
+            commFeedListEl.addEventListener('submit', async (e) => {
+              const form = e.target.closest('[data-comm-reply-form]');
+              if (!form || !sbClient || !currentUser) return;
+              e.preventDefault();
+              const postId = form.getAttribute('data-comm-reply-form');
+              const input = form.querySelector('input');
+              const body = String(input?.value || '').trim();
+              if (!postId || !body) return;
+              const submitBtn = form.querySelector('button[type="submit"]');
+              if (submitBtn) submitBtn.disabled = true;
+              const { error } = await sbClient.from('community_replies').insert({
+                post_id: postId,
+                user_id: currentUser.id,
+                author_name: getCommunityFirstName(),
+                author_role: currentProfile?.role === 'admin' ? 'admin' : 'customer',
+                body
+              });
+              if (submitBtn) submitBtn.disabled = false;
+              if (!error) {
+                if (input) input.value = '';
+                await loadCommunityFeed();
+              }
+            });
+            commFeedListEl.addEventListener('click', async (e) => {
+              const delPostBtn = e.target.closest('[data-comm-del-post]');
+              if (delPostBtn && sbClient && currentUser) {
+                const postId = delPostBtn.getAttribute('data-comm-del-post');
+                if (!postId) return;
+                const { error } = await sbClient.from('community_posts').delete().eq('id', postId);
+                if (!error) await loadCommunityFeed();
+                return;
+              }
+              const delRepBtn = e.target.closest('[data-comm-del-reply]');
+              if (delRepBtn && sbClient && currentUser) {
+                const repId = delRepBtn.getAttribute('data-comm-del-reply');
+                if (!repId) return;
+                const { error } = await sbClient.from('community_replies').delete().eq('id', repId);
+                if (!error) await loadCommunityFeed();
+              }
+            });
           }
           document.getElementById('btnCloseSupportModal').addEventListener('click', closeSupportModal);
           supportModalEl.addEventListener('click', e => {

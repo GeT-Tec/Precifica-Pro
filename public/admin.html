@@ -172,6 +172,10 @@
       const revealedCpfs = new Set();
       let activeTabId = 'users';
       let toastTimer = null;
+      let allCommunityPosts = [];
+      let communityRepliesByPost = new Map();
+      let communityLoadError = null;
+      let adminCommunityFilter = 'all';
 
       function escapeHtml(value) {
         return String(value == null ? '' : value)
@@ -1337,9 +1341,257 @@
         if (typeof lucide !== 'undefined') lucide.createIcons();
       }
 
+      const ADMIN_COMM_CATS = {
+        avisos: { label: 'Avisos', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+        duvidas: { label: 'Dúvidas', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+        taxas: { label: 'Taxas & Regras', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+        dicas: { label: 'Dicas', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+      };
+
+      async function loadCommunityAdmin() {
+        communityLoadError = null;
+        const [{ data: posts, error: pErr }, { data: replies, error: rErr }] = await Promise.all([
+          sb.from('community_posts')
+            .select('id, user_id, author_name, category, title, body, is_pinned, created_at')
+            .order('is_pinned', { ascending: false })
+            .order('created_at', { ascending: false })
+            .limit(100),
+          sb.from('community_replies')
+            .select('id, post_id, user_id, author_name, author_role, body, created_at')
+            .order('created_at', { ascending: true })
+            .limit(500)
+        ]);
+        if (pErr || rErr) {
+          communityLoadError = (pErr && pErr.message) || (rErr && rErr.message) || 'Erro ao carregar comunidade.';
+          return;
+        }
+        allCommunityPosts = posts || [];
+        communityRepliesByPost = new Map();
+        (replies || []).forEach(r => {
+          if (!communityRepliesByPost.has(r.post_id)) communityRepliesByPost.set(r.post_id, []);
+          communityRepliesByPost.get(r.post_id).push(r);
+        });
+        if (activeTabId === 'community') renderTabs();
+      }
+
+      function renderCommunityTab(container) {
+        if (communityLoadError) {
+          container.innerHTML = `
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900 space-y-2">
+              <div class="font-extrabold">Falha ao carregar Comunidade</div>
+              <p class="text-xs">${escapeHtml(communityLoadError)}</p>
+            </div>
+          `;
+          return;
+        }
+
+        const filtered = adminCommunityFilter === 'all'
+          ? allCommunityPosts
+          : allCommunityPosts.filter(p => p.category === adminCommunityFilter);
+
+        const adminFirstName = String((currentAdminProfile && currentAdminProfile.full_name) || 'Instrutor').trim().split(/\s+/)[0] || 'Instrutor';
+
+        const postsHtml = filtered.length
+          ? filtered.map(post => {
+              const cat = ADMIN_COMM_CATS[post.category] || ADMIN_COMM_CATS.duvidas;
+              const reps = communityRepliesByPost.get(post.id) || [];
+              const repsHtml = reps.map(r => `
+                <div class="rounded-xl border ${r.author_role === 'admin' ? 'border-indigo-200 bg-indigo-50/50' : 'border-slate-200 bg-slate-50'} p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span class="font-bold text-slate-900">${escapeHtml(r.author_name || 'Vendedor')}</span>
+                      ${r.author_role === 'admin' ? '<span class="rounded bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold text-white">Instrutor</span>' : ''}
+                      <span class="text-slate-400">· ${escapeHtml(formatFullDate(r.created_at))}</span>
+                    </div>
+                    <button type="button" data-admin-del-reply="${escapeHtml(r.id)}" class="text-[11px] font-bold text-rose-600 hover:underline">Excluir resposta</button>
+                  </div>
+                  <p class="mt-1 whitespace-pre-wrap text-xs text-slate-700">${escapeHtml(r.body)}</p>
+                </div>
+              `).join('');
+
+              return `
+                <div class="rounded-2xl border ${post.is_pinned ? 'border-amber-300 bg-amber-50/20' : 'border-slate-200 bg-white'} p-5 shadow-sm space-y-3">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${post.is_pinned ? '<span class="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-amber-800">Fixado</span>' : ''}
+                      <span class="rounded-md border px-2 py-0.5 text-[10px] font-bold ${cat.cls}">${escapeHtml(cat.label)}</span>
+                      <span class="text-xs font-bold text-slate-800">${escapeHtml(post.author_name || 'Vendedor')}</span>
+                      <span class="text-[11px] text-slate-400">· ${escapeHtml(formatFullDate(post.created_at))}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" data-admin-pin-post="${escapeHtml(post.id)}" data-pinned="${post.is_pinned ? '1' : '0'}" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50">
+                        ${post.is_pinned ? 'Desafixar' : 'Fixar no topo'}
+                      </button>
+                      <button type="button" data-admin-del-post="${escapeHtml(post.id)}" class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100">
+                        Excluir tópico
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(post.title)}</h4>
+                    <p class="mt-1 whitespace-pre-wrap text-xs text-slate-700">${escapeHtml(post.body)}</p>
+                  </div>
+                  <div class="border-t border-slate-100 pt-3 space-y-2">
+                    <div class="text-[11px] font-bold text-slate-500">${reps.length} ${reps.length === 1 ? 'resposta' : 'respostas'}</div>
+                    ${repsHtml}
+                    <form data-admin-reply-form="${escapeHtml(post.id)}" class="flex flex-col sm:flex-row gap-2 pt-1">
+                      <input type="text" maxlength="2000" required placeholder="Responder como Instrutor..." class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-slate-900" />
+                      <button type="submit" class="shrink-0 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-500">Responder como Instrutor</button>
+                    </form>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs font-semibold text-slate-500">Nenhum tópico encontrado nesta categoria.</div>';
+
+        container.innerHTML = `
+          <div class="space-y-5">
+            <form id="adminCommCreateForm" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">Publicar Aviso ou Tópico Oficial</h3>
+                  <p class="text-[11px] text-slate-500">Publicações do gestor ficam disponíveis na aba Comunidade de todos os assinantes ativos.</p>
+                </div>
+                <button id="btnAdminCommRefresh" type="button" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">Atualizar lista</button>
+              </div>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Categoria</label>
+                  <select id="adminCommCategory" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800">
+                    <option value="avisos">Avisos</option>
+                    <option value="taxas">Taxas &amp; Regras</option>
+                    <option value="dicas">Dicas</option>
+                    <option value="duvidas">Dúvidas</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Título</label>
+                  <input id="adminCommTitle" type="text" maxlength="140" required placeholder="Ex.: Atualização de tarifa fixa na Shopee..." class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900" />
+                </div>
+                <div class="flex items-end pb-1">
+                  <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                    <input id="adminCommPinned" type="checkbox" checked class="h-4 w-4 rounded border-slate-300" />
+                    <span>Fixar no topo</span>
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Mensagem</label>
+                <textarea id="adminCommBody" rows="3" maxlength="3000" required placeholder="Escreva o aviso ou orientação..." class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900"></textarea>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800">Publicar na Comunidade</button>
+              </div>
+            </form>
+
+            <div id="adminCommFilters" class="flex flex-wrap items-center gap-2">
+              ${['all', 'avisos', 'duvidas', 'taxas', 'dicas'].map(cat => {
+                const label = cat === 'all' ? 'Todos' : ADMIN_COMM_CATS[cat].label;
+                const active = adminCommunityFilter === cat;
+                return `<button type="button" data-admin-comm-filter="${cat}" class="rounded-xl px-3 py-1.5 text-xs font-bold ${active ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">${escapeHtml(label)}</button>`;
+              }).join('')}
+            </div>
+
+            <div id="adminCommPostsList" class="space-y-3">${postsHtml}</div>
+          </div>
+        `;
+
+        document.getElementById('btnAdminCommRefresh').addEventListener('click', loadCommunityAdmin);
+        document.getElementById('adminCommFilters').addEventListener('click', e => {
+          const b = e.target.closest('[data-admin-comm-filter]');
+          if (!b) return;
+          adminCommunityFilter = b.getAttribute('data-admin-comm-filter') || 'all';
+          renderTabs();
+        });
+        document.getElementById('adminCommCreateForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          const category = document.getElementById('adminCommCategory').value || 'avisos';
+          const title = String(document.getElementById('adminCommTitle').value || '').trim();
+          const body = String(document.getElementById('adminCommBody').value || '').trim();
+          const is_pinned = !!document.getElementById('adminCommPinned').checked;
+          if (title.length < 3 || body.length < 3) {
+            showToast('Preencha título e mensagem com pelo menos 3 caracteres.', true);
+            return;
+          }
+          const { error } = await sb.from('community_posts').insert({
+            user_id: currentUid,
+            author_name: adminFirstName,
+            category,
+            title,
+            body,
+            is_pinned
+          });
+          if (error) {
+            showToast(error.message || 'Erro ao publicar.', true);
+            return;
+          }
+          showToast('Tópico publicado na Comunidade.');
+          await loadCommunityAdmin();
+        });
+
+        const postsListEl = document.getElementById('adminCommPostsList');
+        postsListEl.addEventListener('click', async e => {
+          const pinBtn = e.target.closest('[data-admin-pin-post]');
+          if (pinBtn) {
+            const id = pinBtn.getAttribute('data-admin-pin-post');
+            const nextPinned = pinBtn.getAttribute('data-pinned') !== '1';
+            const { error } = await sb.from('community_posts').update({ is_pinned: nextPinned }).eq('id', id);
+            if (error) showToast(error.message || 'Erro ao atualizar fixação.', true);
+            else {
+              showToast(nextPinned ? 'Tópico fixado no topo.' : 'Tópico desafixado.');
+              await loadCommunityAdmin();
+            }
+            return;
+          }
+          const delPostBtn = e.target.closest('[data-admin-del-post]');
+          if (delPostBtn) {
+            const id = delPostBtn.getAttribute('data-admin-del-post');
+            const { error } = await sb.from('community_posts').delete().eq('id', id);
+            if (error) showToast(error.message || 'Erro ao excluir tópico.', true);
+            else {
+              showToast('Tópico removido.');
+              await loadCommunityAdmin();
+            }
+            return;
+          }
+          const delRepBtn = e.target.closest('[data-admin-del-reply]');
+          if (delRepBtn) {
+            const id = delRepBtn.getAttribute('data-admin-del-reply');
+            const { error } = await sb.from('community_replies').delete().eq('id', id);
+            if (error) showToast(error.message || 'Erro ao excluir resposta.', true);
+            else {
+              showToast('Resposta removida.');
+              await loadCommunityAdmin();
+            }
+          }
+        });
+        postsListEl.addEventListener('submit', async e => {
+          const form = e.target.closest('[data-admin-reply-form]');
+          if (!form) return;
+          e.preventDefault();
+          const postId = form.getAttribute('data-admin-reply-form');
+          const input = form.querySelector('input');
+          const body = String((input && input.value) || '').trim();
+          if (!postId || !body) return;
+          const { error } = await sb.from('community_replies').insert({
+            post_id: postId,
+            user_id: currentUid,
+            author_name: 'Instrutor',
+            author_role: 'admin',
+            body
+          });
+          if (error) showToast(error.message || 'Erro ao responder.', true);
+          else {
+            showToast('Resposta publicada como Instrutor.');
+            await loadCommunityAdmin();
+          }
+        });
+      }
+
       const TABS = [
         { id: 'users', label: 'Usuários', icon: 'users', render: renderUsersTab },
-        { id: 'support', label: 'Atendimento & Cancelamentos', icon: 'message-square-text', render: renderSupportTab }
+        { id: 'support', label: 'Atendimento & Cancelamentos', icon: 'message-square-text', render: renderSupportTab },
+        { id: 'community', label: 'Comunidade', icon: 'messages-square', render: renderCommunityTab }
       ];
 
       function renderTabs() {
@@ -1510,6 +1762,7 @@
         appEl.style.display = 'flex';
         await loadUsers();
         await loadTickets();
+        await loadCommunityAdmin();
         initAdminSupportRealtime();
       } catch (err) {
         console.error('Admin guard error:', err);
