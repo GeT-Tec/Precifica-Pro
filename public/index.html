@@ -465,6 +465,10 @@
         <span class="h-2.5 w-2.5 rounded-full bg-zinc-600"></span>
         <span>Shein</span>
       </button>
+      <button type="button" role="tab" aria-selected="false" data-ws-tab="education" class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+        <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>
+        <span>Aulas &amp; Guias</span>
+      </button>
     </div>
   </nav>
 
@@ -1165,6 +1169,263 @@
             Comparar nos 4 Marketplaces →
           </button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIA PRÁTICO & AULAS (ÁREA AUTENTICADA, FORA DE <main>) -->
+  <section id="educationWorkspace" class="hidden mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-6" aria-label="Aulas e Guias Práticos de Precificação">
+    <div class="space-y-6">
+      <!-- Header Banner -->
+      <div class="rounded-2xl bg-[#0B1F44] p-5 sm:p-6 text-white shadow-sm">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-200">
+              <span>Guia Prático · Precifica PRO</span>
+            </div>
+            <h2 class="mt-2.5 text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              Aulas &amp; Guias para Lucrar com Segurança nos Marketplaces
+            </h2>
+            <p class="mt-1.5 text-sm text-slate-300 leading-relaxed">
+              Playbooks diretos com números reais para dominar margem líquida, escapar dos degraus de tarifa e parametrizar custos sem achismo.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button id="btnEducationSupport" type="button" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition">
+              <span>Falar com o Suporte</span>
+            </button>
+            <button id="btnEduBackOverview" type="button" class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition">
+              <span>Voltar à Calculadora →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Grid: 4 Guias Práticos + Sidebar de Vídeos/Suporte -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Coluna Esquerda: 4 Guias Acionáveis -->
+        <div class="lg:col-span-8 space-y-4">
+          <!-- Guia 1 -->
+          <details open class="group rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 hover:bg-slate-50/80 transition">
+              <div class="flex items-start gap-3.5">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-xs font-extrabold text-emerald-700">01</span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Margem Líquida Real vs. Markup (por que dobrar o custo gera prejuízo oculto)</h3>
+                  <p class="mt-0.5 text-xs text-slate-500">Entenda a conta sobre o preço de venda e como calibrar metas de 10% a 30%.</p>
+                </div>
+              </div>
+              <span class="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 group-open:bg-slate-900 group-open:text-white group-open:border-slate-900 transition">
+                Ver guia
+              </span>
+            </summary>
+            <div class="border-t border-slate-100 px-5 pb-5 pt-4 text-sm text-slate-700 space-y-3 leading-relaxed">
+              <p>
+                <strong>O erro clássico:</strong> multiplicar o custo por 2x (markup de 100%) achando que dá "50% de lucro". Nos marketplaces, comissão e imposto incidem sobre o <strong>preço bruto de venda</strong>, e ainda há tarifa fixa por unidade.
+              </p>
+              <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-slate-800 space-y-1.5">
+                <div class="font-extrabold text-amber-900">Exemplo real na Shopee (custo R$ 40,00 vendido a R$ 80,00):</div>
+                <ul class="list-disc pl-4 space-y-1">
+                  <li>Faixa R$ 80,00 a R$ 99,99: <strong>14% comissão (R$ 11,20) + R$ 16,00 tarifa fixa</strong> = R$ 27,20 de taxa do canal.</li>
+                  <li>Imposto de 6% sobre R$ 80,00 = <strong>R$ 4,80</strong> · Embalagem = <strong>R$ 2,00</strong>.</li>
+                  <li><strong>Resultado no bolso:</strong> R$ 80,00 − R$ 40,00 − R$ 27,20 − R$ 4,80 − R$ 2,00 = <strong class="text-rose-700">R$ 6,00 líquidos (apenas 7,5% de margem real)</strong>.</li>
+                </ul>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div class="font-extrabold text-slate-900">10% a 14%</div>
+                  <div class="mt-0.5 text-slate-600">Ideal para produto-isca, alto giro e ganho de reputação inicial.</div>
+                </div>
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+                  <div class="font-extrabold text-emerald-900">15% a 22%</div>
+                  <div class="mt-0.5 text-emerald-800">Faixa saudável para operação sustentável com margem para cupons e ads.</div>
+                </div>
+                <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3">
+                  <div class="font-extrabold text-indigo-900">23% a 30%+</div>
+                  <div class="mt-0.5 text-indigo-800">Marca própria, kits exclusivos ou itens de baixa concorrência direta.</div>
+                </div>
+              </div>
+              <div class="pt-1 flex flex-wrap items-center gap-2">
+                <button type="button" data-edu-goto="overview" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition">
+                  Testar margem na Visão Geral →
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <!-- Guia 2 -->
+          <details class="group rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 hover:bg-slate-50/80 transition">
+              <div class="flex items-start gap-3.5">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-xs font-extrabold text-amber-800">02</span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">A Armadilha dos Degraus de Taxa (como lucrar mais cobrando menos)</h3>
+                  <p class="mt-0.5 text-xs text-slate-500">Shopee (R$ 80 / R$ 100 / R$ 200), Mercado Livre (R$ 79) e TikTok Shop (R$ 50).</p>
+                </div>
+              </div>
+              <span class="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 group-open:bg-slate-900 group-open:text-white group-open:border-slate-900 transition">
+                Ver guia
+              </span>
+            </summary>
+            <div class="border-t border-slate-100 px-5 pb-5 pt-4 text-sm text-slate-700 space-y-3 leading-relaxed">
+              <p>
+                Os marketplaces aplicam saltos bruscos de tarifa fixa ou frete quando o anúncio cruza certos preços-chave. Quando você precifica logo acima do degrau, a taxa extra come mais do que o aumento de preço.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="rounded-xl border border-orange-200 bg-orange-50/60 p-3">
+                  <div class="font-extrabold text-orange-900">Shopee</div>
+                  <div class="mt-1 text-slate-700">Viradas em <strong>R$ 80,00</strong> (fixa de R$ 4 → R$ 16), <strong>R$ 100,00</strong> (R$ 20) e <strong>R$ 200,00</strong> (R$ 26), compensando comissão de 20% → 14%.</div>
+                </div>
+                <div class="rounded-xl border border-yellow-300 bg-yellow-50/70 p-3">
+                  <div class="font-extrabold text-yellow-900">Mercado Livre</div>
+                  <div class="mt-1 text-slate-700">Virada em <strong>R$ 79,00</strong>: abaixo incide custo fixo escalonado (R$ 6,25 / R$ 6,50 / R$ 6,75); a partir de R$ 79 entra regra de frete.</div>
+                </div>
+                <div class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+                  <div class="font-extrabold text-slate-900">TikTok Shop</div>
+                  <div class="mt-1 text-slate-700">Virada em <strong>R$ 50,00</strong>: pedidos abaixo do degrau sofrem impacto proporcional maior da tarifa fixa por unidade.</div>
+                </div>
+              </div>
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-slate-800 space-y-1.5">
+                <div class="font-extrabold text-emerald-900">Caso prático Shopee (custo R$ 44,00): por que R$ 79,99 vence R$ 85,00</div>
+                <ul class="list-disc pl-4 space-y-1">
+                  <li>Vendendo a <strong>R$ 85,00</strong> (14% + R$ 16,00 = R$ 27,90 de taxa): sobram <strong>R$ 13,10 líquidos (15,4%)</strong>.</li>
+                  <li>Baixando para <strong>R$ 79,99</strong> (20% + R$ 4,00 = R$ 20,00 de taxa): sobram <strong class="text-emerald-800">R$ 15,99 líquidos (20,0%)</strong> — <strong>+R$ 2,89 de lucro por venda</strong> com anúncio mais competitivo!</li>
+                </ul>
+                <p class="pt-1 text-emerald-900">
+                  <strong>Dica no Precifica PRO:</strong> sempre que o card exibir o selo âmbar <strong>Alerta de Degrau</strong>, clique no botão de otimização sugerida para testar o preço imediatamente abaixo da virada.
+                </p>
+              </div>
+              <div class="pt-1 flex flex-wrap items-center gap-2">
+                <button type="button" data-edu-goto="shopee" class="rounded-xl bg-orange-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-orange-500 transition">
+                  Simular na Shopee →
+                </button>
+                <button type="button" data-edu-goto="ml" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 transition">
+                  Simular no Mercado Livre →
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <!-- Guia 3 -->
+          <details class="group rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 hover:bg-slate-50/80 transition">
+              <div class="flex items-start gap-3.5">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-xs font-extrabold text-sky-800">03</span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Custo Base Completo (Frete Variável, Embalagem e Imposto)</h3>
+                  <p class="mt-0.5 text-xs text-slate-500">Quando ativar o frete opcional e como parametrizar MEI, Simples Nacional e insumos.</p>
+                </div>
+              </div>
+              <span class="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 group-open:bg-slate-900 group-open:text-white group-open:border-slate-900 transition">
+                Ver guia
+              </span>
+            </summary>
+            <div class="border-t border-slate-100 px-5 pb-5 pt-4 text-sm text-slate-700 space-y-3 leading-relaxed">
+              <ul class="space-y-2.5 text-xs sm:text-sm">
+                <li class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                  <strong class="text-slate-900">1. Frete Variável Opcional:</strong> deixe <em>desativado</em> apenas se você envia itens abaixo do teto sem coparticipação ou possui subsídio integral do canal. Em anúncios no Mercado Livre a partir de R$ 79,00 ou envios próprios com coparticipação, mantenha o <strong>Frete Variável ativo</strong> com a estimativa média da sua faixa de peso (ex.: R$ 18,90 a R$ 24,50) para não vender no prejuízo.
+                </li>
+                <li class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                  <strong class="text-slate-900">2. Embalagem e Despesas de Preparo:</strong> some caixa/envelope, plástico-bolha, fita e etiqueta térmica. Na prática, esse custo fica entre <strong>R$ 1,50 e R$ 4,50 por pedido</strong> — em produtos de R$ 35,00, esquecer R$ 2,50 de embalagem reduz sua margem real em mais de 7 pontos percentuais.
+                </li>
+                <li class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                  <strong class="text-slate-900">3. Alíquota de Imposto (MEI vs. Simples Nacional):</strong> no <strong>MEI</strong> (DAS mensal fixo), muitos vendedores utilizam 0% na unidade ou reservam 2%–3% como provisão de desenquadramento. No <strong>Simples Nacional (Anexo I - Comércio)</strong>, informe sua alíquota efetiva atual (ex.: 4% a 11,5%) para o simulador calcular o imposto direto sobre o preço cheio da nota fiscal.
+                </li>
+              </ul>
+              <div class="pt-1">
+                <button type="button" data-edu-goto="overview" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition">
+                  Ajustar custos base na calculadora →
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <!-- Guia 4 -->
+          <details class="group rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 hover:bg-slate-50/80 transition">
+              <div class="flex items-start gap-3.5">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-xs font-extrabold text-indigo-800">04</span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Gestão de Catálogo na Nuvem e Modo Coringa (Edição Manual)</h3>
+                  <p class="mt-0.5 text-xs text-slate-500">Recalcule rápido quando o fornecedor reajusta preços e adapte taxas para qualquer canal.</p>
+                </div>
+              </div>
+              <span class="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 group-open:bg-slate-900 group-open:text-white group-open:border-slate-900 transition">
+                Ver guia
+              </span>
+            </summary>
+            <div class="border-t border-slate-100 px-5 pb-5 pt-4 text-sm text-slate-700 space-y-3 leading-relaxed">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
+                  <div class="font-extrabold text-slate-900">Catálogo na Nuvem &amp; Reajuste</div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Salve seus produtos com nome, custo base e margem desejada. Quando o fornecedor subir a tabela em 8% ou 12%, carregue o produto salvo, altere só o campo <strong>Custo</strong> e atualize os 4 marketplaces em segundos. Use também a exportação <strong>CSV</strong> ou o botão de resumo para compartilhar com sua equipe.
+                  </p>
+                </div>
+                <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5 space-y-1.5">
+                  <div class="font-extrabold text-indigo-950">Modo Coringa (Taxas Manuais)</div>
+                  <p class="text-xs text-slate-700 leading-relaxed">
+                    Precisa precificar uma categoria com alíquota especial (ex.: Eletrônicos, Livros, Supermercado) ou outro canal como <strong>Amazon, Magalu ou Loja Própria</strong>? Abra as configurações da plataforma e ajuste comissão (%), tarifa fixa (R$) e modo de cálculo manualmente.
+                  </p>
+                </div>
+              </div>
+              <div class="pt-1 flex flex-wrap items-center gap-2">
+                <button type="button" data-edu-goto="overview" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition">
+                  Abrir calculadora e catálogo →
+                </button>
+                <button type="button" data-edu-goto="tiktok" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 transition">
+                  Ir para TikTok Shop →
+                </button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Coluna Direita: Tutoriais em Vídeo e Suporte -->
+        <aside class="lg:col-span-4 space-y-4">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-slate-900">Tutoriais em vídeo e encontros</h3>
+              <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-700">Acervo</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+              Novos tutoriais práticos e atualizações de regras publicados periodicamente conforme mudanças nos marketplaces.
+            </p>
+            <div id="eduVideosContainer" class="mt-4 space-y-2.5">
+              <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-800">1. Tour rápido: Visão Geral e Catálogo</span>
+                  <span class="shrink-0 rounded-md bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-600">Em preparação</span>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-500">Passo a passo para cadastrar custo, embalagem, imposto e salvar SKUs na nuvem.</p>
+              </div>
+              <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-800">2. Alerta de Degrau na Shopee e ML</span>
+                  <span class="shrink-0 rounded-md bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-600">Em preparação</span>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-500">Como ajustar preços em torno de R$ 79 e R$ 80 para ganhar margem líquida.</p>
+              </div>
+              <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-800">3. Taxas manuais e Modo Coringa</span>
+                  <span class="shrink-0 rounded-md bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-600">Em preparação</span>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-500">Adaptação rápida para campanhas promocionais, frete próprio e outros canais.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm">
+            <h3 class="text-sm font-extrabold text-emerald-950">Ficou com dúvida em algum anúncio?</h3>
+            <p class="mt-1.5 text-xs text-emerald-900/90 leading-relaxed">
+              Envie o custo do seu produto, a comissão do seu contrato ou o print da dúvida diretamente pelo nosso atendimento integrado.
+            </p>
+            <button id="btnEduSidebarSupport" type="button" class="mt-3.5 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 transition">
+              Falar com o Suporte agora
+            </button>
+          </div>
+        </aside>
       </div>
     </div>
   </section>
@@ -2689,6 +2950,7 @@
       const overviewMainEl = document.querySelector('main');
       const wsNavEl = document.getElementById('saasWorkspaceNav');
       const dedWorkspaceEl = document.getElementById('dedicatedPlatformWorkspace');
+      const eduWorkspaceEl = document.getElementById('educationWorkspace');
 
       const DED_PLAT_META = {
         ml: { prep: 'no', name: 'Mercado Livre' },
@@ -2702,13 +2964,16 @@
         if (!isAppUnlocked) {
           wsNavEl.classList.add('hidden');
           dedWorkspaceEl.classList.add('hidden');
+          if (eduWorkspaceEl) eduWorkspaceEl.classList.add('hidden');
           overviewMainEl.classList.remove('hidden');
           return;
         }
         wsNavEl.classList.remove('hidden');
         const showOverview = activeWorkspaceView === 'overview';
+        const showEducation = activeWorkspaceView === 'education';
         overviewMainEl.classList.toggle('hidden', !showOverview);
-        dedWorkspaceEl.classList.toggle('hidden', showOverview);
+        if (eduWorkspaceEl) eduWorkspaceEl.classList.toggle('hidden', !showEducation);
+        dedWorkspaceEl.classList.toggle('hidden', showOverview || showEducation);
 
         document.querySelectorAll('[data-ws-tab]').forEach((btn) => {
           const tab = btn.getAttribute('data-ws-tab');
@@ -2721,13 +2986,15 @@
       }
 
       function switchWorkspaceView(view) {
-        if (view !== 'overview' && !ALLOWED_MKT_IDS.has(view)) view = 'overview';
+        if (view !== 'overview' && view !== 'education' && !ALLOWED_MKT_IDS.has(view)) view = 'overview';
         activeWorkspaceView = view;
-        if (view !== 'overview') {
+        if (ALLOWED_MKT_IDS.has(view)) {
           state.detailPlatform = view;
         }
         syncWorkspaceVisibility();
-        renderDedicatedWorkspace();
+        if (ALLOWED_MKT_IDS.has(view)) {
+          renderDedicatedWorkspace();
+        }
       }
 
       function setToggleBtnPair(activeBtn, inactiveBtn) {
@@ -3061,6 +3328,21 @@
         document.getElementById('dedShnModa').addEventListener('click', () => applyChange(() => { state.config.sheinCategory = 'moda'; state.config.sheinRate = 20; state.config.sheinFixed = 0; }));
         document.getElementById('dedShnRate').addEventListener('input', (e) => applyChange(() => { state.config.sheinRate = Math.min(60, Math.max(0, parseSafeNum(e.target.value, 0, 60) || 0)); }));
         document.getElementById('dedShnFixed').addEventListener('input', (e) => applyChange(() => { state.config.sheinFixed = Math.max(0, parseSafeNum(e.target.value, 0, 100000) || 0); }));
+
+        const btnEduBackOverviewEl = document.getElementById('btnEduBackOverview');
+        if (btnEduBackOverviewEl) {
+          btnEduBackOverviewEl.addEventListener('click', () => {
+            switchWorkspaceView('overview');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+        document.querySelectorAll('[data-edu-goto]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-edu-goto') || 'overview';
+            switchWorkspaceView(target);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
       }
       bindDedicatedWorkspaceEvents();
       pmDedicatedReady = true;
@@ -4363,6 +4645,14 @@
           const btnPaywallSupportEl = document.getElementById('btnPaywallSupport');
           if (btnPaywallSupportEl) {
             btnPaywallSupportEl.addEventListener('click', () => openSupportModal('list'));
+          }
+          const btnEducationSupportEl = document.getElementById('btnEducationSupport');
+          if (btnEducationSupportEl) {
+            btnEducationSupportEl.addEventListener('click', () => openSupportModal('list'));
+          }
+          const btnEduSidebarSupportEl = document.getElementById('btnEduSidebarSupport');
+          if (btnEduSidebarSupportEl) {
+            btnEduSidebarSupportEl.addEventListener('click', () => openSupportModal('list'));
           }
           document.getElementById('btnCloseSupportModal').addEventListener('click', closeSupportModal);
           supportModalEl.addEventListener('click', e => {
