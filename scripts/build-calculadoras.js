@@ -221,8 +221,7 @@ function renderCalculatorPage(cfg, cssText) {
   const defaults = cfg.defaults;
   const inPrep = cfg.inPrep || 'na';
   const ofPrep = cfg.ofPrep || 'da';
-  const solved = engine.solvePrice(cfg.platformId, defaults.cost, defaults.marginPct, defaults);
-  const degrau = engine.getDegrauAlert(cfg.platformId, defaults.cost, defaults.marginPct, solved, defaults);
+  const priceDefault = ({ shopee: 85, ml: 75, tiktok: 49.9, shein: 69.9 }[cfg.platformId] || 85);
 
   const softwareLd = {
     '@context': 'https://schema.org',
@@ -256,6 +255,10 @@ function renderCalculatorPage(cfg, cssText) {
   };
 
   const costDisplay = Number(defaults.cost).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  const priceDisplay = Number(priceDefault).toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
@@ -301,10 +304,7 @@ function renderCalculatorPage(cfg, cssText) {
           </details>`;
   }).join('\n          ');
 
-  const feeDetailInitial =
-    engine.fmtPct(solved.totalPct) +
-    ' (' + engine.fmtBRL(solved.commissionVal) + ') + ' +
-    engine.fmtBRL(solved.fixedFee) + ' fixa';
+  const initialTeaserHref = `/?signup=1&mkt=${esc(cfg.platformId)}&cost=${esc(Number(defaults.cost).toFixed(2))}&price=${esc(Number(priceDefault).toFixed(2))}&margin=${esc(String(defaults.marginPct))}`;
 
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -381,7 +381,7 @@ ${cssText}
 
         <div id="calcApp" class="calc-grid" data-platform="${esc(cfg.platformId)}" data-platform-name="${esc(cfg.platformName)}">
           <!-- Formulário aberto (sem login) -->
-          <form class="panel" id="calcForm" onsubmit="return false;" aria-label="Simulador de precificação ${esc(cfg.platformName)}">
+          <form class="panel" id="calcForm" novalidate aria-label="Simulador de precificação ${esc(cfg.platformName)}">
             <h2 class="panel-title">Dados do anúncio ${esc(inPrep)} ${esc(cfg.platformName)}</h2>
 
             <div class="field-block">
@@ -389,6 +389,14 @@ ${cssText}
               <div class="input-wrap">
                 <span class="input-prefix" aria-hidden="true">R$</span>
                 <input id="calcCost" class="text-input has-prefix tabular" type="text" inputmode="decimal" value="${esc(costDisplay)}" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="field-block">
+              <label class="field-label" for="calcPrice">Preço de Venda Pretendido (R$)</label>
+              <div class="input-wrap">
+                <span class="input-prefix" aria-hidden="true">R$</span>
+                <input id="calcPrice" class="text-input has-prefix tabular" type="text" inputmode="decimal" value="${esc(priceDisplay)}" autocomplete="off" />
               </div>
             </div>
 
@@ -404,44 +412,50 @@ ${cssText}
             </div>
 
             ${buildPlatformControlsHtml(cfg)}
+
+            <button id="btnCalcSubmit" class="btn btn-primary btn-full" type="submit" style="margin-top:16px;">Calcular meu lucro real</button>
           </form>
 
-          <!-- Resultado imediato + Gatilho Raio-X -->
+          <!-- Preview Borrado + Gatilho Raio-X -->
           <div>
             <div class="result-panel" aria-live="polite">
               <div class="result-hero">
                 <div class="result-top-row">
                   <span class="result-kicker">Preço de Venda Sugerido</span>
-                  <span class="tier-badge" id="resTierBadge">${esc(solved.tierLabel)}</span>
+                  <span class="tier-badge" id="resTierBadge">Diagnóstico protegido</span>
                 </div>
-                <p class="result-price tabular" id="resPrice">${esc(engine.fmtBRL(solved.price))}</p>
+                <p class="result-price tabular is-blurred-mask" aria-hidden="true">R$ ••,••</p>
               </div>
 
               <div class="result-body">
                 <p class="error-msg" id="resErrorMsg" hidden></p>
 
-                <div class="metrics-grid" id="resMetrics">
-                  <div class="metric-card">
-                    <span class="metric-label">Total de Taxas ${esc(cfg.platformName)}</span>
-                    <strong class="metric-val tabular" id="resTotalFee">${esc(engine.fmtBRL(solved.totalFee))}</strong>
-                    <span class="metric-sub tabular" id="resFeeDetail">${esc(feeDetailInitial)}</span>
-                  </div>
-
-                  <div class="metric-card">
-                    <span class="metric-label">Lucro Bruto Estimado</span>
-                    <strong class="metric-val profit tabular" id="resProfit">${esc(engine.fmtBRL(solved.profit))}</strong>
-                    <span class="metric-sub tabular" id="resMarginReal">${esc(engine.fmtPct(solved.actualMarginPct))} sobre o preço</span>
-                  </div>
-
-                  <div class="metric-card full">
-                    <span class="metric-label">Repasse líquido estimado ${esc(ofPrep)} ${esc(cfg.platformName)} (antes de custo e impostos)</span>
-                    <strong class="metric-val tabular" id="resNetReceive">${esc(engine.fmtBRL(solved.netReceive))}</strong>
-                  </div>
+                <div class="teaser-gate-box" id="resTeaserGate">
+                  <span class="teaser-gate-pill" id="resTeaserPill">Simulador ${esc(cfg.platformName)}</span>
+                  <p class="teaser-gate-title" id="resTeaserTitle">Cálculo pronto! Veja seu lucro real e o Alerta de Degrau</p>
+                  <p class="teaser-gate-desc" id="resTeaserDesc">Preencha seus valores ao lado e clique em "Calcular meu lucro real", ou crie sua conta grátis em 10s para desbloquear 5 minutos de acesso completo.</p>
+                  <a class="btn btn-emerald-cta btn-full" id="btnTeaserUnlock" href="${initialTeaserHref}" data-cta="teaser-unlock">Ver meu lucro real grátis (5 min)</a>
                 </div>
 
-                <div class="degrau-alert" id="resDegrauBox"${degrau ? ` data-kind="${esc(degrau.kind)}"` : ' hidden'}>
-                  <p class="degrau-title" id="resDegrauTitle">${degrau ? esc(degrau.title) : ''}</p>
-                  <p class="degrau-text" id="resDegrauText">${degrau ? esc(degrau.message) : ''}</p>
+                <div class="teaser-blur-wrap" aria-hidden="true">
+                  <div class="metrics-grid">
+                    <div class="metric-card">
+                      <span class="metric-label">Total de Taxas ${esc(cfg.platformName)}</span>
+                      <strong class="metric-val tabular">R$ ••,••</strong>
+                      <span class="metric-sub tabular">••,•% + R$ ••,•• fixa</span>
+                    </div>
+
+                    <div class="metric-card">
+                      <span class="metric-label">Lucro Líquido Estimado</span>
+                      <strong class="metric-val profit tabular">R$ ••,••</strong>
+                      <span class="metric-sub tabular">••,•% sobre o preço</span>
+                    </div>
+
+                    <div class="metric-card full">
+                      <span class="metric-label">Repasse líquido estimado ${esc(ofPrep)} ${esc(cfg.platformName)}</span>
+                      <strong class="metric-val tabular">R$ ••,••</strong>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -460,7 +474,7 @@ ${cssText}
                 <ul class="raiox-list">
               ${lockedRows}
                 </ul>
-                <a class="btn btn-primary btn-full" href="/?signup=1&mkt=${esc(cfg.platformId)}&cost=${esc(String(defaults.cost))}" data-cta="raiox">${esc(cfg.lockedCtaLabel)}</a>
+                <a class="btn btn-primary btn-full" href="${initialTeaserHref}" data-cta="raiox">${esc(cfg.lockedCtaLabel)}</a>
                 <p class="cta-note">Cadastro rápido com degustação gratuita de 5 minutos · sem cartão</p>
                 <div class="trust-strip" role="note" aria-label="Garantia de 7 dias e suporte humano">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" aria-hidden="true" style="flex-shrink:0;margin-top:2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>

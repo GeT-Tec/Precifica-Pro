@@ -827,6 +827,60 @@ fieldset.choice-group legend {
   gap: 8px;
 }
 .trust-strip strong { color: #065F46; }
+
+/* Teaser Modo Isca (resultado protegido por blur) */
+.is-blurred-mask {
+  filter: blur(8px);
+  user-select: none;
+  pointer-events: none;
+}
+.teaser-blur-wrap {
+  filter: blur(7px);
+  user-select: none;
+  pointer-events: none;
+  margin-top: 14px;
+}
+.teaser-gate-box {
+  padding: 18px;
+  border-radius: 14px;
+  background: #ECFDF5;
+  border: 1.5px solid #6EE7B7;
+  text-align: center;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.teaser-gate-box.is-ready {
+  border-color: #059669;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+}
+.teaser-gate-pill {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #D1FAE5;
+  color: #065F46;
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.teaser-gate-title {
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: #064E3B;
+}
+.teaser-gate-desc {
+  margin: 0 0 14px;
+  font-size: 0.875rem;
+  color: #065F46;
+  line-height: 1.45;
+}
+.btn-emerald-cta {
+  background: #10B981;
+  color: #06152D;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+}
+.btn-emerald-cta:hover { background: #34D399; }
   </style>
 </head>
 <body>
@@ -860,7 +914,7 @@ fieldset.choice-group legend {
 
         <div id="calcApp" class="calc-grid" data-platform="ml" data-platform-name="Mercado Livre">
           <!-- Formulário aberto (sem login) -->
-          <form class="panel" id="calcForm" onsubmit="return false;" aria-label="Simulador de precificação Mercado Livre">
+          <form class="panel" id="calcForm" novalidate aria-label="Simulador de precificação Mercado Livre">
             <h2 class="panel-title">Dados do anúncio no Mercado Livre</h2>
 
             <div class="field-block">
@@ -868,6 +922,14 @@ fieldset.choice-group legend {
               <div class="input-wrap">
                 <span class="input-prefix" aria-hidden="true">R$</span>
                 <input id="calcCost" class="text-input has-prefix tabular" type="text" inputmode="decimal" value="42,00" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="field-block">
+              <label class="field-label" for="calcPrice">Preço de Venda Pretendido (R$)</label>
+              <div class="input-wrap">
+                <span class="input-prefix" aria-hidden="true">R$</span>
+                <input id="calcPrice" class="text-input has-prefix tabular" type="text" inputmode="decimal" value="75,00" autocomplete="off" />
               </div>
             </div>
 
@@ -937,44 +999,50 @@ fieldset.choice-group legend {
                 </div>
               </div>
             </fieldset>
+
+            <button id="btnCalcSubmit" class="btn btn-primary btn-full" type="submit" style="margin-top:16px;">Calcular meu lucro real</button>
           </form>
 
-          <!-- Resultado imediato + Gatilho Raio-X -->
+          <!-- Preview Borrado + Gatilho Raio-X -->
           <div>
             <div class="result-panel" aria-live="polite">
               <div class="result-hero">
                 <div class="result-top-row">
                   <span class="result-kicker">Preço de Venda Sugerido</span>
-                  <span class="tier-badge" id="resTierBadge">Clássico + Fixa &lt; R$ 79</span>
+                  <span class="tier-badge" id="resTierBadge">Diagnóstico protegido</span>
                 </div>
-                <p class="result-price tabular" id="resPrice">R$ 73,17</p>
+                <p class="result-price tabular is-blurred-mask" aria-hidden="true">R$ ••,••</p>
               </div>
 
               <div class="result-body">
                 <p class="error-msg" id="resErrorMsg" hidden></p>
 
-                <div class="metrics-grid" id="resMetrics">
-                  <div class="metric-card">
-                    <span class="metric-label">Total de Taxas Mercado Livre</span>
-                    <strong class="metric-val tabular" id="resTotalFee">R$ 16,53</strong>
-                    <span class="metric-sub tabular" id="resFeeDetail">12,0% (R$ 8,78) + R$ 7,75 fixa</span>
-                  </div>
-
-                  <div class="metric-card">
-                    <span class="metric-label">Lucro Bruto Estimado</span>
-                    <strong class="metric-val profit tabular" id="resProfit">R$ 14,64</strong>
-                    <span class="metric-sub tabular" id="resMarginReal">20,0% sobre o preço</span>
-                  </div>
-
-                  <div class="metric-card full">
-                    <span class="metric-label">Repasse líquido estimado do Mercado Livre (antes de custo e impostos)</span>
-                    <strong class="metric-val tabular" id="resNetReceive">R$ 56,64</strong>
-                  </div>
+                <div class="teaser-gate-box" id="resTeaserGate">
+                  <span class="teaser-gate-pill" id="resTeaserPill">Simulador Mercado Livre</span>
+                  <p class="teaser-gate-title" id="resTeaserTitle">Cálculo pronto! Veja seu lucro real e o Alerta de Degrau</p>
+                  <p class="teaser-gate-desc" id="resTeaserDesc">Preencha seus valores ao lado e clique em "Calcular meu lucro real", ou crie sua conta grátis em 10s para desbloquear 5 minutos de acesso completo.</p>
+                  <a class="btn btn-emerald-cta btn-full" id="btnTeaserUnlock" href="/?signup=1&mkt=ml&cost=42.00&price=75.00&margin=20" data-cta="teaser-unlock">Ver meu lucro real grátis (5 min)</a>
                 </div>
 
-                <div class="degrau-alert" id="resDegrauBox" data-kind="sweetspot">
-                  <p class="degrau-title" id="resDegrauTitle">💡 Oportunidade no Degrau de R$ 79,00</p>
-                  <p class="degrau-text" id="resDegrauText">A partir de R$ 79,00 a taxa fixa por item (R$ 7,75) cai para R$ 0,00. Testar R$ 79,00 eleva a sobra antes do frete para R$ 27,52 (34,8%) — lembre-se de simular o custo do Frete Grátis obrigatório no app PrecificaMkt.</p>
+                <div class="teaser-blur-wrap" aria-hidden="true">
+                  <div class="metrics-grid">
+                    <div class="metric-card">
+                      <span class="metric-label">Total de Taxas Mercado Livre</span>
+                      <strong class="metric-val tabular">R$ ••,••</strong>
+                      <span class="metric-sub tabular">••,•% + R$ ••,•• fixa</span>
+                    </div>
+
+                    <div class="metric-card">
+                      <span class="metric-label">Lucro Líquido Estimado</span>
+                      <strong class="metric-val profit tabular">R$ ••,••</strong>
+                      <span class="metric-sub tabular">••,•% sobre o preço</span>
+                    </div>
+
+                    <div class="metric-card full">
+                      <span class="metric-label">Repasse líquido estimado do Mercado Livre</span>
+                      <strong class="metric-val tabular">R$ ••,••</strong>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1032,7 +1100,7 @@ fieldset.choice-group legend {
                 </span>
               </li>
                 </ul>
-                <a class="btn btn-primary btn-full" href="/?signup=1&mkt=ml&cost=42" data-cta="raiox">Desbloquear Análise Completa Grátis</a>
+                <a class="btn btn-primary btn-full" href="/?signup=1&mkt=ml&cost=42.00&price=75.00&margin=20" data-cta="raiox">Desbloquear Análise Completa Grátis</a>
                 <p class="cta-note">Cadastro rápido com degustação gratuita de 5 minutos · sem cartão</p>
                 <div class="trust-strip" role="note" aria-label="Garantia de 7 dias e suporte humano">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" aria-hidden="true" style="flex-shrink:0;margin-top:2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>

@@ -1077,6 +1077,61 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
 
+    /* Teaser Modo Isca (resultado protegido por blur) */
+    .teaser-blur-area {
+      filter: blur(7px);
+      user-select: none;
+      pointer-events: none;
+      margin-top: 14px;
+    }
+    .teaser-unlock-box {
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--emerald-border);
+      background: #ECFDF5;
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .teaser-unlock-box.is-ready {
+      border-color: #059669;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+    }
+    .teaser-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #D1FAE5;
+      color: #065F46;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .teaser-title {
+      font-size: 1.0625rem;
+      font-weight: 800;
+      color: #064E3B;
+      margin: 0 0 6px;
+    }
+    .teaser-desc {
+      font-size: 0.875rem;
+      color: #065F46;
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+    .sim-err {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      color: var(--rose-text);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
     .final-cta {
       background: linear-gradient(135deg, #091B3A 0%, #0B1F44 55%, #102A56 100%);
       color: #FFFFFF;
@@ -1280,7 +1335,7 @@
         </div>
 
         <div class="sim-card">
-          <form id="simForm" onsubmit="return false;">
+          <form id="simForm" novalidate>
             <fieldset class="sim-fieldset">
               <legend class="sim-legend">Plataforma</legend>
               <div class="plat-grid">
@@ -1320,52 +1375,45 @@
               </div>
             </div>
 
+            <p class="sim-err" id="simErrorMsg" hidden></p>
+            <button class="btn btn-primary" id="btnSimCalc" type="submit" style="width:100%;margin-top:14px;">Calcular meu lucro real</button>
+
             <p class="sim-footnote">
               Estimativa com taxas de referência vigentes (padrão: ML Clássico 12% + taxa fixa do Flex/envio próprio abaixo de R$ 79; Shopee por faixa de preço; TikTok Shop por faixa; Shein 18%), ajustáveis no app. Confira as tarifas oficiais de cada marketplace antes de anunciar.
             </p>
           </form>
 
           <div class="result-card" id="simResultCard" aria-live="polite">
-            <div class="result-banner" id="simBanner">
-              <div class="result-kicker" id="simKicker">Diagnóstico Shopee</div>
-              <p class="result-headline tabular" id="simHeadline">Sobram R$ 17,10 por venda (20,1%)</p>
+            <div class="teaser-unlock-box" id="simUnlockBox">
+              <span class="teaser-pill" id="simTeaserPill">Simulador Shopee selecionado</span>
+              <p class="teaser-title" id="simTeaserTitle">Descubra quanto realmente sobra no seu bolso</p>
+              <p class="teaser-desc" id="simTeaserDesc">Preencha o custo e o preço ao lado e clique em "Calcular meu lucro real" para gerar seu diagnóstico.</p>
+              <a class="btn btn-emerald" id="btnSimCta" href="/?signup=1&mkt=shopee&cost=40.00&price=85.00" data-cta="simulador" style="width:100%;">Ver meu lucro real grátis (5 min)</a>
+              <p class="microcopy" style="margin-top:8px;color:#065F46;font-size:0.78125rem;">Sem cartão · Seus números já abrem preenchidos no painel</p>
             </div>
 
-            <div class="sim-bar-wrap" id="simBarWrap">
-              <div class="sim-bar" role="img" aria-label="Composição proporcional entre custo, taxas e lucro">
-                <div class="sim-bar-seg cost" id="barCost" style="width:47.1%"></div>
-                <div class="sim-bar-seg fee" id="barFee" style="width:32.8%"></div>
-                <div class="sim-bar-seg profit" id="barProfit" style="width:20.1%"></div>
+            <div class="teaser-blur-area" aria-hidden="true">
+              <div class="result-banner">
+                <div class="result-kicker">Diagnóstico Protegido</div>
+                <p class="result-headline tabular">Sobram R$ ••,•• por venda (••,•%)</p>
               </div>
-              <div class="sim-bar-legend tabular">
-                <span class="sim-leg-item"><span class="sim-dot" style="background:#334155"></span><span id="legCost">Custo 47,1%</span></span>
-                <span class="sim-leg-item"><span class="sim-dot" style="background:#D97706"></span><span id="legFee">Taxas 32,8%</span></span>
-                <span class="sim-leg-item"><span class="sim-dot" id="legProfitDot" style="background:#059669"></span><span id="legProfit">Lucro 20,1%</span></span>
+              <div class="sim-bar-wrap">
+                <div class="sim-bar">
+                  <div class="sim-bar-seg cost" style="width:47%"></div>
+                  <div class="sim-bar-seg fee" style="width:33%"></div>
+                  <div class="sim-bar-seg profit" style="width:20%"></div>
+                </div>
+              </div>
+              <ul class="breakdown tabular">
+                <li><span>− Comissão da plataforma</span><strong>− R$ ••,••</strong></li>
+                <li><span>− Taxa fixa por item</span><strong>− R$ ••,••</strong></li>
+                <li class="divider total-profit"><span>= Lucro líquido</span><strong>R$ ••,••</strong></li>
+              </ul>
+              <div class="degrau-box">
+                💡 Alerta de Degrau verificado para esta faixa
               </div>
             </div>
 
-            <ul class="breakdown tabular" id="simBreakdown">
-              <li><span>Preço de venda</span><strong id="outPrice">R$ 85,00</strong></li>
-              <li><span id="outCommLabel">− Comissão (14%)</span><strong id="outComm">− R$ 11,90</strong></li>
-              <li><span>− Taxa fixa</span><strong id="outFixed">− R$ 16,00</strong></li>
-              <li class="divider"><span>= Você recebe</span><strong id="outNet">R$ 57,10</strong></li>
-              <li><span>− Custo do produto</span><strong id="outCost">− R$ 40,00</strong></li>
-              <li class="divider total-profit" id="outProfitRow"><span>= Lucro</span><strong id="outProfit">R$ 17,10</strong></li>
-            </ul>
-
-            <div class="degrau-box" id="simDegrau">
-              💡 Degrau de taxa: a R$ 79,99 você ficaria com R$ 2,39 a mais por venda — cobrando menos.
-            </div>
-
-            <p class="result-hook">
-              Ainda faltam imposto, frete e embalagem. No PrecificaMkt você inclui tudo e vê o preço ideal para margens de 10% a 30%.
-            </p>
-
-            <div class="result-actions">
-              <a class="btn btn-primary btn-sm" id="btnSimCta" href="/?signup=1&mkt=shopee&cost=40" data-cta="simulador">Descobrir meu preço ideal</a>
-              <button class="btn btn-secondary btn-sm" type="button" id="btnShareSim">Compartilhar resultado</button>
-            </div>
-            <p class="share-status" id="shareStatus" aria-live="polite"></p>
             <p class="watermark">precificamkt.vercel.app/comecar</p>
           </div>
         </div>
@@ -2023,6 +2071,8 @@
       } catch (e) {}
 
       // Delegação de cliques de CTA + continuidade do simulador/plano
+      var ALLOWED_MKT = { ml: true, shopee: true, tiktok: true, shein: true };
+      var ALLOWED_PLANS = { monthly: true, quarterly: true, annual: true };
       document.addEventListener('click', function (ev) {
         var el = ev.target && ev.target.closest ? ev.target.closest('[data-cta]') : null;
         if (!el) return;
@@ -2035,10 +2085,14 @@
             var ctx = { ts: Date.now() };
             var p = q.get('plan');
             var m = q.get('mkt') || (pos === 'simulador' ? getSelectedPlat() : '');
-            var c = q.get('cost') || (pos === 'simulador' && costInput ? String(parseBRL(costInput.value) || '') : '');
-            if (p) ctx.plan = p;
-            if (m) ctx.mkt = m;
-            if (c && Number(c) > 0) ctx.cost = Number(c);
+            var cRaw = q.get('cost') || (pos === 'simulador' && costInput ? String(parseBRL(costInput.value) || '') : '');
+            var prRaw = q.get('price') || (pos === 'simulador' && priceInput ? String(parseBRL(priceInput.value) || '') : '');
+            var c = Number(cRaw);
+            var pr = Number(prRaw);
+            if (p && ALLOWED_PLANS[p]) ctx.plan = p;
+            if (m && ALLOWED_MKT[m]) ctx.mkt = m;
+            if (Number.isFinite(c) && c > 0 && c <= 1000000) ctx.cost = c;
+            if (Number.isFinite(pr) && pr > 0 && pr <= 1000000) ctx.price = pr;
             window.localStorage.setItem('pm_onboarding_ctx', JSON.stringify(ctx));
           }
         } catch (e) {}
@@ -2081,41 +2135,24 @@
         return v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
       }
 
+      var simForm = document.getElementById('simForm');
       var costInput = document.getElementById('simCost');
       var priceInput = document.getElementById('simPrice');
-      var simBanner = document.getElementById('simBanner');
-      var simKicker = document.getElementById('simKicker');
-      var simHeadline = document.getElementById('simHeadline');
-      var simBreakdown = document.getElementById('simBreakdown');
-      var outPrice = document.getElementById('outPrice');
-      var outCommLabel = document.getElementById('outCommLabel');
-      var outComm = document.getElementById('outComm');
-      var outFixed = document.getElementById('outFixed');
-      var outNet = document.getElementById('outNet');
-      var outCost = document.getElementById('outCost');
-      var outProfitRow = document.getElementById('outProfitRow');
-      var outProfit = document.getElementById('outProfit');
-      var simDegrau = document.getElementById('simDegrau');
-      var btnShare = document.getElementById('btnShareSim');
-      var shareStatus = document.getElementById('shareStatus');
+      var simErrorMsg = document.getElementById('simErrorMsg');
+      var simUnlockBox = document.getElementById('simUnlockBox');
+      var simTeaserPill = document.getElementById('simTeaserPill');
+      var simTeaserTitle = document.getElementById('simTeaserTitle');
+      var simTeaserDesc = document.getElementById('simTeaserDesc');
       var btnSimCta = document.getElementById('btnSimCta');
-      var simBarWrap = document.getElementById('simBarWrap');
-      var barCost = document.getElementById('barCost');
-      var barFee = document.getElementById('barFee');
-      var barProfit = document.getElementById('barProfit');
-      var legCost = document.getElementById('legCost');
-      var legFee = document.getElementById('legFee');
-      var legProfit = document.getElementById('legProfit');
-      var legProfitDot = document.getElementById('legProfitDot');
-      var simTracked = false;
-      var lastSummary = 'Sobram R$ 17,10 por venda (20,1%) na Shopee';
+      var simSubmitted = false;
 
       function getSelectedPlat() {
         var checked = document.querySelector('input[name="simPlat"]:checked');
-        return checked ? checked.value : 'shopee';
+        var val = checked ? checked.value : 'shopee';
+        return ALLOWED_MKT[val] ? val : 'shopee';
       }
 
-      function updateSimulator(fromUser) {
+      function syncSimHref() {
         var plat = getSelectedPlat();
         var platName = PLAT_NAMES[plat] || 'Marketplace';
         var cost = parseBRL(costInput.value);
@@ -2123,123 +2160,63 @@
 
         if (btnSimCta) {
           var nextHref = '/?signup=1&mkt=' + encodeURIComponent(plat);
-          if (Number.isFinite(cost) && cost > 0) {
+          if (Number.isFinite(cost) && cost > 0 && cost <= 1000000) {
             nextHref += '&cost=' + encodeURIComponent(cost.toFixed(2));
+          }
+          if (Number.isFinite(price) && price > 0 && price <= 1000000) {
+            nextHref += '&price=' + encodeURIComponent(price.toFixed(2));
           }
           btnSimCta.setAttribute('href', nextHref);
         }
 
-        if (fromUser && !simTracked) {
-          simTracked = true;
-          trackEvent('simulator_used', { platform: plat });
-        }
-
-        if (!Number.isFinite(cost) || !Number.isFinite(price) || cost <= 0 || price <= 0) {
-          simBanner.classList.remove('is-loss');
-          simBanner.classList.add('is-empty');
-          simKicker.textContent = 'Diagnóstico ' + platName;
-          simHeadline.textContent = 'Informe custo e preço para ver o diagnóstico';
-          if (simBarWrap) simBarWrap.hidden = true;
-          simBreakdown.hidden = true;
-          simDegrau.hidden = true;
-          lastSummary = 'Diagnóstico rápido no Teste do Prejuízo Oculto';
-          return;
-        }
-
-        var r = window.PMFees.profitAt(plat, cost, price);
-        var alertObj = window.PMFees.degrauAlert(plat, cost, price);
-
-        if (simBarWrap) {
-          var costPct = Math.max(0, (r.cost / r.price) * 100);
-          var feePct = Math.max(0, ((r.comm + r.fixed) / r.price) * 100);
-          var absProfitPct = (Math.abs(r.profit) / r.price) * 100;
-          var totalSpan = r.profit >= 0 ? Math.max(100, costPct + feePct + absProfitPct) : Math.max(100, costPct + feePct + absProfitPct);
-          if (barCost) barCost.style.width = ((costPct / totalSpan) * 100).toFixed(1) + '%';
-          if (barFee) barFee.style.width = ((feePct / totalSpan) * 100).toFixed(1) + '%';
-          if (barProfit) {
-            barProfit.style.width = ((absProfitPct / totalSpan) * 100).toFixed(1) + '%';
-            barProfit.className = 'sim-bar-seg ' + (r.profit >= 0 ? 'profit' : 'loss');
-          }
-          if (legCost) legCost.textContent = 'Custo ' + fmtPct(costPct);
-          if (legFee) legFee.textContent = 'Taxas ' + fmtPct(feePct);
-          if (legProfit) legProfit.textContent = (r.profit >= 0 ? 'Lucro ' : 'Prejuízo −') + fmtPct(absProfitPct);
-          if (legProfitDot) legProfitDot.style.background = r.profit >= 0 ? '#059669' : '#BE123C';
-          simBarWrap.hidden = false;
-        }
-
-        simBreakdown.hidden = false;
-        simBanner.classList.remove('is-empty');
-        simKicker.textContent = 'Diagnóstico ' + platName;
-
-        if (r.profit >= 0) {
-          simBanner.classList.remove('is-loss');
-          simHeadline.textContent = 'Sobram ' + fmtBRL(r.profit) + ' por venda (' + fmtPct(r.marginPct) + ')';
-          outProfitRow.classList.add('total-profit');
-          outProfitRow.classList.remove('total-loss');
-          outProfit.textContent = fmtBRL(r.profit);
-          lastSummary = 'Sobram ' + fmtBRL(r.profit) + ' por venda (' + fmtPct(r.marginPct) + ') em ' + platName + ' (preço ' + fmtBRL(price) + ')';
-        } else {
-          simBanner.classList.add('is-loss');
-          simHeadline.textContent = 'Você perde ' + fmtBRL(Math.abs(r.profit)) + ' a cada venda';
-          outProfitRow.classList.remove('total-profit');
-          outProfitRow.classList.add('total-loss');
-          outProfit.textContent = '− ' + fmtBRL(Math.abs(r.profit));
-          lastSummary = 'Prejuízo de ' + fmtBRL(Math.abs(r.profit)) + ' por venda em ' + platName + ' (preço ' + fmtBRL(price) + ')';
-        }
-
-        outPrice.textContent = fmtBRL(r.price);
-        outCommLabel.textContent = '− Comissão (' + Math.round(r.pct * 100) + '%)';
-        outComm.textContent = '− ' + fmtBRL(r.comm);
-        outFixed.textContent = '− ' + fmtBRL(r.fixed);
-        outNet.textContent = fmtBRL(r.net);
-        outCost.textContent = '− ' + fmtBRL(r.cost);
-
-        if (alertObj) {
-          simDegrau.textContent = alertObj.message;
-          simDegrau.hidden = false;
-        } else {
-          simDegrau.textContent = '';
-          simDegrau.hidden = true;
+        if (!simSubmitted && simTeaserPill) {
+          simTeaserPill.textContent = 'Simulador ' + platName + ' selecionado';
         }
       }
 
-      var platRadios = document.querySelectorAll('input[name="simPlat"]');
-      for (var rIdx = 0; rIdx < platRadios.length; rIdx++) {
-        platRadios[rIdx].addEventListener('change', function () { updateSimulator(true); });
-      }
-      costInput.addEventListener('input', function () { updateSimulator(true); });
-      priceInput.addEventListener('input', function () { updateSimulator(true); });
+      if (simForm) {
+        simForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var plat = getSelectedPlat();
+          var platName = PLAT_NAMES[plat] || 'Marketplace';
+          var cost = parseBRL(costInput.value);
+          var price = parseBRL(priceInput.value);
 
-      if (btnShare) {
-        btnShare.addEventListener('click', function () {
-          var shareUrl = window.location.origin + '/comecar?utm_source=share&utm_medium=simulador';
-          var shareText = 'Fiz o Teste do Prejuízo Oculto no PrecificaMkt: ' + lastSummary;
-          trackEvent('simulator_share', { platform: getSelectedPlat() });
-
-          if (navigator.share) {
-            navigator.share({
-              title: 'Teste do Prejuízo Oculto — PrecificaMkt',
-              text: shareText,
-              url: shareUrl
-            }).then(function () {
-              shareStatus.textContent = 'Resultado compartilhado.';
-            }).catch(function () {});
+          if (!Number.isFinite(cost) || cost <= 0 || cost > 1000000 || !Number.isFinite(price) || price <= 0 || price > 1000000) {
+            if (simErrorMsg) {
+              simErrorMsg.textContent = 'Informe um custo e um preço de venda válidos maiores que R$ 0,00.';
+              simErrorMsg.hidden = false;
+            }
             return;
           }
 
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(shareText + ' — ' + shareUrl).then(function () {
-              shareStatus.textContent = 'Resumo e link copiados para compartilhar.';
-            }).catch(function () {
-              shareStatus.textContent = 'Copie o link: ' + shareUrl;
-            });
-          } else {
-            shareStatus.textContent = 'Compartilhe este link: ' + shareUrl;
+          if (simErrorMsg) {
+            simErrorMsg.hidden = true;
+            simErrorMsg.textContent = '';
+          }
+          simSubmitted = true;
+          syncSimHref();
+
+          if (simTeaserPill) simTeaserPill.textContent = '✓ Cálculo pronto · ' + platName;
+          if (simTeaserTitle) simTeaserTitle.textContent = 'Cálculo pronto para Custo ' + fmtBRL(cost) + ' e Venda ' + fmtBRL(price) + '!';
+          if (simTeaserDesc) simTeaserDesc.textContent = 'Crie sua conta grátis em 10s para ver seu lucro real, o Alerta de Degrau e ganhar 5 minutos de acesso completo.';
+          if (simUnlockBox) simUnlockBox.classList.add('is-ready');
+
+          trackEvent('teaser_calculate_click', { platform: plat, page: '/comecar' });
+          if (window.innerWidth < 768 && simUnlockBox && simUnlockBox.scrollIntoView) {
+            simUnlockBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
         });
       }
 
-      updateSimulator(false);
+      var platRadios = document.querySelectorAll('input[name="simPlat"]');
+      for (var rIdx = 0; rIdx < platRadios.length; rIdx++) {
+        platRadios[rIdx].addEventListener('change', syncSimHref);
+      }
+      costInput.addEventListener('input', syncSimHref);
+      priceInput.addEventListener('input', syncSimHref);
+
+      syncSimHref();
     })();
   </script>
 </body>

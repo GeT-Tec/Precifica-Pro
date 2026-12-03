@@ -727,3 +727,57 @@ fieldset.choice-group legend {
   gap: 8px;
 }
 .trust-strip strong { color: #065F46; }
+
+/* Teaser Modo Isca (resultado protegido por blur) */
+.is-blurred-mask {
+  filter: blur(8px);
+  user-select: none;
+  pointer-events: none;
+}
+.teaser-blur-wrap {
+  filter: blur(7px);
+  user-select: none;
+  pointer-events: none;
+  margin-top: 14px;
+}
+.teaser-gate-box {
+  padding: 18px;
+  border-radius: 14px;
+  background: #ECFDF5;
+  border: 1.5px solid #6EE7B7;
+  text-align: center;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.teaser-gate-box.is-ready {
+  border-color: #059669;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+}
+.teaser-gate-pill {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #D1FAE5;
+  color: #065F46;
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.teaser-gate-title {
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: #064E3B;
+}
+.teaser-gate-desc {
+  margin: 0 0 14px;
+  font-size: 0.875rem;
+  color: #065F46;
+  line-height: 1.45;
+}
+.btn-emerald-cta {
+  background: #10B981;
+  color: #06152D;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+}
+.btn-emerald-cta:hover { background: #34D399; }

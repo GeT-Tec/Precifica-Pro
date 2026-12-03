@@ -442,6 +442,32 @@
     </div>
   </header>
 
+  <!-- Barra de Alternância: Visão Geral vs. Calculadoras Individuais (somente usuário autenticado) -->
+  <nav id="saasWorkspaceNav" class="hidden border-b border-slate-200 bg-white" aria-label="Alternar área da calculadora">
+    <div class="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2.5 sm:px-6" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-ws-tab="overview" class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition">
+        <i data-lucide="layout-grid" class="h-3.5 w-3.5"></i>
+        <span>Visão Geral (4 Marketplaces)</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-ws-tab="ml" class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+        <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+        <span>Mercado Livre</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-ws-tab="shopee" class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+        <span class="h-2.5 w-2.5 rounded-full bg-orange-500"></span>
+        <span>Shopee</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-ws-tab="tiktok" class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+        <span class="h-2.5 w-2.5 rounded-full bg-slate-900"></span>
+        <span>TikTok Shop</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-ws-tab="shein" class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+        <span class="h-2.5 w-2.5 rounded-full bg-zinc-600"></span>
+        <span>Shein</span>
+      </button>
+    </div>
+  </nav>
+
   <main class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-6">
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <!-- Left Column: Product Inputs & Platform Fee Settings -->
@@ -863,6 +889,285 @@
       </section>
     </div>
   </main>
+
+  <!-- Área Dedicada por Plataforma Individual (fora do <main>, visível somente após autenticação) -->
+  <section id="dedicatedPlatformWorkspace" class="hidden mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-6" aria-label="Calculadora individual por marketplace">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Coluna Esquerda: Inputs + Regras da Plataforma -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <h2 id="dedFormHeading" class="text-base font-extrabold text-slate-900">Dados do anúncio na Shopee</h2>
+            <span class="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">Calculadora Individual</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="dedCost" class="mb-1 block text-xs font-bold text-slate-700">Custo do Produto (R$)</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-bold text-slate-400">R$</span>
+                <input id="dedCost" type="number" min="0" step="0.50" class="w-full rounded-xl border-2 border-indigo-200 bg-indigo-50/30 py-2.5 pl-10 pr-3.5 text-base font-bold text-slate-900 tabular-nums focus:border-indigo-600 focus:bg-white focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="dedMargin" class="mb-1.5 block text-xs font-bold text-slate-700">Margem Líquida Desejada (%)</label>
+              <div class="mb-2 grid grid-cols-5 gap-1.5" role="group" aria-label="Atalhos de margem">
+                <button type="button" data-ded-preset="10" class="rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">10%</button>
+                <button type="button" data-ded-preset="15" class="rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">15%</button>
+                <button type="button" data-ded-preset="20" class="rounded-lg bg-indigo-600 py-1.5 text-xs font-bold text-white shadow-sm transition">20%</button>
+                <button type="button" data-ded-preset="25" class="rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">25%</button>
+                <button type="button" data-ded-preset="30" class="rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">30%</button>
+              </div>
+              <div class="relative">
+                <input id="dedMargin" type="number" min="0" max="79" step="0.5" value="20" class="w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm font-bold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none" />
+                <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-bold text-slate-400">%</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="dedTestPrice" class="mb-1 flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>Auditar Preço de Venda (R$)</span>
+                <span class="text-[11px] font-medium text-slate-400">Opcional</span>
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-xs font-bold text-slate-400">R$</span>
+                <input id="dedTestPrice" type="number" min="0" step="0.50" placeholder="Ex.: 85,00 (veja o lucro neste preço)" class="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="dedPackaging" class="mb-1 block text-xs font-semibold text-slate-700">Embalagem / Extra</label>
+                <div class="relative">
+                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-semibold text-slate-400">R$</span>
+                  <input id="dedPackaging" type="number" min="0" step="0.50" class="w-full rounded-xl border border-slate-300 bg-white py-2 pl-8 pr-2 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label for="dedTax" class="mb-1 block text-xs font-semibold text-slate-700">Imposto</label>
+                <div class="relative">
+                  <input id="dedTax" type="number" min="0" max="40" step="0.5" class="w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-7 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none" />
+                  <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-slate-400">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <label class="flex items-center justify-between gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                <span>Embutir Frete Variável no Custo</span>
+                <input id="dedIncludeFreight" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              </label>
+              <div id="dedFreightWrap" class="hidden mt-2 relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-bold text-slate-400">R$</span>
+                <input id="dedFreight" type="number" min="0" step="0.50" class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-3 text-xs font-semibold tabular-nums focus:border-indigo-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Controles Mercado Livre -->
+            <div id="dedControls_ml" class="hidden space-y-3 rounded-xl border border-amber-200 bg-amber-50/40 p-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900">Tipo de Anúncio (ML)</span>
+                <div class="inline-flex rounded-lg border border-amber-200 bg-white p-0.5">
+                  <button id="dedMlClassico" type="button" class="rounded-md px-2.5 py-1 text-xs font-bold transition">Clássico</button>
+                  <button id="dedMlPremium" type="button" class="rounded-md px-2.5 py-1 text-xs font-bold transition">Premium</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label for="dedMlRate" class="text-xs font-semibold text-slate-700">Alíquota da categoria (%):</label>
+                <input id="dedMlRate" type="number" min="0" max="60" step="0.5" class="w-20 rounded-lg border border-amber-300 bg-white py-1 px-2 text-right text-xs font-bold tabular-nums focus:border-amber-500 focus:outline-none" />
+              </div>
+              <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
+                <input id="dedMlFixedUnder79" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+                <span>Aplicar taxa fixa &lt; R$ 79 (R$ 6,25 a R$ 7,75)</span>
+              </label>
+            </div>
+
+            <!-- Controles Shopee -->
+            <div id="dedControls_shopee" class="hidden space-y-3 rounded-xl border border-orange-200 bg-orange-50/40 p-3.5">
+              <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-900">
+                ✓ Programa de Frete Grátis padrão já incluso nas alíquotas da tabela vigente.
+              </div>
+              <div>
+                <div class="mb-1.5 text-xs font-bold text-slate-800">Campanha de Destaque</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="dedShCampNo" type="button" class="rounded-xl border px-3 py-2 text-left text-xs transition">
+                    <strong class="block">Padrão Frete Grátis</strong>
+                    <span class="text-[11px] opacity-80">Sem adicional (0%)</span>
+                  </button>
+                  <button id="dedShCampYes" type="button" class="rounded-xl border px-3 py-2 text-left text-xs transition">
+                    <strong class="block">Campanha Destaque</strong>
+                    <span class="text-[11px] opacity-80">Adicional de +2,5%</span>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <div class="mb-1.5 text-xs font-bold text-slate-800">Tipo de Conta</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="dedShAccCnpj" type="button" class="rounded-xl border px-3 py-2 text-left text-xs transition">
+                    <strong class="block">CNPJ / Inicial</strong>
+                    <span class="text-[11px] opacity-80">Até 450 pedidos/90d</span>
+                  </button>
+                  <button id="dedShAccCpf" type="button" class="rounded-xl border px-3 py-2 text-left text-xs transition">
+                    <strong class="block">CPF &gt; 450 pedidos</strong>
+                    <span class="text-[11px] opacity-80">+ R$ 3,00 por item</span>
+                  </button>
+                </div>
+              </div>
+              <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-orange-900">
+                <input id="dedShCustomToggle" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500" />
+                <span>Personalizar taxa manualmente</span>
+              </label>
+              <div id="dedShCustomFields" class="hidden grid grid-cols-2 gap-2">
+                <input id="dedShCustomPct" type="number" min="0" max="60" step="0.5" placeholder="Comissão %" class="rounded-lg border border-orange-300 bg-white px-2.5 py-1.5 text-xs font-semibold tabular-nums" />
+                <input id="dedShCustomFixed" type="number" min="0" step="0.5" placeholder="Taxa fixa R$" class="rounded-lg border border-orange-300 bg-white px-2.5 py-1.5 text-xs font-semibold tabular-nums" />
+              </div>
+            </div>
+
+            <!-- Controles TikTok Shop -->
+            <div id="dedControls_tiktok" class="hidden space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <div>
+                <div class="mb-1.5 text-xs font-bold text-slate-800">Programa de Taxas de Envio</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="dedTkShipNo" type="button" class="rounded-xl border px-3 py-2 text-left text-xs transition">
+                    <strong class="block">Padrão</strong>
+                    <span class="text-[11px] opacity-80">10% (&lt;R$50) ou 6%</span>
+                  </button>
+                  <button id="dedTkShipYes" type="button" class="rounded-xl border px-3 py-2 text-left text-xs transition">
+                    <strong class="block">Programa Envio</strong>
+                    <span class="text-[11px] opacity-80">+6% (teto R$ 50)</span>
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label for="dedTkAffiliate" class="text-xs font-semibold text-slate-700">Afiliado / Criador (%):</label>
+                <input id="dedTkAffiliate" type="number" min="0" max="50" step="1" class="w-20 rounded-lg border border-slate-300 bg-white py-1 px-2 text-right text-xs font-bold tabular-nums" />
+              </div>
+              <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-800">
+                <input id="dedTkCustomToggle" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-slate-900" />
+                <span>Personalizar taxa manualmente</span>
+              </label>
+              <div id="dedTkCustomFields" class="hidden grid grid-cols-2 gap-2">
+                <input id="dedTkCustomPct" type="number" min="0" max="60" step="0.5" placeholder="Comissão %" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold tabular-nums" />
+                <input id="dedTkCustomFixed" type="number" min="0" step="0.5" placeholder="Taxa fixa R$" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold tabular-nums" />
+              </div>
+            </div>
+
+            <!-- Controles Shein -->
+            <div id="dedControls_shein" class="hidden space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+              <div>
+                <div class="mb-1.5 text-xs font-bold text-slate-800">Categoria Shein</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="dedShnGeral" type="button" class="rounded-xl border px-3 py-2 text-left text-xs transition">
+                    <strong class="block">Outras Categorias</strong>
+                    <span class="text-[11px] opacity-80">Padrão 18%</span>
+                  </button>
+                  <button id="dedShnModa" type="button" class="rounded-xl border px-3 py-2 text-left text-xs transition">
+                    <strong class="block">Vestuário Feminino</strong>
+                    <span class="text-[11px] opacity-80">Alíquota 20%</span>
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="dedShnRate" class="mb-1 block text-[11px] font-semibold text-slate-600">Alíquota (%)</label>
+                  <input id="dedShnRate" type="number" min="0" max="60" step="0.5" class="w-full rounded-lg border border-zinc-300 bg-white py-1.5 px-2.5 text-xs font-bold tabular-nums" />
+                </div>
+                <div>
+                  <label for="dedShnFixed" class="mb-1 block text-[11px] font-semibold text-slate-600">Taxa fixa (R$)</label>
+                  <input id="dedShnFixed" type="number" min="0" step="0.5" class="w-full rounded-lg border border-zinc-300 bg-white py-1.5 px-2.5 text-xs font-bold tabular-nums" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Resultado Real Desbloqueado + Diagnóstico de Preço + Faixas -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="bg-[#0B1F44] px-5 py-5 text-white">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Preço de Venda Sugerido</span>
+              <span id="dedTierBadge" class="rounded-full bg-white/15 px-3 py-0.5 text-xs font-bold text-emerald-300">—</span>
+            </div>
+            <div id="dedPriceOut" class="mt-1.5 text-3xl font-extrabold tracking-tight text-emerald-400 tabular-nums sm:text-4xl">R$ 0,00</div>
+            <p id="dedInfeasibleMsg" class="hidden mt-2 rounded-lg bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-200"></p>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total de Taxas da Plataforma</div>
+                <div id="dedTotalFeeOut" class="mt-1 text-lg font-extrabold text-slate-900 tabular-nums">R$ 0,00</div>
+                <div id="dedFeeDetailOut" class="mt-0.5 text-xs text-slate-500 tabular-nums">—</div>
+              </div>
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Lucro Líquido Real</div>
+                <div id="dedProfitOut" class="mt-1 text-lg font-extrabold text-emerald-700 tabular-nums">R$ 0,00</div>
+                <div id="dedMarginRealOut" class="mt-0.5 text-xs font-semibold text-emerald-700 tabular-nums">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Custo Base + Imposto</div>
+                <div id="dedCostBreakdownOut" class="mt-1 text-sm font-bold text-slate-800 tabular-nums">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Repasse Líquido Estimado</div>
+                <div id="dedNetReceiveOut" class="mt-1 text-sm font-extrabold text-slate-900 tabular-nums">R$ 0,00</div>
+              </div>
+            </div>
+
+            <!-- Barra proporcional -->
+            <div>
+              <div class="flex h-3 w-full overflow-hidden rounded-full bg-slate-200 gap-0.5">
+                <div id="dedBarCost" class="bg-slate-600 transition-all" style="width:45%"></div>
+                <div id="dedBarFee" class="bg-amber-500 transition-all" style="width:30%"></div>
+                <div id="dedBarTax" class="bg-purple-500 transition-all" style="width:5%"></div>
+                <div id="dedBarProfit" class="bg-emerald-600 transition-all" style="width:20%"></div>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold text-slate-700 tabular-nums">
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-slate-600"></span><span id="dedLegCost">Custo —</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span><span id="dedLegFee">Taxas —</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-purple-500"></span><span id="dedLegTax">Imposto —</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-emerald-600"></span><span id="dedLegProfit">Lucro —</span></span>
+              </div>
+            </div>
+
+            <div id="dedCliffAlert" class="hidden rounded-xl border p-3.5 text-xs leading-relaxed font-medium"></div>
+          </div>
+        </div>
+
+        <!-- Diagnóstico do Preço Informado (quando testPrice > 0) -->
+        <div id="dedAuditBox" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm font-extrabold text-slate-900">Diagnóstico do Preço Informado</h3>
+            <span id="dedAuditPriceBadge" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700 tabular-nums">R$ 0,00</span>
+          </div>
+          <p id="dedAuditHeadline" class="text-base font-extrabold tabular-nums text-emerald-700">—</p>
+          <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600 sm:grid-cols-4 tabular-nums">
+            <div class="rounded-lg bg-slate-50 p-2.5"><span class="block text-[10px] uppercase text-slate-400">Taxas</span><strong id="dedAuditFees" class="text-slate-900">—</strong></div>
+            <div class="rounded-lg bg-slate-50 p-2.5"><span class="block text-[10px] uppercase text-slate-400">Imposto</span><strong id="dedAuditTax" class="text-slate-900">—</strong></div>
+            <div class="rounded-lg bg-slate-50 p-2.5"><span class="block text-[10px] uppercase text-slate-400">Repasse</span><strong id="dedAuditNet" class="text-slate-900">—</strong></div>
+            <div class="rounded-lg bg-slate-50 p-2.5"><span class="block text-[10px] uppercase text-slate-400">Lucro Real</span><strong id="dedAuditProfit" class="text-slate-900">—</strong></div>
+          </div>
+          <p id="dedAuditCliffTip" class="hidden mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-950"></p>
+        </div>
+
+        <!-- Regras vigentes + atalho para comparar nos 4 marketplaces -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="text-xs text-slate-600 leading-relaxed">
+            <div id="dedRules_ml" class="hidden"><strong class="text-slate-900">Regras Mercado Livre:</strong> Clássico 10–14% · Premium 15–19% · Taxa fixa abaixo de R$ 79 (R$ 6,25 / R$ 6,65 / R$ 7,75) e isento a partir de R$ 79.</div>
+            <div id="dedRules_shopee" class="hidden"><strong class="text-slate-900">Regras Shopee:</strong> 20% + R$ 4,50 (até R$ 79,99) · 14% + R$ 16 (R$ 80–99,99) · 14% + R$ 20 (R$ 100–199,99) · 14% + R$ 26 (≥ R$ 200).</div>
+            <div id="dedRules_tiktok" class="hidden"><strong class="text-slate-900">Regras TikTok Shop:</strong> 10% + R$ 4,00 (&lt; R$ 50) · 6% + R$ 6,00 (≥ R$ 50) · Programa de Envio +6% opcional (teto R$ 50).</div>
+            <div id="dedRules_shein" class="hidden"><strong class="text-slate-900">Regras Shein:</strong> Outras Categorias 18% · Vestuário Feminino 20% · Taxa fixa R$ 0,00.</div>
+          </div>
+          <button id="btnDedToOverview" type="button" class="shrink-0 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition">
+            Comparar nos 4 Marketplaces →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <script>
     (function () {
@@ -1819,6 +2124,9 @@
           renderDetailView(results);
         }
         renderSavedList();
+        if (pmDedicatedReady && typeof renderDedicatedWorkspace === 'function') {
+          renderDedicatedWorkspace();
+        }
         if (typeof lucide !== 'undefined') lucide.createIcons();
       }
 
@@ -2316,8 +2624,15 @@
         };
       }
 
+      function parseSafeNum(raw, minVal, maxVal) {
+        if (raw === null || raw === undefined || raw === '') return NaN;
+        const n = typeof raw === 'number' ? raw : Number(String(raw).replace(',', '.').trim());
+        if (!Number.isFinite(n) || n < minVal || n > maxVal) return NaN;
+        return n;
+      }
+
       function readOnboardingCtx() {
-        const ctx = { signup: false, plan: '', mkt: '', cost: 0 };
+        const ctx = { signup: false, plan: '', mkt: '', cost: 0, price: 0, margin: NaN };
         try {
           const rawStored = window.localStorage.getItem('pm_onboarding_ctx');
           if (rawStored) {
@@ -2326,8 +2641,12 @@
             if (Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= 86400000) {
               if (parsed.plan && plansCatalog[parsed.plan]) ctx.plan = parsed.plan;
               if (parsed.mkt && ALLOWED_MKT_IDS.has(parsed.mkt)) ctx.mkt = parsed.mkt;
-              const sc = Number(parsed.cost);
-              if (Number.isFinite(sc) && sc > 0 && sc <= 1000000) ctx.cost = sc;
+              const sc = parseSafeNum(parsed.cost, 0.01, 1000000);
+              if (Number.isFinite(sc)) ctx.cost = sc;
+              const sp = parseSafeNum(parsed.price, 0.01, 1000000);
+              if (Number.isFinite(sp)) ctx.price = sp;
+              const sm = parseSafeNum(parsed.margin, 0, 79);
+              if (Number.isFinite(sm)) ctx.margin = sm;
             } else {
               window.localStorage.removeItem('pm_onboarding_ctx');
             }
@@ -2339,15 +2658,20 @@
           if (p && plansCatalog[p]) ctx.plan = p;
           const m = sanitizeTouchVal(params.get('mkt') || '').toLowerCase();
           if (m && ALLOWED_MKT_IDS.has(m)) ctx.mkt = m;
-          const rawCost = params.get('cost');
-          const c = rawCost ? Number(rawCost.replace(',', '.')) : NaN;
-          if (Number.isFinite(c) && c > 0 && c <= 1000000) ctx.cost = c;
+          const c = parseSafeNum(params.get('cost'), 0.01, 1000000);
+          if (Number.isFinite(c)) ctx.cost = c;
+          const pr = parseSafeNum(params.get('price'), 0.01, 1000000);
+          if (Number.isFinite(pr)) ctx.price = pr;
+          const mg = parseSafeNum(params.get('margin'), 0, 79);
+          if (Number.isFinite(mg)) ctx.margin = mg;
 
-          if (ctx.plan || ctx.mkt || ctx.cost > 0) {
+          if (ctx.plan || ctx.mkt || ctx.cost > 0 || ctx.price > 0 || Number.isFinite(ctx.margin)) {
             window.localStorage.setItem('pm_onboarding_ctx', JSON.stringify({
               plan: ctx.plan || undefined,
               mkt: ctx.mkt || undefined,
               cost: ctx.cost > 0 ? ctx.cost : undefined,
+              price: ctx.price > 0 ? ctx.price : undefined,
+              margin: Number.isFinite(ctx.margin) ? ctx.margin : undefined,
               ts: Date.now()
             }));
           }
@@ -2357,14 +2681,408 @@
 
       let onboardingCtx = readOnboardingCtx();
       let onboardingSimApplied = false;
+      let isAppUnlocked = false;
+      let activeWorkspaceView = 'overview'; // 'overview' | 'ml' | 'shopee' | 'tiktok' | 'shein'
+      var pmDedicatedReady = false;
+      const dedState = { targetMargin: 20, testPrice: 0 };
+
+      const overviewMainEl = document.querySelector('main');
+      const wsNavEl = document.getElementById('saasWorkspaceNav');
+      const dedWorkspaceEl = document.getElementById('dedicatedPlatformWorkspace');
+
+      const DED_PLAT_META = {
+        ml: { prep: 'no', name: 'Mercado Livre' },
+        shopee: { prep: 'na', name: 'Shopee' },
+        tiktok: { prep: 'no', name: 'TikTok Shop' },
+        shein: { prep: 'na', name: 'Shein' }
+      };
+
+      function syncWorkspaceVisibility() {
+        if (!wsNavEl || !dedWorkspaceEl || !overviewMainEl) return;
+        if (!isAppUnlocked) {
+          wsNavEl.classList.add('hidden');
+          dedWorkspaceEl.classList.add('hidden');
+          overviewMainEl.classList.remove('hidden');
+          return;
+        }
+        wsNavEl.classList.remove('hidden');
+        const showOverview = activeWorkspaceView === 'overview';
+        overviewMainEl.classList.toggle('hidden', !showOverview);
+        dedWorkspaceEl.classList.toggle('hidden', showOverview);
+
+        document.querySelectorAll('[data-ws-tab]').forEach((btn) => {
+          const tab = btn.getAttribute('data-ws-tab');
+          const active = tab === activeWorkspaceView;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.className = active
+            ? 'inline-flex shrink-0 items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition'
+            : 'inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition';
+        });
+      }
+
+      function switchWorkspaceView(view) {
+        if (view !== 'overview' && !ALLOWED_MKT_IDS.has(view)) view = 'overview';
+        activeWorkspaceView = view;
+        if (view !== 'overview') {
+          state.detailPlatform = view;
+        }
+        syncWorkspaceVisibility();
+        renderDedicatedWorkspace();
+      }
+
+      function setToggleBtnPair(activeBtn, inactiveBtn) {
+        if (!activeBtn || !inactiveBtn) return;
+        activeBtn.className = 'rounded-xl border-2 border-indigo-600 bg-indigo-50/70 px-3 py-2 text-left text-xs text-slate-900 transition';
+        inactiveBtn.className = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs text-slate-600 hover:bg-slate-50 transition';
+      }
+
+      function syncDedicatedControls() {
+        const setValIfDiff = (id, val) => {
+          const el = document.getElementById(id);
+          if (el && document.activeElement !== el) el.value = val;
+        };
+        setValIfDiff('dedCost', state.cost);
+        setValIfDiff('dedMargin', dedState.targetMargin);
+        setValIfDiff('dedTestPrice', dedState.testPrice > 0 ? dedState.testPrice : '');
+        setValIfDiff('dedPackaging', state.packaging);
+        setValIfDiff('dedTax', state.taxPct);
+        setValIfDiff('dedFreight', state.freight);
+
+        const incF = document.getElementById('dedIncludeFreight');
+        const fWrap = document.getElementById('dedFreightWrap');
+        if (incF) incF.checked = Boolean(state.includeFreight);
+        if (fWrap) fWrap.classList.toggle('hidden', !state.includeFreight);
+
+        document.querySelectorAll('[data-ded-preset]').forEach((btn) => {
+          const m = Number(btn.getAttribute('data-ded-preset'));
+          const active = Math.abs((Number(dedState.targetMargin) || 0) - m) < 0.05;
+          btn.className = active
+            ? 'rounded-lg bg-indigo-600 py-1.5 text-xs font-bold text-white shadow-sm transition'
+            : 'rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition';
+        });
+
+        // Platform controls sync
+        const cfg = state.config;
+        const mlC = document.getElementById('dedMlClassico');
+        const mlP = document.getElementById('dedMlPremium');
+        if (mlC && mlP) {
+          mlC.className = cfg.mlMode === 'classico'
+            ? 'rounded-md bg-amber-400 px-2.5 py-1 text-xs font-bold text-slate-900 shadow-sm transition'
+            : 'rounded-md px-2.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+          mlP.className = cfg.mlMode === 'premium'
+            ? 'rounded-md bg-amber-400 px-2.5 py-1 text-xs font-bold text-slate-900 shadow-sm transition'
+            : 'rounded-md px-2.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        }
+        setValIfDiff('dedMlRate', cfg.mlRate);
+        const dedMlFix = document.getElementById('dedMlFixedUnder79');
+        if (dedMlFix) dedMlFix.checked = Boolean(cfg.mlFixedUnder79);
+
+        if (cfg.shopeeCampaign) setToggleBtnPair(document.getElementById('dedShCampYes'), document.getElementById('dedShCampNo'));
+        else setToggleBtnPair(document.getElementById('dedShCampNo'), document.getElementById('dedShCampYes'));
+
+        if (cfg.shopeeCpfHigh) setToggleBtnPair(document.getElementById('dedShAccCpf'), document.getElementById('dedShAccCnpj'));
+        else setToggleBtnPair(document.getElementById('dedShAccCnpj'), document.getElementById('dedShAccCpf'));
+
+        const shCustTgl = document.getElementById('dedShCustomToggle');
+        const shCustWrap = document.getElementById('dedShCustomFields');
+        if (shCustTgl) shCustTgl.checked = Boolean(cfg.shopeeCustomEnabled);
+        if (shCustWrap) shCustWrap.classList.toggle('hidden', !cfg.shopeeCustomEnabled);
+        setValIfDiff('dedShCustomPct', cfg.shopeeCustomPct);
+        setValIfDiff('dedShCustomFixed', cfg.shopeeCustomFixed);
+
+        if (cfg.tiktokShippingProg) setToggleBtnPair(document.getElementById('dedTkShipYes'), document.getElementById('dedTkShipNo'));
+        else setToggleBtnPair(document.getElementById('dedTkShipNo'), document.getElementById('dedTkShipYes'));
+        setValIfDiff('dedTkAffiliate', cfg.tiktokAffiliate);
+        const tkCustTgl = document.getElementById('dedTkCustomToggle');
+        const tkCustWrap = document.getElementById('dedTkCustomFields');
+        if (tkCustTgl) tkCustTgl.checked = Boolean(cfg.tiktokCustomEnabled);
+        if (tkCustWrap) tkCustWrap.classList.toggle('hidden', !cfg.tiktokCustomEnabled);
+        setValIfDiff('dedTkCustomPct', cfg.tiktokCustomPct);
+        setValIfDiff('dedTkCustomFixed', cfg.tiktokCustomFixed);
+
+        if (cfg.sheinCategory === 'moda') setToggleBtnPair(document.getElementById('dedShnModa'), document.getElementById('dedShnGeral'));
+        else setToggleBtnPair(document.getElementById('dedShnGeral'), document.getElementById('dedShnModa'));
+        setValIfDiff('dedShnRate', cfg.sheinRate);
+        setValIfDiff('dedShnFixed', cfg.sheinFixed);
+      }
+
+      function computeDedicatedCliffText(plat, price, profit, marginPct) {
+        if (!Number.isFinite(price) || price <= 0) return null;
+        const cfg = state.config;
+        if (plat === 'shopee' && !cfg.shopeeCustomEnabled) {
+          for (const cliff of [80, 100, 200]) {
+            const dist = price - cliff;
+            if (dist >= 0 && dist <= 15) {
+              const justBelow = Math.round((cliff - 0.01) * 100) / 100;
+              const b = profitAtPrice('shopee', justBelow);
+              const gain = b.profit - profit;
+              if (gain > 0.05) {
+                return {
+                  tone: 'tip',
+                  text: `💡 Dica de Degrau (Shopee): cobrando menos você lucra mais! Ajustando para ${fmtBRL(justBelow)} seu lucro sobe para ${fmtBRL(b.profit)} (${fmtPct(b.marginPct)}) — +${fmtBRL(gain)} por venda.`
+                };
+              }
+            } else if (dist < 0 && Math.abs(dist) <= 15) {
+              const a = profitAtPrice('shopee', cliff);
+              const drop = profit - a.profit;
+              if (drop > 0.05) {
+                return {
+                  tone: 'warn',
+                  text: `⚠️ Alerta de Degrau (Shopee): cuidado ao cruzar ${fmtBRL(cliff)}. Acima dessa faixa o lucro cai em ${fmtBRL(drop)} por venda devido ao salto na taxa fixa.`
+                };
+              }
+            }
+          }
+        }
+        if (plat === 'tiktok' && !cfg.tiktokCustomEnabled) {
+          if (price >= 35 && price < 50) {
+            const a = profitAtPrice('tiktok', 50);
+            const gain = a.profit - profit;
+            if (gain > 0.05) {
+              return {
+                tone: 'tip',
+                text: `💡 Degrau TikTok Shop: subindo para R$ 50,00 a comissão cai de 10% para 6% e você ficaria com +${fmtBRL(gain)} a mais por venda.`
+              };
+            }
+          }
+        }
+        if (plat === 'ml' && cfg.mlFixedUnder79 && price >= 64 && price < 79) {
+          const a = profitAtPrice('ml', 79);
+          const gain = a.profit - profit;
+          if (gain > 0.05) {
+            return {
+              tone: 'tip',
+              text: `💡 Degrau Mercado Livre: em R$ 79,00 você deixa de pagar R$ 7,75 de taxa fixa e ficaria com +${fmtBRL(gain)} a mais por venda (exceto impacto de frete grátis acima de R$ 79 conforme categoria).`
+            };
+          }
+        }
+        return null;
+      }
+
+      function renderDedicatedWorkspace() {
+        if (!dedWorkspaceEl || activeWorkspaceView === 'overview' || !ALLOWED_MKT_IDS.has(activeWorkspaceView)) return;
+        const plat = activeWorkspaceView;
+        const meta = DED_PLAT_META[plat];
+        syncDedicatedControls();
+
+        document.getElementById('dedFormHeading').textContent = `Dados do anúncio ${meta.prep} ${meta.name}`;
+        ['ml', 'shopee', 'tiktok', 'shein'].forEach((id) => {
+          const ctrl = document.getElementById(`dedControls_${id}`);
+          const rule = document.getElementById(`dedRules_${id}`);
+          if (ctrl) ctrl.classList.toggle('hidden', id !== plat);
+          if (rule) rule.classList.toggle('hidden', id !== plat);
+        });
+
+        const baseCost = getBaseCost();
+        const m = Math.min(79, Math.max(0, Number(dedState.targetMargin) || 0));
+        const res = solvePriceForPlatform(plat, m);
+
+        const badgeEl = document.getElementById('dedTierBadge');
+        const priceEl = document.getElementById('dedPriceOut');
+        const infEl = document.getElementById('dedInfeasibleMsg');
+        const feeEl = document.getElementById('dedTotalFeeOut');
+        const feeDetEl = document.getElementById('dedFeeDetailOut');
+        const profEl = document.getElementById('dedProfitOut');
+        const marEl = document.getElementById('dedMarginRealOut');
+        const costBrEl = document.getElementById('dedCostBreakdownOut');
+        const netEl = document.getElementById('dedNetReceiveOut');
+        const cliffEl = document.getElementById('dedCliffAlert');
+
+        if (baseCost <= 0) {
+          badgeEl.textContent = 'Aguardando custo';
+          priceEl.textContent = 'R$ 0,00';
+          infEl.textContent = 'Informe o custo do produto maior que R$ 0,00 para calcular.';
+          infEl.classList.remove('hidden');
+          feeEl.textContent = 'R$ 0,00';
+          feeDetEl.textContent = '—';
+          profEl.textContent = 'R$ 0,00';
+          marEl.textContent = '0,0% sobre o preço';
+          costBrEl.textContent = 'R$ 0,00';
+          netEl.textContent = 'R$ 0,00';
+          cliffEl.classList.add('hidden');
+        } else if (!res.feasible) {
+          badgeEl.textContent = 'Inviável';
+          priceEl.textContent = '—';
+          infEl.textContent = `Taxas da plataforma + imposto + margem desejada atingiram ou passaram de 100%. Reduza a margem.`;
+          infEl.classList.remove('hidden');
+          cliffEl.classList.add('hidden');
+        } else {
+          infEl.classList.add('hidden');
+          badgeEl.textContent = res.tierLabel;
+          priceEl.textContent = fmtBRL(res.price);
+          feeEl.textContent = fmtBRL(res.totalFee);
+          const pctSum = res.commissionPct + res.extraPct;
+          feeDetEl.textContent = `${fmtPct(pctSum)} + ${fmtBRL(res.fixedFee)} fixa`;
+          profEl.textContent = fmtBRL(res.profit);
+          marEl.textContent = `${fmtPct(res.actualMarginPct)} sobre o preço`;
+          costBrEl.textContent = `${fmtBRL(baseCost)} custo + ${fmtBRL(res.taxValue)} imp.`;
+          netEl.textContent = fmtBRL(res.price - res.totalFee);
+
+          const pTotal = Math.max(res.price, 0.01);
+          const cPct = (baseCost / pTotal) * 100;
+          const fPct = (res.totalFee / pTotal) * 100;
+          const tPct = (res.taxValue / pTotal) * 100;
+          const prPct = Math.max(0, (res.profit / pTotal) * 100);
+          document.getElementById('dedBarCost').style.width = `${cPct.toFixed(1)}%`;
+          document.getElementById('dedBarFee').style.width = `${fPct.toFixed(1)}%`;
+          document.getElementById('dedBarTax').style.width = `${tPct.toFixed(1)}%`;
+          document.getElementById('dedBarProfit').style.width = `${prPct.toFixed(1)}%`;
+          document.getElementById('dedLegCost').textContent = `Custo ${fmtPct(cPct)}`;
+          document.getElementById('dedLegFee').textContent = `Taxas ${fmtPct(fPct)}`;
+          document.getElementById('dedLegTax').textContent = `Imposto ${fmtPct(tPct)}`;
+          document.getElementById('dedLegProfit').textContent = `Lucro ${fmtPct(prPct)}`;
+
+          const cliff = computeDedicatedCliffText(plat, res.price, res.profit, m);
+          if (cliff) {
+            cliffEl.textContent = cliff.text;
+            cliffEl.className = cliff.tone === 'warn'
+              ? 'rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed font-semibold text-amber-950'
+              : 'rounded-xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs leading-relaxed font-semibold text-emerald-950';
+          } else {
+            cliffEl.classList.add('hidden');
+          }
+        }
+
+        // Diagnóstico do Preço Informado (se testPrice > 0 e baseCost > 0)
+        const auditBox = document.getElementById('dedAuditBox');
+        const tp = Number(dedState.testPrice) || 0;
+        if (tp > 0 && baseCost > 0) {
+          const audit = profitAtPrice(plat, tp);
+          auditBox.classList.remove('hidden');
+          document.getElementById('dedAuditPriceBadge').textContent = fmtBRL(tp);
+          const headEl = document.getElementById('dedAuditHeadline');
+          if (audit.profit >= 0) {
+            headEl.textContent = `Neste preço sobram ${fmtBRL(audit.profit)} por venda (${fmtPct(audit.marginPct)})`;
+            headEl.className = 'text-base font-extrabold tabular-nums text-emerald-700';
+          } else {
+            headEl.textContent = `Atenção: neste preço você perde ${fmtBRL(Math.abs(audit.profit))} por venda`;
+            headEl.className = 'text-base font-extrabold tabular-nums text-rose-700';
+          }
+          document.getElementById('dedAuditFees').textContent = fmtBRL(audit.totalFee);
+          document.getElementById('dedAuditTax').textContent = fmtBRL(audit.taxVal);
+          document.getElementById('dedAuditNet').textContent = fmtBRL(tp - audit.totalFee);
+          document.getElementById('dedAuditProfit').textContent = fmtBRL(audit.profit);
+
+          const tipEl = document.getElementById('dedAuditCliffTip');
+          const auditCliff = computeDedicatedCliffText(plat, tp, audit.profit, audit.marginPct);
+          if (auditCliff) {
+            tipEl.textContent = auditCliff.text;
+            tipEl.classList.remove('hidden');
+          } else {
+            tipEl.classList.add('hidden');
+          }
+        } else {
+          auditBox.classList.add('hidden');
+        }
+      }
+
+      function bindDedicatedWorkspaceEvents() {
+        document.querySelectorAll('[data-ws-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchWorkspaceView(btn.getAttribute('data-ws-tab'));
+          });
+        });
+        const btnOverview = document.getElementById('btnDedToOverview');
+        if (btnOverview) btnOverview.addEventListener('click', () => switchWorkspaceView('overview'));
+
+        const applyChange = (fn) => { fn(); syncControlsFromState(); renderAll(); };
+
+        document.getElementById('dedCost').addEventListener('input', (e) => {
+          applyChange(() => { state.cost = Math.max(0, parseSafeNum(e.target.value, 0, 1000000) || 0); });
+        });
+        document.getElementById('dedMargin').addEventListener('input', (e) => {
+          const val = parseSafeNum(e.target.value, 0, 79);
+          dedState.targetMargin = Number.isFinite(val) ? val : 0;
+          renderDedicatedWorkspace();
+        });
+        document.querySelectorAll('[data-ded-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            dedState.targetMargin = Number(btn.getAttribute('data-ded-preset')) || 20;
+            renderDedicatedWorkspace();
+          });
+        });
+        document.getElementById('dedTestPrice').addEventListener('input', (e) => {
+          const val = parseSafeNum(e.target.value, 0, 1000000);
+          dedState.testPrice = Number.isFinite(val) ? val : 0;
+          renderDedicatedWorkspace();
+        });
+        document.getElementById('dedPackaging').addEventListener('input', (e) => {
+          applyChange(() => { state.packaging = Math.max(0, parseSafeNum(e.target.value, 0, 1000000) || 0); });
+        });
+        document.getElementById('dedTax').addEventListener('input', (e) => {
+          applyChange(() => { state.taxPct = Math.min(40, Math.max(0, parseSafeNum(e.target.value, 0, 40) || 0)); });
+        });
+        document.getElementById('dedIncludeFreight').addEventListener('change', (e) => {
+          applyChange(() => { state.includeFreight = Boolean(e.target.checked); });
+        });
+        document.getElementById('dedFreight').addEventListener('input', (e) => {
+          applyChange(() => { state.freight = Math.max(0, parseSafeNum(e.target.value, 0, 1000000) || 0); });
+        });
+
+        // ML dedicated
+        document.getElementById('dedMlClassico').addEventListener('click', () => {
+          applyChange(() => {
+            state.config.mlMode = 'classico';
+            if (state.config.mlRate < 10 || state.config.mlRate > 14) state.config.mlRate = 12;
+          });
+        });
+        document.getElementById('dedMlPremium').addEventListener('click', () => {
+          applyChange(() => {
+            state.config.mlMode = 'premium';
+            if (state.config.mlRate < 15 || state.config.mlRate > 19) state.config.mlRate = 17;
+          });
+        });
+        document.getElementById('dedMlRate').addEventListener('input', (e) => {
+          applyChange(() => { state.config.mlRate = Math.min(60, Math.max(0, parseSafeNum(e.target.value, 0, 60) || 0)); });
+        });
+        document.getElementById('dedMlFixedUnder79').addEventListener('change', (e) => {
+          applyChange(() => { state.config.mlFixedUnder79 = Boolean(e.target.checked); });
+        });
+
+        // Shopee dedicated
+        document.getElementById('dedShCampNo').addEventListener('click', () => applyChange(() => { state.config.shopeeCampaign = false; }));
+        document.getElementById('dedShCampYes').addEventListener('click', () => applyChange(() => { state.config.shopeeCampaign = true; }));
+        document.getElementById('dedShAccCnpj').addEventListener('click', () => applyChange(() => { state.config.shopeeCpfHigh = false; }));
+        document.getElementById('dedShAccCpf').addEventListener('click', () => applyChange(() => { state.config.shopeeCpfHigh = true; }));
+        document.getElementById('dedShCustomToggle').addEventListener('change', (e) => applyChange(() => { state.config.shopeeCustomEnabled = Boolean(e.target.checked); }));
+        document.getElementById('dedShCustomPct').addEventListener('input', (e) => applyChange(() => { state.config.shopeeCustomPct = Math.min(60, Math.max(0, parseSafeNum(e.target.value, 0, 60) || 0)); }));
+        document.getElementById('dedShCustomFixed').addEventListener('input', (e) => applyChange(() => { state.config.shopeeCustomFixed = Math.max(0, parseSafeNum(e.target.value, 0, 100000) || 0); }));
+
+        // TikTok dedicated
+        document.getElementById('dedTkShipNo').addEventListener('click', () => applyChange(() => { state.config.tiktokShippingProg = false; }));
+        document.getElementById('dedTkShipYes').addEventListener('click', () => applyChange(() => { state.config.tiktokShippingProg = true; }));
+        document.getElementById('dedTkAffiliate').addEventListener('input', (e) => applyChange(() => { state.config.tiktokAffiliate = Math.min(50, Math.max(0, parseSafeNum(e.target.value, 0, 50) || 0)); }));
+        document.getElementById('dedTkCustomToggle').addEventListener('change', (e) => applyChange(() => { state.config.tiktokCustomEnabled = Boolean(e.target.checked); }));
+        document.getElementById('dedTkCustomPct').addEventListener('input', (e) => applyChange(() => { state.config.tiktokCustomPct = Math.min(60, Math.max(0, parseSafeNum(e.target.value, 0, 60) || 0)); }));
+        document.getElementById('dedTkCustomFixed').addEventListener('input', (e) => applyChange(() => { state.config.tiktokCustomFixed = Math.max(0, parseSafeNum(e.target.value, 0, 100000) || 0); }));
+
+        // Shein dedicated
+        document.getElementById('dedShnGeral').addEventListener('click', () => applyChange(() => { state.config.sheinCategory = 'geral'; state.config.sheinRate = 18; state.config.sheinFixed = 0; }));
+        document.getElementById('dedShnModa').addEventListener('click', () => applyChange(() => { state.config.sheinCategory = 'moda'; state.config.sheinRate = 20; state.config.sheinFixed = 0; }));
+        document.getElementById('dedShnRate').addEventListener('input', (e) => applyChange(() => { state.config.sheinRate = Math.min(60, Math.max(0, parseSafeNum(e.target.value, 0, 60) || 0)); }));
+        document.getElementById('dedShnFixed').addEventListener('input', (e) => applyChange(() => { state.config.sheinFixed = Math.max(0, parseSafeNum(e.target.value, 0, 100000) || 0); }));
+      }
+      bindDedicatedWorkspaceEvents();
+      pmDedicatedReady = true;
 
       function applyOnboardingSimIfNeeded() {
         if (onboardingSimApplied) return;
-        if (!onboardingCtx || (!onboardingCtx.cost && !onboardingCtx.mkt)) return;
+        if (!onboardingCtx || (!onboardingCtx.cost && !onboardingCtx.mkt && !onboardingCtx.price && !Number.isFinite(onboardingCtx.margin))) return;
         onboardingSimApplied = true;
         let changed = false;
         if (onboardingCtx.cost > 0 && state.cost !== onboardingCtx.cost) {
           state.cost = onboardingCtx.cost;
+          changed = true;
+        }
+        if (onboardingCtx.price > 0) {
+          dedState.testPrice = onboardingCtx.price;
+          changed = true;
+        }
+        if (Number.isFinite(onboardingCtx.margin)) {
+          dedState.targetMargin = onboardingCtx.margin;
+          if ([10, 15, 20, 25, 30].includes(Math.round(onboardingCtx.margin))) {
+            state.focusMargin = Math.round(onboardingCtx.margin);
+          }
           changed = true;
         }
         if (onboardingCtx.mkt && ALLOWED_MKT_IDS.has(onboardingCtx.mkt) && state.detailPlatform !== onboardingCtx.mkt) {
@@ -2374,6 +3092,11 @@
         if (changed && typeof syncControlsFromState === 'function' && typeof renderAll === 'function') {
           syncControlsFromState();
           renderAll();
+        }
+        if (onboardingCtx.mkt && ALLOWED_MKT_IDS.has(onboardingCtx.mkt)) {
+          switchWorkspaceView(onboardingCtx.mkt);
+        } else {
+          renderDedicatedWorkspace();
         }
         try {
           if (onboardingCtx.plan) {
@@ -2612,6 +3335,7 @@
       }
 
       function setOverlayState(view, options = {}) {
+        isAppUnlocked = view === 'app';
         const authEl = document.getElementById('authGateOverlay');
         const completeEl = document.getElementById('completeProfileOverlay');
         const payEl = document.getElementById('paywallOverlay');
@@ -2673,6 +3397,7 @@
           logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
           if (supportBtn) { supportBtn.classList.remove('hidden'); supportBtn.classList.add('inline-flex'); }
         }
+        if (typeof syncWorkspaceVisibility === 'function') syncWorkspaceVisibility();
         hideInitialLoader();
         if (typeof lucide !== 'undefined') lucide.createIcons();
       }
@@ -3765,8 +4490,15 @@
             currentUser = null;
             currentProfile = null;
             trialCleanupExecuted = false;
+            onboardingCtx = { signup: false, plan: '', mkt: '', cost: 0, price: 0, margin: NaN };
+            onboardingSimApplied = false;
+            dedState.testPrice = 0;
+            activeWorkspaceView = 'overview';
             state.savedProducts = [];
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            try {
+              localStorage.removeItem(STORAGE_KEY);
+              localStorage.removeItem('pm_onboarding_ctx');
+            } catch (e) {}
             renderSavedList();
             setOverlayState('auth');
           }
